@@ -91,5 +91,6 @@ export const LESSONS_EN: Record<string, Words & { keywords?: string[] }> = {
   "design/pcb-basics": { title: "PCB basics", summary: "Layers, traces, vias and footprints; how wide a trace should be." },
   "design/layout-emc": { title: "Layout, grounding and EMC", summary: "Current always comes back: return paths, decoupling loops and interference." },
   "boards/arduino-uno": { title: "Taking apart an Arduino Uno", summary: "How it picks its power source, how sketches get uploaded, and why opening the serial monitor resets it." },
+  "boards/raspberry-pi-pico": { title: "Taking apart a Raspberry Pi Pico", summary: "How one buck-boost chip makes 3.3 V from anything between 1.8 and 5.5 V, where the program lives, and why holding BOOTSEL turns the board into a USB drive." },
   "design/measurement": { title: "Instruments and debugging", summary: "Using a multimeter, an oscilloscope and a logic analyzer, and what to check first when a board won't work." },
 }

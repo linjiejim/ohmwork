@@ -229,6 +229,7 @@ export const STAGES: Stage[] = [
         icon: Microchip,
         lessons: [
           { slug: "arduino-uno", title: "拆一块 Arduino Uno", summary: "电源怎么自动切换，程序怎么下载进去，打开串口为什么会复位。", level: "进阶", minutes: 30, keywords: ["Arduino", "Uno", "ATmega328P", "ATmega16U2", "auto reset", "自动复位", "电源切换", "FDN340P", "LMV358", "NCP1117", "开发板", "teardown"] },
+          { slug: "raspberry-pi-pico", title: "拆一块 Raspberry Pi Pico", summary: "一颗升降压芯片怎么从 1.8–5.5 V 稳出 3.3 V，程序放在哪，按住 BOOTSEL 为什么会变成 U 盘。", level: "进阶", minutes: 30, keywords: ["Raspberry Pi", "Pico", "RP2040", "树莓派", "RT6150", "buck-boost", "升降压", "W25Q16", "QSPI", "BOOTSEL", "UF2", "VSYS", "开发板", "teardown"] },
         ],
       },
     ],

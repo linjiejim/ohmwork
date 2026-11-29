@@ -600,14 +600,23 @@
    "title": "拆开源开发板",
    "summary": "从电源读到主芯片：每块板子分成几个功能块，先猜，再一步步读图，再动手试。",
    "meta": [
-    "1 节课",
-    "约 30 分钟"
+    "2 节课",
+    "约 60 分钟"
    ]
   },
   "/learn/boards/arduino-uno": {
    "kicker": "拆开源开发板 · 第 1 课",
    "title": "拆一块 Arduino Uno",
    "summary": "电源怎么自动切换，程序怎么下载进去，打开串口为什么会复位。",
+   "meta": [
+    "进阶",
+    "约 30 分钟"
+   ]
+  },
+  "/learn/boards/raspberry-pi-pico": {
+   "kicker": "拆开源开发板 · 第 2 课",
+   "title": "拆一块 Raspberry Pi Pico",
+   "summary": "一颗升降压芯片怎么从 1.8–5.5 V 稳出 3.3 V，程序放在哪，按住 BOOTSEL 为什么会变成 U 盘。",
    "meta": [
     "进阶",
     "约 30 分钟"

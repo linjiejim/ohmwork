@@ -1,0 +1,66 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "lines": [
+    { "id": "intro", "text": "这一课拆一块 Raspberry Pi Pico。和 Uno 一样，它的原理图也是公开的。", "beats": { "board": "Raspberry", "open": "公开" }, "gapAfter": 0.6 },
+    {
+      "id": "diff",
+      "text": "可思路很不一样：芯片是三点三伏的，程序放在外面的闪存里，电源是一颗升降压芯片。",
+      "caption": "可思路很不一样：芯片是 3.3 V 的，程序放在外面的闪存里，电源是一颗升降压芯片。",
+      "beats": { "v33": "三点三伏", "flash": "闪存", "bb": "升降压" },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "power",
+      "text": "先看电源。USB 的五伏过一只肖特基二极管，就成了 VSYS。",
+      "caption": "先看电源。USB 的 5 V 过一只肖特基二极管，就成了 VSYS。",
+      "beats": { "pUsb": "五伏", "pD1": "肖特基", "pVsys": "VSYS" },
+      "gapAfter": 0.5
+    },
+    {
+      "id": "range",
+      "text": "VSYS 从一点八伏到五点五伏都行：高了就降压，低了就升压，出来总是三点三伏。",
+      "caption": "VSYS 从 1.8 V 到 5.5 V 都行：高了就降压，低了就升压，出来总是 3.3 V。",
+      "beats": { "lo": "一点八伏", "hi": "五点五伏", "down": "降压", "up": "升压", "keep": "总是" },
+      "gapAfter": 0.5
+    },
+    {
+      "id": "battery",
+      "text": "所以一节锂电池，从充满用到快没电，三点三伏都稳得住。",
+      "caption": "所以一节锂电池，从充满用到快没电，3.3 V 都稳得住。",
+      "beats": { "li": "锂电池", "drain": "快没电", "steady": "稳得住" },
+      "gapAfter": 0.8
+    },
+    { "id": "sense", "text": "板子还会自己量电压：把 VSYS 分成三分之一，送进 ADC。", "beats": { "divide": "三分之一", "adc": "ADC" }, "gapAfter": 0.8 },
+    { "id": "boot", "text": "上电时，芯片里的 bootrom 先看一眼闪存的片选线。", "beats": { "rom": "bootrom", "cs": "片选线" }, "gapAfter": 0.5 },
+    { "id": "button", "text": "按住 BOOTSEL 再插上，这根线被拉低，电脑上就出现一个 U 盘。", "beats": { "press": "BOOTSEL", "low": "拉低", "drive": "U 盘" }, "gapAfter": 0.5 },
+    {
+      "id": "blank",
+      "text": "闪存是空的也一样：半秒内找不到程序，它自己就变成 U 盘。",
+      "caption": "闪存是空的也一样：0.5 s 内找不到程序，它自己就变成 U 盘。",
+      "beats": { "empty": "空的", "half": "半秒", "self": "自己" },
+      "gapAfter": 0.8
+    },
+    {
+      "id": "clock",
+      "text": "旁边那颗十二兆赫的晶振，偏偏是十二，因为 USB 启动要靠它。",
+      "caption": "旁边那颗 12 MHz 的晶振，偏偏是 12，因为 USB 启动要靠它。",
+      "beats": { "xtal": "晶振", "twelve": "偏偏", "needs": "USB" },
+      "gapAfter": 0.8
+    },
+    { "id": "outro", "text": "下面，一块一块拆开读。每一块，先猜一猜，再按下一步。", "beats": { "each": "一块一块", "guess": "猜一猜", "step": "下一步" } }
+  ],
+  "sfx": [
+    { "at": "intro", "offset": -0.55, "kind": "thump", "gain": 0.0398, "send": 0.3 },
+    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "gain": 0.0176, "send": 0.6 },
+    { "at": "power", "offset": -0.45, "kind": "air", "dur": 0.6, "f0": 2400, "f1": 300, "gain": 0.0203, "send": 0.5 },
+    { "at": "steady", "kind": "glass", "f": 784, "gain": 0.0274, "send": 0.55 },
+    { "at": "boot", "offset": -0.45, "kind": "air", "dur": 0.6, "f0": 2400, "f1": 320, "gain": 0.02, "send": 0.5 },
+    { "at": "drive", "kind": "glass", "f": 659, "gain": 0.0234, "send": 0.55 },
+    { "at": "clock", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "gain": 0.0196, "send": 0.5 },
+    { "at": "step", "kind": "glass", "f": 880, "dur": 1.1, "bright": 0.5, "gain": 0.0243, "send": 0.65 }
+  ]
+}
