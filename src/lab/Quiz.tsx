@@ -13,6 +13,7 @@ export function Quiz({
   options,
   answer,
   explain,
+  kicker,
 }: {
   question: React.ReactNode
   options: React.ReactNode[]
@@ -20,6 +21,8 @@ export function Quiz({
   answer: number
   /** Why that answer is right. Shown after answering. */
   explain?: React.ReactNode
+  /** A small line above the question ("先猜一猜": asked before the explanation, not after). */
+  kicker?: React.ReactNode
 }) {
   const [picked, setPicked] = React.useState<number | null>(null)
   const name = React.useId()
@@ -29,7 +32,10 @@ export function Quiz({
     <div className="not-prose my-6 rounded-lg border text-body">
       <div className="flex items-start gap-2 px-4 pt-3">
         <CircleQuestionMark aria-hidden className="mt-0.5 size-4 shrink-0 text-faint-foreground" />
-        <p className="min-w-0 flex-1 font-medium">{question}</p>
+        <div className="min-w-0 flex-1">
+          {kicker && <p className="text-caption text-faint-foreground">{kicker}</p>}
+          <p className="font-medium">{question}</p>
+        </div>
       </div>
       <div role="radiogroup" aria-label={kit.quizOptions} className="flex flex-col gap-1.5 px-4 py-3">
         {options.map((opt, i) => {

@@ -17,6 +17,7 @@ export const STAGES_EN: Record<string, Words> = {
   analog: { title: "Stage 2 · Semiconductors and analog", summary: "Circuits that control: switching, amplifying, regulating." },
   systems: { title: "Stage 3 · Digital, microcontrollers and sensors", summary: "From 0 and 1 to a system that senses the world." },
   practice: { title: "Stage 4 · Wireless and real design", summary: "A first look at RF, then turning what you know into a schematic and a board." },
+  teardowns: { title: "Teardowns · open-source boards", summary: "Put what you've learned to work on real boards: take boards with published schematics apart block by block, and see why every part is there." },
 }
 
 export const CHAPTERS_EN: Record<string, Words> = {
@@ -32,6 +33,7 @@ export const CHAPTERS_EN: Record<string, Words> = {
   rf: { title: "RF and wireless", summary: "When signals leave the wire: waves, modulation, antennas and matching." },
   schematics: { title: "Reading schematics", summary: "Break an unfamiliar schematic into blocks you recognize." },
   design: { title: "Circuit and PCB design", summary: "From an idea to a working board, and how to debug it." },
+  boards: { title: "Open-source board teardowns", summary: "From the power input to the main chip: each board in a few blocks. Predict, read the schematic step by step, then try it." },
 }
 
 export const LESSONS_EN: Record<string, Words & { keywords?: string[] }> = {
@@ -88,5 +90,6 @@ export const LESSONS_EN: Record<string, Words & { keywords?: string[] }> = {
   "design/design-flow": { title: "From requirements to a circuit", summary: "Requirements, block diagram, parts, schematic, PCB, prototype, debug: the whole path." },
   "design/pcb-basics": { title: "PCB basics", summary: "Layers, traces, vias and footprints; how wide a trace should be." },
   "design/layout-emc": { title: "Layout, grounding and EMC", summary: "Current always comes back: return paths, decoupling loops and interference." },
+  "boards/arduino-uno": { title: "Taking apart an Arduino Uno", summary: "How it picks its power source, how sketches get uploaded, and why opening the serial monitor resets it." },
   "design/measurement": { title: "Instruments and debugging", summary: "Using a multimeter, an oscilloscope and a logic analyzer, and what to check first when a board won't work." },
 }

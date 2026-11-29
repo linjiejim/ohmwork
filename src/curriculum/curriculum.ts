@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react"
 import type { Locale } from "../i18n/locale.ts"
 import { CHAPTERS_EN, LESSONS_EN, LEVELS_EN, STAGES_EN } from "./curriculum.en.ts"
-import { Activity, AudioWaveform, BatteryCharging, Binary, CircuitBoard, Cpu, RadioTower, ScanSearch, Shapes, Thermometer, Triangle, Zap } from "lucide-react"
+import { Activity, AudioWaveform, BatteryCharging, Binary, CircuitBoard, Cpu, Microchip, RadioTower, ScanSearch, Shapes, Thermometer, Triangle, Zap } from "lucide-react"
 
 /*
  * The whole course in one place: stages → chapters → lessons, in learning
@@ -213,6 +213,22 @@ export const STAGES: Stage[] = [
           { slug: "pcb-basics", title: "PCB 基础", summary: "层、走线、过孔和封装；线该画多宽。", level: "基础", minutes: 12, keywords: ["PCB", "走线", "过孔", "via", "铜厚", "线宽", "封装", "丝印", "阻焊", "四层板"] },
           { slug: "layout-emc", title: "布局、接地与 EMC", summary: "电流总要回来：回流路径、去耦环路和干扰。", level: "进阶", minutes: 14, keywords: ["layout", "grounding", "接地", "回流路径", "EMC", "EMI", "地平面", "串扰"] },
           { slug: "measurement", title: "仪器与调试", summary: "万用表、示波器、逻辑分析仪怎么用，板子不工作先查什么。", level: "基础", minutes: 12, keywords: ["multimeter", "oscilloscope", "万用表", "示波器", "逻辑分析仪", "触发", "探头", "调试"] },
+        ],
+      },
+    ],
+  },
+  {
+    id: "teardowns",
+    title: "拆板子 · 开源开发板",
+    summary: "把学过的东西用到真实的板子上：拿公开原理图的开发板，按功能一块一块拆开读，看每个元件为什么在那儿。",
+    chapters: [
+      {
+        id: "boards",
+        title: "拆开源开发板",
+        summary: "从电源读到主芯片：每块板子分成几个功能块，先猜，再一步步读图，再动手试。",
+        icon: Microchip,
+        lessons: [
+          { slug: "arduino-uno", title: "拆一块 Arduino Uno", summary: "电源怎么自动切换，程序怎么下载进去，打开串口为什么会复位。", level: "进阶", minutes: 30, keywords: ["Arduino", "Uno", "ATmega328P", "ATmega16U2", "auto reset", "自动复位", "电源切换", "FDN340P", "LMV358", "NCP1117", "开发板", "teardown"] },
         ],
       },
     ],

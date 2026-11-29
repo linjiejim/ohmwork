@@ -1,0 +1,51 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "lines": [
+    { "id": "intro", "text": "这一课拆一块真实的板子：Arduino Uno。它的原理图，一页纸就画得下。", "beats": { "board": "Arduino", "page": "一页纸" }, "gapAfter": 0.6 },
+    {
+      "id": "blocks",
+      "text": "拆开来，就这么几块：电源、USB 转串口、自动复位、主芯片，还有一颗 L 灯。",
+      "beats": { "bPwr": "电源", "bUsb": "转串口", "bRst": "自动复位", "bMcu": "主芯片", "bLed": "L" },
+      "gapAfter": 0.8
+    },
+    { "id": "power", "text": "先看电源。USB 和适配器，两路电汇到同一条五伏上。", "caption": "先看电源。USB 和适配器，两路电汇到同一条 5 V 上。", "beats": { "pUsb": "USB", "pAd": "适配器", "pRail": "五伏" }, "gapAfter": 0.5 },
+    {
+      "id": "decide",
+      "text": "一个比较器盯着适配器那一路：电压的一半超过三点三伏，就把 USB 那一路断开。",
+      "caption": "一个比较器盯着适配器那一路：电压的一半超过 3.3 V，就把 USB 那一路断开。",
+      "beats": { "cmp": "比较器", "half": "一半", "cut": "断开" },
+      "gapAfter": 1.5
+    },
+    { "id": "chips", "text": "板上其实有两颗单片机。一颗把 USB 翻译成串口，另一颗才跑你的程序。", "beats": { "two": "两颗", "trans": "翻译", "run": "跑你的程序" }, "gapAfter": 0.8 },
+    {
+      "id": "reset",
+      "text": "下载程序之前，电脑把 DTR 拉低，经过一只一百纳法的电容，主芯片被复位一次。",
+      "caption": "下载程序之前，电脑把 DTR 拉低，经过一只 100 nF 的电容，主芯片被复位一次。",
+      "beats": { "dtr": "DTR", "cap": "电容", "rst": "复位" },
+      "gapAfter": 0.5
+    },
+    {
+      "id": "back",
+      "text": "十千欧的电阻让它一毫秒后回来。所以每次打开串口监视器，程序都会从头跑。",
+      "caption": "10 kΩ 的电阻让它 1 ms 后回来。所以每次打开串口监视器，程序都会从头跑。",
+      "beats": { "ms": "一毫秒", "again": "从头跑" },
+      "gapAfter": 0.8
+    },
+    { "id": "led", "text": "就连那颗 L 灯，前面也隔着一个运放，免得拖累时钟线。", "beats": { "amp": "运放", "clk": "时钟线" }, "gapAfter": 0.8 },
+    { "id": "outro", "text": "下面，一块一块拆开读。每一块，先猜一猜，再按下一步。", "beats": { "each": "一块一块", "guess": "猜一猜", "step": "下一步" } }
+  ],
+  "sfx": [
+    { "at": "intro", "offset": -0.55, "kind": "thump", "gain": 0.0348, "send": 0.3 },
+    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "gain": 0.0154, "send": 0.6 },
+    { "at": "blocks", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "gain": 0.0194, "send": 0.5 },
+    { "at": "power", "offset": -0.45, "kind": "air", "dur": 0.6, "f0": 2400, "f1": 300, "gain": 0.0204, "send": 0.5 },
+    { "at": "cut", "kind": "glass", "f": 784, "gain": 0.0189, "send": 0.55 },
+    { "at": "reset", "offset": -0.45, "kind": "air", "dur": 0.6, "f0": 2400, "f1": 320, "gain": 0.0189, "send": 0.5 },
+    { "at": "again", "kind": "glass", "f": 659, "gain": 0.0234, "send": 0.55 },
+    { "at": "step", "kind": "glass", "f": 880, "dur": 1.1, "bright": 0.5, "gain": 0.0213, "send": 0.65 }
+  ]
+}
