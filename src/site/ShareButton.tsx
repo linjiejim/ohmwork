@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button"
 import { notify } from "@/components/ui/toast"
 import { cn } from "@/lib/utils"
 import { SITE } from "@/site/seo"
+import { useSiteText } from "@/i18n/react"
 
 /**
  * Share a page. On a phone (coarse pointer with the Web Share API) the system share sheet opens;
@@ -11,6 +12,7 @@ import { SITE } from "@/site/seo"
  */
 export function ShareButton({ path, title, text, className }: { path: string; title: string; text?: string; className?: string }) {
   const url = SITE.origin + path
+  const { lesson } = useSiteText()
   const share = async () => {
     const phone = typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches
     if (phone) {
@@ -24,15 +26,15 @@ export function ShareButton({ path, title, text, className }: { path: string; ti
     }
     try {
       await navigator.clipboard.writeText(url)
-      notify.success("链接已复制")
+      notify.success(lesson.copied)
     } catch {
-      notify.error(`没能复制，链接是 ${url}`)
+      notify.error(lesson.copyFailed(url))
     }
   }
   return (
     <Button variant="ghost" size="sm" onClick={() => void share()} className={cn("text-muted-foreground", className)}>
       <Share />
-      分享
+      {lesson.share}
     </Button>
   )
 }

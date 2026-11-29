@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useCopy } from "@/i18n/react"
 import { Battery, ControlField, Junction, Lab, LabControls, LabNote, LabReadouts, LabStage, Label, Readout, Resistor, Schematic, Segmented, SliderField, SwitchField, Tex, Wire, formatSI, parallel, percent, tex, trace } from "@/lab"
 
 type Mode = "series" | "parallel"
@@ -9,11 +10,91 @@ const V = 6
 const SCALE = 0.006
 const NAMES = ["R1", "R2", "R3"]
 
+const COPY = {
+  zh: {
+    three: "三",
+    two: "两",
+    third: "三分之一",
+    half: "一半",
+    seriesEqual: (i: string, count: string, each: string, sum: React.ReactNode) => (
+      <>
+        串联：同一股 {i} 的电流依次流过每只电阻。{count}只电阻一样大，6 V 被平分，每只 {each}。等效电阻 {sum}。
+      </>
+    ),
+    seriesUnequal: (i: string, name: string, v: string, sum: React.ReactNode) => (
+      <>
+        串联：同一股 {i} 的电流依次流过每只电阻。{name} 最大，分到的电压最多（{v}）。等效电阻 {sum}。
+      </>
+    ),
+    parallelEqual: (count: string, req: string, fraction: string) => `并联：每只电阻两端都是 6 V。${count}只相同的电阻并联，电流平分，等效电阻 ${req} 正好是单只的${fraction}。`,
+    parallelUnequal: (name: string, i: string, req: string, r: string) => `并联：每只电阻两端都是 6 V。${name} 最小，流过的电流最大（${i}）。等效电阻 ${req}，比最小的 ${name}（${r}）还小。`,
+    title: "串联与并联实验台",
+    hint: "切换接法，再拖动阻值。蓝点越快电流越大，橙色数字是每只电阻两端的电压。",
+    seriesCircuit: (count: string) => `${count}只电阻串联后接在 6 V 电池上`,
+    parallelCircuit: (count: string) => `${count}只电阻并联后接在 6 V 电池上`,
+    loopCurrent: (i: string) => `回路电流 I = ${i}`,
+    seriesSplit: "电源的 6 V 怎么分",
+    parallelSplit: (i: string) => `总电流 ${i} 怎么分`,
+    seriesRule: "阻值越大，分到的电压越多。",
+    parallelRule: "阻值越小，分到的电流越多。",
+    wiring: "接法",
+    series: "串联",
+    parallel: "并联",
+    addR3: "接入第三只电阻 R3",
+    r1: "电阻 R1",
+    r2: "电阻 R2",
+    r3: "电阻 R3",
+    supply: "电源电压",
+    seriesReq: "等效电阻 = 各电阻相加",
+    parallelReq: "等效电阻 = 倒数相加再取倒数",
+    total: "总电流 = 电压 ÷ 等效电阻",
+  },
+  en: {
+    three: "three",
+    two: "two",
+    third: "a third",
+    half: "half",
+    seriesEqual: (i: string, count: string, each: string, sum: React.ReactNode) => (
+      <>
+        Series: the same {i} flows through each resistor in turn. The {count} resistors are equal, so the 6 V splits evenly, {each} each. Equivalent resistance {sum}.
+      </>
+    ),
+    seriesUnequal: (i: string, name: string, v: string, sum: React.ReactNode) => (
+      <>
+        Series: the same {i} flows through each resistor in turn. {name} is the largest, so it gets the most voltage ({v}). Equivalent resistance {sum}.
+      </>
+    ),
+    parallelEqual: (count: string, req: string, fraction: string) => `Parallel: every resistor has 6 V across it. With ${count} equal resistors in parallel, the current splits evenly, and the equivalent resistance, ${req}, is exactly ${fraction} of one resistor.`,
+    parallelUnequal: (name: string, i: string, req: string, r: string) => `Parallel: every resistor has 6 V across it. ${name} is the smallest, so it carries the most current (${i}). The equivalent resistance, ${req}, is smaller than even the smallest resistor, ${name} (${r}).`,
+    title: "Series and parallel bench",
+    hint: "Switch the wiring, then drag the values. Faster blue dots mean more current; the orange numbers are the voltage across each resistor.",
+    seriesCircuit: (count: string) => `A 6 V battery with ${count} resistors in series`,
+    parallelCircuit: (count: string) => `A 6 V battery with ${count} resistors in parallel`,
+    loopCurrent: (i: string) => `Loop current I = ${i}`,
+    seriesSplit: "How the 6 V supply is shared",
+    parallelSplit: (i: string) => `How the ${i} total current is shared`,
+    seriesRule: "The larger the resistance, the more voltage it gets.",
+    parallelRule: "The smaller the resistance, the more current it gets.",
+    wiring: "Wiring",
+    series: "Series",
+    parallel: "Parallel",
+    addR3: "Add a third resistor, R3",
+    r1: "Resistor R1",
+    r2: "Resistor R2",
+    r3: "Resistor R3",
+    supply: "Supply voltage",
+    seriesReq: "Equivalent resistance = sum of the resistors",
+    parallelReq: "Equivalent resistance = 1 ÷ sum of reciprocals",
+    total: "Total current = voltage ÷ equivalent resistance",
+  },
+}
+
 /**
  * Two or three resistors on a 6 V battery, wired in series or in parallel.
  * Series: I = V / ΣR, each drop is I·R. Parallel: each branch carries V / R, the total is their sum.
  */
 export function SeriesParallelLab() {
+  const t = useCopy(COPY)
   const [mode, setMode] = React.useState<Mode>("series")
   const [three, setThree] = React.useState(true)
   const [r1, setR1] = React.useState(1000)
@@ -31,30 +112,24 @@ export function SeriesParallelLab() {
   const biggest = parts.reduce((a, b) => (b.r > a.r ? b : a))
   const smallest = parts.reduce((a, b) => (b.r < a.r ? b : a))
   const allEqual = biggest.r === smallest.r
-  const count = three ? "三" : "两"
+  const count = three ? t.three : t.two
   const sum = <Tex>{`${parts.map((p) => tex.si(p.r, "Ω")).join(" + ")} = ${tex.si(req, "Ω")}`}</Tex>
 
   let note: React.ReactNode
   if (series) {
-    note = allEqual ? (
-      <>
-        串联：同一股 {formatSI(total, "A")} 的电流依次流过每只电阻。{count}只电阻一样大，6 V 被平分，每只 {formatSI(p1.v, "V")}。等效电阻 {sum}。
-      </>
-    ) : (
-      <>
-        串联：同一股 {formatSI(total, "A")} 的电流依次流过每只电阻。{biggest.name} 最大，分到的电压最多（{formatSI(biggest.v, "V")}）。等效电阻 {sum}。
-      </>
-    )
+    note = allEqual
+      ? t.seriesEqual(formatSI(total, "A"), count, formatSI(p1.v, "V"), sum)
+      : t.seriesUnequal(formatSI(total, "A"), biggest.name, formatSI(biggest.v, "V"), sum)
   } else {
     note = allEqual
-      ? `并联：每只电阻两端都是 6 V。${count}只相同的电阻并联，电流平分，等效电阻 ${formatSI(req, "Ω")} 正好是单只的${three ? "三分之一" : "一半"}。`
-      : `并联：每只电阻两端都是 6 V。${smallest.name} 最小，流过的电流最大（${formatSI(smallest.i, "A")}）。等效电阻 ${formatSI(req, "Ω")}，比最小的 ${smallest.name}（${formatSI(smallest.r, "Ω")}）还小。`
+      ? t.parallelEqual(count, formatSI(req, "Ω"), three ? t.third : t.half)
+      : t.parallelUnequal(smallest.name, formatSI(smallest.i, "A"), formatSI(req, "Ω"), formatSI(smallest.r, "Ω"))
   }
 
   return (
     <Lab
-      title="串联与并联实验台"
-      hint="切换接法，再拖动阻值。蓝点越快电流越大，橙色数字是每只电阻两端的电压。"
+      title={t.title}
+      hint={t.hint}
       onReset={() => {
         setMode("series")
         setThree(true)
@@ -71,7 +146,7 @@ export function SeriesParallelLab() {
              * One loop. Battery (30, 110): + at (30, 80), − at (30, 140). Top wire y = 50, return wire y = 170, right side x = 320.
              * R1 (100, 50): 70…130. R2 (190, 50): 160…220. R3 (280, 50): 250…310. Name and value above, voltage and current below.
              */
-            <Schematic width={340} height={190} label={`${count}只电阻串联后接在 6 V 电池上`}>
+            <Schematic width={340} height={190} label={t.seriesCircuit(count)}>
               <Wire points={[[30, 80], [30, 50], [70, 50]]} current={total} scale={SCALE} />
               <Wire points={[[130, 50], [160, 50]]} current={total} scale={SCALE} />
               {three ? (
@@ -95,7 +170,7 @@ export function SeriesParallelLab() {
                 </React.Fragment>
               ))}
               <Label x={175} y={157} color={trace.current}>
-                回路电流 I = {formatSI(total, "A")}
+                {t.loopCurrent(formatSI(total, "A"))}
               </Label>
             </Schematic>
           ) : (
@@ -104,7 +179,7 @@ export function SeriesParallelLab() {
              * Branches at x = 100, 180, 260: resistor (x, 110) with terminals (x, 80) and (x, 140).
              * Four lines of text right of each branch (x + 14 … x + 66), clear of the next branch at x + 73.
              */
-            <Schematic width={340} height={190} label={`${count}只电阻并联后接在 6 V 电池上`}>
+            <Schematic width={340} height={190} label={t.parallelCircuit(count)}>
               <Label x={65} y={38} color={trace.current}>
                 I = {formatSI(total, "A")}
               </Label>
@@ -153,8 +228,8 @@ export function SeriesParallelLab() {
           )}
           {/* how the shared quantity is split: voltage in series, current in parallel */}
           <div className="min-w-0">
-            <p className="text-small font-medium">{series ? "电源的 6 V 怎么分" : `总电流 ${formatSI(total, "A")} 怎么分`}</p>
-            <p className="text-caption text-muted-foreground">{series ? "阻值越大，分到的电压越多。" : "阻值越小，分到的电流越多。"}</p>
+            <p className="text-small font-medium">{series ? t.seriesSplit : t.parallelSplit(formatSI(total, "A"))}</p>
+            <p className="text-caption text-muted-foreground">{series ? t.seriesRule : t.parallelRule}</p>
             <ul className="mt-3 grid gap-2.5">
               {parts.map((p) => {
                 const share = series ? p.v / V : p.i / total
@@ -175,26 +250,26 @@ export function SeriesParallelLab() {
         </div>
       </LabStage>
       <LabControls>
-        <ControlField label="接法">
+        <ControlField label={t.wiring}>
           <Segmented
-            aria-label="接法"
+            aria-label={t.wiring}
             value={mode}
             onValueChange={setMode}
             options={[
-              { value: "series", label: "串联" },
-              { value: "parallel", label: "并联" },
+              { value: "series", label: t.series },
+              { value: "parallel", label: t.parallel },
             ]}
           />
         </ControlField>
-        <SwitchField label="接入第三只电阻 R3" checked={three} onChange={setThree} />
-        <SliderField label="电阻 R1" value={r1} onChange={setR1} min={100} max={10000} log snap="E24" unit="Ω" />
-        <SliderField label="电阻 R2" value={r2} onChange={setR2} min={100} max={10000} log snap="E24" unit="Ω" />
-        <SliderField label="电阻 R3" value={r3} onChange={setR3} min={100} max={10000} log snap="E24" unit="Ω" disabled={!three} />
+        <SwitchField label={t.addR3} checked={three} onChange={setThree} />
+        <SliderField label={t.r1} value={r1} onChange={setR1} min={100} max={10000} log snap="E24" unit="Ω" />
+        <SliderField label={t.r2} value={r2} onChange={setR2} min={100} max={10000} log snap="E24" unit="Ω" />
+        <SliderField label={t.r3} value={r3} onChange={setR3} min={100} max={10000} log snap="E24" unit="Ω" disabled={!three} />
       </LabControls>
       <LabReadouts>
-        <Readout label="电源电压" value={formatSI(V, "V")} color={trace.voltage} />
-        <Readout label={series ? "等效电阻 = 各电阻相加" : "等效电阻 = 倒数相加再取倒数"} value={formatSI(req, "Ω")} />
-        <Readout label="总电流 = 电压 ÷ 等效电阻" value={formatSI(total, "A")} color={trace.current} />
+        <Readout label={t.supply} value={formatSI(V, "V")} color={trace.voltage} />
+        <Readout label={series ? t.seriesReq : t.parallelReq} value={formatSI(req, "Ω")} />
+        <Readout label={t.total} value={formatSI(total, "A")} color={trace.current} />
       </LabReadouts>
       <LabNote>{note}</LabNote>
     </Lab>

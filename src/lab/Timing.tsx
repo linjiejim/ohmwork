@@ -2,6 +2,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { trace } from "./colors"
 import { useWidth } from "./hooks"
+import { useSiteText } from "@/i18n/react"
 
 /** Level in one time slot: 0 low, 1 high, "z" released / floating, "x" unknown. */
 export type Level = 0 | 1 | "z" | "x"
@@ -73,10 +74,11 @@ export function Timing({
   const h = rowsBottom + foot
   const x = (i: number) => LABEL_W + i * slot
   const clipId = React.useId()
+  const { kit } = useSiteText()
 
   return (
     <div ref={ref} className={cn("w-full min-w-0 overflow-x-auto", className)}>
-      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={ariaLabel ?? `时序图：${signals.map((s) => s.label).join("、")}`} className="block select-none">
+      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={ariaLabel ?? kit.timingLabel(signals.map((s) => s.label))} className="block select-none">
         {cursor != null && (
           <defs>
             <clipPath id={clipId}>

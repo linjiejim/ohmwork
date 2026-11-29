@@ -4,6 +4,7 @@ import { Lightbulb } from "lucide-react"
 import type { MDXComponents } from "mdx/types"
 import { Callout } from "@/components/ui/callout"
 import { Quiz } from "@/lab/Quiz"
+import { useLocalePath } from "@/i18n/react"
 
 /*
  * What lesson MDX can use without importing: <Note>, <Tip>, <Warn>, <Figure>,
@@ -68,7 +69,9 @@ function H2({ children, ...props }: React.ComponentProps<"h2">) {
 }
 
 function Anchor({ href = "", children, ...props }: React.ComponentProps<"a">) {
-  if (href.startsWith("/")) return <Link to={href}>{children}</Link>
+  // lessons link to each other as /learn/…; an English lesson's links stay in English
+  const to = useLocalePath()
+  if (href.startsWith("/")) return <Link to={to(href)}>{children}</Link>
   const external = /^https?:/.test(href)
   return (
     <a href={href} {...(external ? { target: "_blank", rel: "noreferrer" } : {})} {...props}>

@@ -1,4 +1,6 @@
 import type { LucideIcon } from "lucide-react"
+import type { Locale } from "../i18n/locale.ts"
+import { CHAPTERS_EN, LESSONS_EN, LEVELS_EN, STAGES_EN } from "./curriculum.en.ts"
 import { Activity, AudioWaveform, BatteryCharging, Binary, CircuitBoard, Cpu, RadioTower, ScanSearch, Shapes, Thermometer, Triangle, Zap } from "lucide-react"
 
 /*
@@ -249,3 +251,23 @@ export function findChapter(chapterId: string | undefined): { stage: Stage; chap
 
 export const lessonPath = (key: string) => `/learn/${key}`
 export const chapterPath = (chapterId: string) => `/learn/${chapterId}`
+
+/*
+ * The catalogue's words in a language. Chinese is in the structures above; other languages overlay
+ * them by id (curriculum.en.ts) and fall back to Chinese where a translation is missing.
+ */
+export function stageText(stage: Stage, locale: Locale): { title: string; summary: string } {
+  return (locale === "en" && STAGES_EN[stage.id]) || stage
+}
+
+export function chapterText(chapter: Chapter, locale: Locale): { title: string; summary: string } {
+  return (locale === "en" && CHAPTERS_EN[chapter.id]) || chapter
+}
+
+export function lessonText(key: string, lesson: LessonMeta, locale: Locale): { title: string; summary: string; keywords?: string[] } {
+  return (locale === "en" && LESSONS_EN[key]) || lesson
+}
+
+export function levelText(level: Level, locale: Locale): string {
+  return locale === "en" ? LEVELS_EN[level] : level
+}

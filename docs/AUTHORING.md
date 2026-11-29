@@ -313,6 +313,39 @@ node scripts/films/frames.mjs basics/ohms-law --dark
 - 一屏一个重点，元素不超过 6～8 个；舞台左右都用上，不挤在中间一小块。
 - 浅色和深色都看一遍（`--dark`）。
 
+## 多语言
+
+中文在根路径（`/learn/basics/ohms-law`），英文在 `/en/` 下（`/en/learn/basics/ohms-law`），已发布的链接永远不变。语言的清单、前缀和「是否发布」在 `src/i18n/locale.ts`：没发布的语言在开发服务器上照样能打开 `/en/…`，但打包不生成它的页面、sitemap 不列、侧栏不出现语言切换。
+
+文字分四处放，每处都是「中文为主，英文按同样的键对上」，缺了英文就显示中文：
+
+| 什么 | 放在哪 |
+| --- | --- |
+| 课文 | `src/content/<章>/<课>.mdx` 旁边的 `<课>.en.mdx`：同样的 import、组件和小节，只译文字 |
+| 课名、章名、阶段名、摘要 | `src/curriculum/curriculum.en.ts`，按 id 对上 `curriculum.ts` |
+| 站点自己的话（导航、按钮、课程页、实验外框、动画播放器、账号） | `src/i18n/site.ts`，`en` 的类型从 `zh` 推出，少一个键就编译不过 |
+| 交互组件里的话 | 组件文件里的 `COPY = { zh: {…}, en: {…} }`，用 `useCopy(COPY)` 读 |
+
+写组件时，界面上看得见的字都从 `COPY` 里取，不在 JSX 里直接写中文：
+
+```tsx
+const COPY = {
+  zh: { title: "欧姆定律实验台", series: (r: string) => `这只 ${r} 电阻的伏安特性` },
+  en: { title: "Ohm's law bench", series: (r: string) => `I–V line of this ${r} resistor` },
+}
+
+export function OhmsLawLab() {
+  const t = useCopy(COPY)
+  return <Lab title={t.title}>…</Lab>
+}
+```
+
+- 带数值的句子写成函数；句子里夹着公式或别的组件，写成返回 React 节点的函数。
+- 还没译的组件可以先只写 `zh`（`en` 可省），英文页上显示中文。一节课有了 `.en.mdx`，`lessons.test.tsx` 就会用英文渲染它，滑块拉到两头、按钮都点一遍，页面上出现任何汉字都会失败：这一课用到的组件都得先有英文。
+- 课文里的站内链接照写 `/learn/…`，英文页会自动加上 `/en`。
+- 动画讲解目前只有中文配音，英文页不显示。
+- 英文用美式拼写，句子短而具体，和中文的语气一致；术语用 `src/site/glossary-data.ts` 里的 `en`。
+
 ## 设计守则（有自动检查）
 
 本站用 jim-uiux 设计系统，见 `docs/DESIGN.md`。写组件时：

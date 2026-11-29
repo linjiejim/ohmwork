@@ -2,6 +2,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { glow, trace, type GlowColor } from "./colors"
 import { useFrame } from "./hooks"
+import { useSiteText } from "@/i18n/react"
 
 /*
  * Schematic drawing kit. Everything is SVG in one coordinate space where
@@ -300,8 +301,9 @@ export function Lamp({ brightness = 0, ...p }: PartProps & { brightness?: number
 
 /** SPST switch. `closed` draws the lever down. */
 export function Switch({ closed, ...p }: PartProps & { closed?: boolean }) {
+  const { kit } = useSiteText()
   return (
-    <Part ext={closed ? 6 : 15} ariaLabel={p.ariaLabel ?? (closed ? "断开开关" : "闭合开关")} {...p}>
+    <Part ext={closed ? 6 : 15} ariaLabel={p.ariaLabel ?? (closed ? kit.switchOpen : kit.switchClose)} {...p}>
       <path d="M-30 0H-14.5M14.5 0H30" />
       <circle cx={-12} r={2.5} />
       <circle cx={12} r={2.5} />

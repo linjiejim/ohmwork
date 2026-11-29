@@ -8,7 +8,8 @@ import { Page } from "@/components/ui/page"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { StateView } from "@/components/ui/state"
 import { startLogin, useAuth } from "@/auth/store"
-import { LESSONS, chapterPath, findLesson, lessonPath, type Level } from "@/curriculum/curriculum"
+import { LESSONS, chapterPath, chapterText, findLesson, lessonPath, lessonText, levelText, type Level } from "@/curriculum/curriculum"
+import { useLocale, useLocalePath, useSiteText } from "@/i18n/react"
 import { setLessonDone, useProgress } from "@/curriculum/progress"
 import { TocContext, mdxComponents } from "@/mdx/components"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -22,9 +23,10 @@ import { ShareButton } from "./ShareButton"
 /** What the lesson body looks like while its chunk loads: paragraphs, then a widget card. Appears after 300ms. */
 function LessonSkeleton() {
   const shown = useDelayedFlag(true)
+  const t = useSiteText()
   if (!shown) return <div className="min-h-64" aria-busy="true" />
   return (
-    <div aria-busy="true" aria-label="正在加载这节课" className="flex flex-col gap-3">
+    <div aria-busy="true" aria-label={t.lesson.loading} className="flex flex-col gap-3">
       <Skeleton className="h-4 w-full" />
       <Skeleton className="h-4 w-11/12" />
       <Skeleton className="h-4 w-4/5" />
@@ -38,7 +40,7 @@ function LessonSkeleton() {
 
 export const LEVEL_TONE: Record<Level, "success" | "info" | "warning"> = { 入门: "success", 基础: "info", 进阶: "warning" }
 
-class LessonBoundary extends React.Component<{ children: React.ReactNode; resetKey: string; title?: string }, { failed: boolean }> {
+class LessonBoundary extends React.Component<{ children: React.ReactNode; resetKey: string; title: string; description: string }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() {
     return { failed: true }
@@ -48,7 +50,7 @@ class LessonBoundary extends React.Component<{ children: React.ReactNode; resetK
   }
   render() {
     if (this.state.failed) {
-      return <StateView kind="error" title={this.props.title ?? "这节课没能加载出来"} description="检查网络后重试。" onRetry={() => window.location.reload()} />
+      return <StateView kind="error" title={this.props.title} description={this.props.description} onRetry={() => window.location.reload()} />
     }
     return this.props.children
   }
@@ -84,6 +86,9 @@ export function LessonPage() {
   const navigate = useNavigate()
   const progress = useProgress()
   const auth = useAuth()
+  const locale = useLocale()
+  const to = useLocalePath()
+  const t = useSiteText()
   const ref = findLesson(chapterId, lessonSlug)
   const [toc, setToc] = React.useState<TocItem[]>([])
   const [tocOpen, setTocOpen] = React.useState(false)
@@ -107,20 +112,22 @@ export function LessonPage() {
   const at = ref?.index
   React.useEffect(() => {
     if (at == null) return
-    return preloadWhenIdle([LESSONS[at + 1]?.key, LESSONS[at - 1]?.key].filter((k): k is string => !!k))
-  }, [at])
+    return preloadWhenIdle([LESSONS[at + 1]?.key, LESSONS[at - 1]?.key].filter((k): k is string => !!k), locale)
+  }, [at, locale])
 
   if (!ref) {
     return (
       <Page width="narrow">
-        <StateView kind="empty" title="没有这节课" description="它可能改了名字。" action={<Button onClick={() => navigate("/")}>回到首页</Button>} />
+        <StateView kind="empty" title={t.lesson.missingTitle} description={t.lesson.missingBody} action={<Button onClick={() => navigate(to("/"))}>{t.lesson.backHome}</Button>} />
       </Page>
     )
   }
 
   const { lesson, chapter, key, index } = ref
-  const Content = lessonComponent(key)
-  const Film = lessonFilm(key)
+  const words = lessonText(key, lesson, locale)
+  const text = lessonComponent(key, locale)
+  const Content = text?.Content
+  const Film = lessonFilm(key, locale)
   const prev = LESSONS[index - 1]
   const next = LESSONS[index + 1]
   const done = progress.isDone(key)
@@ -129,25 +136,24 @@ export function LessonPage() {
     // the article and its contents column centre as one group, so the column stays beside the text
     <div className="flex justify-center">
       <Page width="narrow" className="mx-0 min-w-0">
-        <nav aria-label="位置" className="mb-3 text-small text-muted-foreground">
-          <Link to={chapterPath(chapter.id)} className="hover:text-foreground">
-            {chapter.title}
+        <nav aria-label={t.lesson.where} className="mb-3 text-small text-muted-foreground">
+          <Link to={to(chapterPath(chapter.id))} className="hover:text-foreground">
+            {chapterText(chapter, locale).title}
           </Link>
           <span className="mx-1.5 text-faint-foreground">/</span>
-          <span className="tabular">
-            第 {chapter.lessons.indexOf(lesson) + 1} 课，共 {chapter.lessons.length} 课
-          </span>
+          <span className="tabular">{t.lesson.position(chapter.lessons.indexOf(lesson) + 1, chapter.lessons.length)}</span>
         </nav>
-        <h1 className="text-display font-semibold">{lesson.title}</h1>
+        <h1 className="text-display font-semibold">{words.title}</h1>
         <div className="mb-8 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-small text-muted-foreground">
-          <Badge tone={LEVEL_TONE[lesson.level]}>{lesson.level}</Badge>
+          <Badge tone={LEVEL_TONE[lesson.level]}>{levelText(lesson.level, locale)}</Badge>
           <span className="inline-flex items-center gap-1">
-            <Clock className="size-3.5" />约 {lesson.minutes} 分钟
+            <Clock className="size-3.5" />
+            {t.lesson.minutes(lesson.minutes)}
           </span>
           {done && (
             <span className="inline-flex items-center gap-1 text-success">
               <Check className="size-3.5" />
-              已学完
+              {t.lesson.done}
             </span>
           )}
           {/* narrower than xl there is no contents column: the same list behind one quiet button */}
@@ -156,7 +162,7 @@ export function LessonPage() {
               <PopoverTrigger asChild>
                 <Button variant="ghost" size="sm" className="-mr-2.5 ml-auto text-muted-foreground xl:hidden">
                   <ListTree />
-                  本页内容
+                  {t.lesson.contents}
                 </Button>
               </PopoverTrigger>
               <PopoverContent
@@ -184,16 +190,17 @@ export function LessonPage() {
         <div ref={body}>
           {Film && (
             <div className="mb-10">
-              <LessonBoundary resetKey={key} title="动画讲解没能加载出来">
-                <React.Suspense fallback={<div aria-busy="true" aria-label="正在加载动画讲解" className="aspect-video rounded-lg border bg-sunken" />}>
+              <LessonBoundary resetKey={key} title={t.lesson.filmLoadFailed} description={t.lesson.checkNetwork}>
+                <React.Suspense fallback={<div aria-busy="true" aria-label={t.lesson.filmLoading} className="aspect-video rounded-lg border bg-sunken" />}>
                   <Film key={key} />
                 </React.Suspense>
               </LessonBoundary>
             </div>
           )}
 
+          {text && !text.translated && <p className="mb-8 rounded-lg bg-sunken px-4 py-3 text-small text-muted-foreground">{t.lesson.untranslated}</p>}
           {Content ? (
-            <LessonBoundary resetKey={key}>
+            <LessonBoundary resetKey={key} title={t.lesson.loadFailed} description={t.lesson.checkNetwork}>
               <React.Suspense fallback={<LessonSkeleton />}>
                 <TocContext.Provider value={tocApi}>
                   <MDXProvider components={mdxComponents}>
@@ -205,7 +212,7 @@ export function LessonPage() {
               </React.Suspense>
             </LessonBoundary>
           ) : (
-            <StateView kind="empty" title="这节课还在编写中" description={lesson.summary} />
+            <StateView kind="empty" title={t.lesson.draftTitle} description={words.summary} />
           )}
         </div>
 
@@ -222,20 +229,20 @@ export function LessonPage() {
             {auth.status === "guest" && (
               <Button variant="ghost" size="sm" className="-ml-2.5 text-muted-foreground" onClick={() => void startLogin()}>
                 <User />
-                登录
+                {t.lesson.signIn}
               </Button>
             )}
-            <ShareButton path={lessonPath(key)} title={`${lesson.title} · Ohmwork`} text={lesson.summary} className={auth.status === "guest" ? undefined : "-ml-2.5"} />
+            <ShareButton path={to(lessonPath(key))} title={`${words.title} · Ohmwork`} text={words.summary} className={auth.status === "guest" ? undefined : "-ml-2.5"} />
             {/* one toggle: 已学完 says where you are, and a click takes it back */}
             {done ? (
               <Button variant="ghost" aria-pressed className="-mr-3 ml-auto" onClick={() => setLessonDone(key, false)}>
                 <Check className="text-success" />
-                已学完
+                {t.lesson.done}
               </Button>
             ) : (
               <Button variant="primary" aria-pressed={false} className="ml-auto" onClick={() => setLessonDone(key, true)}>
                 <Check />
-                完成本课
+                {t.lesson.markDone}
               </Button>
             )}
           </div>
@@ -243,16 +250,16 @@ export function LessonPage() {
             <div className="flex items-center gap-2">
               {prev && (
                 <Button asChild variant="ghost" className="-ml-3">
-                  <Link to={lessonPath(prev.key)}>
+                  <Link to={to(lessonPath(prev.key))}>
                     <ArrowLeft />
-                    上一课
+                    {t.lesson.prev}
                   </Link>
                 </Button>
               )}
               {next && (
                 <Button asChild variant={done ? "primary" : "secondary"} className="ml-auto">
-                  <Link to={lessonPath(next.key)}>
-                    下一课
+                  <Link to={to(lessonPath(next.key))}>
+                    {t.lesson.next}
                     <ArrowRight />
                   </Link>
                 </Button>
@@ -264,7 +271,7 @@ export function LessonPage() {
 
       {toc.length > 1 && (
         <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 overflow-y-auto px-4 pt-24 xl:block">
-          <div className="mb-2 text-caption font-medium text-faint-foreground">本页内容</div>
+          <div className="mb-2 text-caption font-medium text-faint-foreground">{t.lesson.contents}</div>
           <TocList items={toc} />
         </aside>
       )}

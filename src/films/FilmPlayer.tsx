@@ -6,6 +6,8 @@ import { useDelayedFlag } from "@/hooks/use-delayed-flag"
 import { prefersReducedMotion } from "@/lab/hooks"
 import { cn } from "@/lib/utils"
 import type { FilmDef } from "./kit"
+import { useSiteText } from "@/i18n/react"
+import type { SiteText } from "@/i18n/site"
 
 const CAPTIONS_KEY = "ohmwork.film.captions"
 
@@ -14,9 +16,9 @@ function clock(s: number) {
   return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`
 }
 
-function spoken(s: number) {
+function spoken(s: number, words: SiteText) {
   const v = Math.max(0, Math.round(s))
-  return v >= 60 ? `${Math.floor(v / 60)} 分 ${v % 60} 秒` : `${v} 秒`
+  return words.film.duration(Math.floor(v / 60), v % 60)
 }
 
 type State = "idle" | "playing" | "paused" | "ended" | "error"
@@ -27,6 +29,7 @@ type State = "idle" | "playing" | "paused" | "ended" | "error"
  * every frame while playing. Nothing is downloaded until the first play.
  */
 export function FilmPlayer({ film }: { film: FilmDef }) {
+  const words = useSiteText()
   const { timing, Stage } = film
   const duration = timing.duration
   const audio = React.useRef<HTMLAudioElement>(null)
@@ -121,7 +124,7 @@ export function FilmPlayer({ film }: { film: FilmDef }) {
   return (
     <figure
       ref={figure}
-      aria-label={`动画讲解：${film.title}`}
+      aria-label={words.film.label(film.title)}
       onKeyDown={onKeyDown}
       className={cn("overflow-hidden rounded-lg border bg-background", fullscreen && "flex flex-col justify-center rounded-none border-0")}
     >
@@ -134,7 +137,7 @@ export function FilmPlayer({ film }: { film: FilmDef }) {
           <Overlay onClick={play} bottom>
             <Button variant="primary" size="lg" className="rounded-full px-5" onClick={play}>
               <Play />
-              播放动画讲解
+              {words.film.play}
               <span className="tabular text-primary-foreground/70">{clock(duration)}</span>
             </Button>
           </Overlay>
@@ -143,23 +146,23 @@ export function FilmPlayer({ film }: { film: FilmDef }) {
           <Overlay onClick={play}>
             <Button variant="secondary" size="lg" className="rounded-full px-5" onClick={play}>
               <RotateCcw />
-              重新播放
+              {words.film.replay}
             </Button>
           </Overlay>
         )}
         {state === "error" && (
           <Overlay>
             <div className="flex flex-col items-center gap-3 rounded-lg border bg-background px-5 py-4 text-center">
-              <p className="text-body">动画的声音没能加载出来，检查网络后重试。</p>
+              <p className="text-body">{words.film.audioFailed}</p>
               <Button variant="secondary" onClick={retry}>
-                重试
+                {words.film.retry}
               </Button>
             </div>
           </Overlay>
         )}
         {loading && (
           <Overlay>
-            <Spinner label="正在加载" className="size-6" />
+            <Spinner label={words.film.loading} className="size-6" />
           </Overlay>
         )}
       </div>
@@ -171,7 +174,7 @@ export function FilmPlayer({ film }: { film: FilmDef }) {
       )}
 
       <div className="flex items-center gap-1 border-t px-2 py-1">
-        <IconButton size="icon-sm" label={state === "playing" ? "暂停" : "播放"} onClick={toggle}>
+        <IconButton size="icon-sm" label={state === "playing" ? words.film.pauseButton : words.film.playButton} onClick={toggle}>
           {state === "playing" ? <Pause /> : <Play />}
         </IconButton>
         <span className="tabular w-[6.5em] shrink-0 text-caption text-muted-foreground">
@@ -185,29 +188,29 @@ export function FilmPlayer({ film }: { film: FilmDef }) {
           step={0.05}
           value={shownT}
           onChange={(e) => seek(Number(e.target.value))}
-          aria-label="播放进度"
-          aria-valuetext={`${spoken(shownT)}，共 ${spoken(duration)}`}
+          aria-label={words.film.seek}
+          aria-valuetext={words.film.position(spoken(shownT, words), spoken(duration, words))}
           style={{ "--fill": `${fill}%` } as React.CSSProperties}
         />
-        <IconButton size="icon-sm" label={captions ? "关闭字幕" : "打开字幕"} aria-pressed={captions} onClick={() => setCaptionsOn(!captions)}>
+        <IconButton size="icon-sm" label={captions ? words.film.captionsOff : words.film.captionsOn} aria-pressed={captions} onClick={() => setCaptionsOn(!captions)}>
           {captions ? <Captions /> : <CaptionsOff />}
         </IconButton>
-        <IconButton size="icon-sm" label={muted ? "打开声音" : "静音"} aria-pressed={muted} onClick={() => setMuted((m) => !m)}>
+        <IconButton size="icon-sm" label={muted ? words.film.unmute : words.film.mute} aria-pressed={muted} onClick={() => setMuted((m) => !m)}>
           {muted ? <VolumeX /> : <Volume2 />}
         </IconButton>
         {typeof document !== "undefined" && document.fullscreenEnabled && (
-          <IconButton size="icon-sm" label={fullscreen ? "退出全屏" : "全屏"} onClick={toggleFullscreen}>
+          <IconButton size="icon-sm" label={fullscreen ? words.film.exitFullscreen : words.film.fullscreen} onClick={toggleFullscreen}>
             {fullscreen ? <Minimize /> : <Maximize />}
           </IconButton>
         )}
       </div>
 
       <details className="group border-t px-4 py-2 text-small">
-        <summary className="cursor-pointer text-muted-foreground hover:text-foreground">文字稿</summary>
+        <summary className="cursor-pointer text-muted-foreground hover:text-foreground">{words.film.transcript}</summary>
         <ol className="mt-2 flex flex-col gap-1 pb-1">
           {timing.captions.map((c) => (
             <li key={c.start} className="flex gap-3">
-              <button type="button" className="tabular shrink-0 text-caption text-faint-foreground underline-offset-4 hover:text-foreground hover:underline" onClick={() => seek(c.start)} aria-label={`跳到 ${spoken(c.start)}`}>
+              <button type="button" className="tabular shrink-0 text-caption text-faint-foreground underline-offset-4 hover:text-foreground hover:underline" onClick={() => seek(c.start)} aria-label={words.film.jumpTo(spoken(c.start, words))}>
                 {clock(c.start)}
               </button>
               <span>{c.text}</span>

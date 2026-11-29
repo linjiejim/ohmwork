@@ -59,7 +59,7 @@ describe("page HTML", () => {
   })
 
   it("escapes text that would break an attribute", () => {
-    const html = pageHtml(indexHtml, { path: "/x", title: 'A "B" <C> & D', description: 'say "hi" & <go>' })
+    const html = pageHtml(indexHtml, { path: "/x", locale: "zh", title: 'A "B" <C> & D', description: 'say "hi" & <go>' })
     expect(html).toContain("<title>A &quot;B&quot; &lt;C&gt; &amp; D</title>")
     expect(html).toContain('content="say &quot;hi&quot; &amp; &lt;go&gt;"')
   })
@@ -72,7 +72,7 @@ describe("page HTML", () => {
   })
 
   it("puts text in as written, with no replacement patterns", () => {
-    const html = pageHtml(indexHtml, { path: "/x", title: "a $& b $' c", description: "d $$ e $` f" })
+    const html = pageHtml(indexHtml, { path: "/x", locale: "zh", title: "a $& b $' c", description: "d $$ e $` f" })
     expect(html).toContain("<title>a $&amp; b $' c</title>")
     expect(html).toContain('content="d $$ e $` f"')
   })

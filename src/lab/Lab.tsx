@@ -6,6 +6,7 @@ import { Switch } from "@/components/ui/switch"
 import { formatSI, sig } from "./format"
 import { LabContext, useInView, type Playback } from "./hooks"
 import { nearestE } from "./math"
+import { useSiteText } from "@/i18n/react"
 
 /*
  * The frame every interactive widget lives in: a title bar, then any mix of
@@ -33,6 +34,7 @@ export function Lab({
 }) {
   const [ref, inView] = useInView<HTMLElement>()
   const ctx = React.useMemo(() => ({ inView }), [inView])
+  const { kit } = useSiteText()
   return (
     <LabContext.Provider value={ctx}>
       {/* overflow-clip, not -hidden: it rounds the corners without becoming a scroll box, so docked controls can stick */}
@@ -42,7 +44,7 @@ export function Lab({
           <figcaption className="min-w-0 flex-1 truncate text-small font-medium">{title}</figcaption>
           {actions}
           {onReset && (
-            <IconButton label="恢复初始值" size="icon-sm" onClick={onReset} className="text-muted-foreground">
+            <IconButton label={kit.reset} size="icon-sm" onClick={onReset} className="text-muted-foreground">
               <RotateCcw />
             </IconButton>
           )}
@@ -263,8 +265,9 @@ export function ControlField({ label, className, children }: { label: React.Reac
 
 /** Play / pause for a looping animation. Put it in <Lab actions>. */
 export function PlayButton({ playback }: { playback: Playback }) {
+  const { kit } = useSiteText()
   return (
-    <IconButton label={playback.playing ? "暂停动画" : "播放动画"} size="icon-sm" onClick={playback.toggle} className="text-muted-foreground">
+    <IconButton label={playback.playing ? kit.pause : kit.play} size="icon-sm" onClick={playback.toggle} className="text-muted-foreground">
       {playback.playing ? <Pause /> : <Play />}
     </IconButton>
   )

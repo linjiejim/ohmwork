@@ -8,12 +8,15 @@ import { IconButton } from "@/components/ui/button"
 import { AccountDialog } from "@/auth/AccountDialog"
 import { displayName, initAuth, openAccountDialog, startLogin, useAuth } from "@/auth/store"
 import { resolveAppearance, useAppearance } from "@/lib/appearance"
-import { LESSONS, STAGES, chapterPath, lessonPath } from "@/curriculum/curriculum"
+import { LESSONS, STAGES, chapterPath, chapterText, lessonPath, lessonText, stageText } from "@/curriculum/curriculum"
 import { useProgress } from "@/curriculum/progress"
 import { GLOSSARY } from "@/site/glossary-data"
 import { preloadWhenIdle } from "@/site/lesson-modules"
-import { NOT_FOUND_TITLE, pageMeta } from "@/site/seo"
+import { notFoundTitle, pageMeta } from "@/site/seo"
 import { TOOLS, toolPath } from "@/site/tools"
+import { LANG_TAG, LOCALE_NAME, PUBLISHED, localeOf, stripLocale, withLocale, type Locale } from "@/i18n/locale"
+import { LocaleContext, useLocale, useLocalePath, useSiteText } from "@/i18n/react"
+import { configureStrings, en as kitEn, zh as kitZh } from "@/lib/strings"
 
 export function BrandMark({ className }: { className?: string }) {
   return (
@@ -26,53 +29,62 @@ export function BrandMark({ className }: { className?: string }) {
 
 function Brand() {
   const navigate = useNavigate()
+  const to = useLocalePath()
   return (
-    <button type="button" onClick={() => navigate("/")} className="flex items-center gap-2 rounded-md px-1 text-body font-semibold">
+    <button type="button" onClick={() => navigate(to("/"))} className="flex items-center gap-2 rounded-md px-1 text-body font-semibold">
       <BrandMark className="size-5 shrink-0" />
       Ohmwork
     </button>
   )
 }
 
-const PAGES = [
-  { path: "/", label: "首页", icon: Home, keywords: ["home", "学习路线", "路线图"] },
-  { path: "/tools", label: "工具箱", icon: Calculator, keywords: ["tools", "calculator", "计算器"] },
-  { path: "/symbols", label: "符号速查", icon: Shapes, keywords: ["symbol", "原理图符号"] },
-  { path: "/glossary", label: "术语表", icon: BookA, keywords: ["glossary", "名词", "缩写"] },
-]
+/** The reference pages at the top of the sidebar and in the ⌘K palette, in the current language. */
+function usePages() {
+  const { nav } = useSiteText()
+  return [
+    { path: "/", label: nav.home, icon: Home, keywords: nav.homeKeywords },
+    { path: "/tools", label: nav.tools, icon: Calculator, keywords: nav.toolsKeywords },
+    { path: "/symbols", label: nav.symbols, icon: Shapes, keywords: nav.symbolsKeywords },
+    { path: "/glossary", label: nav.glossary, icon: BookA, keywords: nav.glossaryKeywords },
+  ]
+}
 
 /** An open chapter's lessons are the next clicks in the sidebar: fetch them while idle so switching shows no blank. */
 function PreloadChapter({ keys }: { keys: string[] }) {
   const id = keys.join()
-  React.useEffect(() => preloadWhenIdle(id.split(",")), [id])
+  const locale = useLocale()
+  React.useEffect(() => preloadWhenIdle(id.split(","), locale), [id, locale])
   return null
 }
 
 function SideNav({ onSearch }: { onSearch: () => void }) {
-  const { pathname } = useLocation()
+  const path = stripLocale(useLocation().pathname)
   const navigate = useNavigate()
   const progress = useProgress()
-  const [, , activeChapter, activeLesson] = pathname.split("/")
-  const inLearn = pathname.startsWith("/learn/")
+  const locale = useLocale()
+  const to = useLocalePath()
+  const t = useSiteText()
+  const [, , activeChapter, activeLesson] = path.split("/")
+  const inLearn = path.startsWith("/learn/")
   return (
     <>
       <NavGroup>
-        <NavItem icon={<Search />} label="搜索" onClick={onSearch} trailing={<Kbd>⌘K</Kbd>} />
-        {PAGES.map((p) => (
-          <NavItem key={p.path} icon={<p.icon />} label={p.label} active={pathname === p.path || (p.path !== "/" && pathname.startsWith(`${p.path}/`))} onClick={() => navigate(p.path)} />
+        <NavItem icon={<Search />} label={t.nav.search} onClick={onSearch} trailing={<Kbd>⌘K</Kbd>} />
+        {usePages().map((p) => (
+          <NavItem key={p.path} icon={<p.icon />} label={p.label} active={path === p.path || (p.path !== "/" && path.startsWith(`${p.path}/`))} onClick={() => navigate(to(p.path))} />
         ))}
       </NavGroup>
       {STAGES.map((stage) => (
-        <NavGroup key={stage.id} label={stage.title}>
+        <NavGroup key={stage.id} label={stageText(stage, locale).title}>
           {stage.chapters.map((chapter) => {
             const open = inLearn && activeChapter === chapter.id
             return (
               <React.Fragment key={chapter.id}>
                 <NavItem
                   icon={<chapter.icon />}
-                  label={chapter.title}
+                  label={chapterText(chapter, locale).title}
                   active={open && !activeLesson}
-                  onClick={() => navigate(chapterPath(chapter.id))}
+                  onClick={() => navigate(to(chapterPath(chapter.id)))}
                   trailing={
                     <span className="tabular text-caption text-faint-foreground">
                       {progress.chapterCount(chapter)}/{chapter.lessons.length}
@@ -89,9 +101,9 @@ function SideNav({ onSearch }: { onSearch: () => void }) {
                           <NavItem
                             key={key}
                             icon={progress.isDone(key) ? <CircleCheck className="text-success" /> : <Circle className="text-faint-foreground" />}
-                            label={lesson.title}
+                            label={lessonText(key, lesson, locale).title}
                             active={activeLesson === lesson.slug}
-                            onClick={() => navigate(lessonPath(key))}
+                            onClick={() => navigate(to(lessonPath(key)))}
                           />
                         )
                       })}
@@ -125,6 +137,7 @@ function GitHubMark({ className }: { className?: string }) {
 /** Optional account entry in the corner of the sidebar; hidden when the account service is unconfigured. */
 function AccountFooterEntry() {
   const auth = useAuth()
+  const { nav } = useSiteText()
   if (auth.status === "disabled") return null
   if (auth.status === "authenticated" && auth.user) {
     const label = displayName(auth.user)
@@ -136,7 +149,7 @@ function AccountFooterEntry() {
       >
         <User className="size-4 shrink-0 text-muted-foreground" />
         <span className="min-w-0 flex-1 truncate text-left">{label}</span>
-        {auth.syncState === "offline" && <CloudOff className="size-3.5 shrink-0 text-warning" aria-label="离线" />}
+        {auth.syncState === "offline" && <CloudOff className="size-3.5 shrink-0 text-warning" aria-label={nav.offline} />}
       </button>
     )
   }
@@ -147,7 +160,7 @@ function AccountFooterEntry() {
       className="flex h-(--nav-item-h) w-full items-center gap-2 rounded-md px-2 text-body text-muted-foreground transition-colors duration-(--duration-fast) hover:bg-accent hover:text-foreground"
     >
       <User className="size-4 shrink-0" />
-      <span className="truncate">登录同步进度</span>
+      <span className="truncate">{nav.signIn}</span>
     </button>
   )
 }
@@ -160,10 +173,11 @@ function AccountFooterEntry() {
  */
 function AppearanceToggle() {
   const { resolved, setAppearance } = useAppearance()
+  const { nav } = useSiteText()
   const next = resolved === "dark" ? "light" : "dark"
   return (
     <IconButton
-      label={next === "dark" ? "切换到深色" : "切换到浅色"}
+      label={next === "dark" ? nav.toDark : nav.toLight}
       size="icon-sm"
       className="text-muted-foreground"
       onClick={() => setAppearance(next === resolveAppearance("system") ? "system" : next)}
@@ -205,32 +219,42 @@ function SidebarFooter() {
 
 function SearchPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const navigate = useNavigate()
+  const locale = useLocale()
+  const to = useLocalePath()
+  const t = useSiteText()
+  const pages = usePages()
   return (
-    <CommandPalette open={open} onOpenChange={onOpenChange} placeholder="搜索课程、工具和术语" label="搜索">
-      <CommandGroup heading="课程">
-        {LESSONS.map(({ key, lesson, chapter }) => (
-          <CommandItem key={key} value={`${lesson.title} ${key}`} icon={<chapter.icon />} hint={chapter.title} keywords={[...(lesson.keywords ?? []), chapter.title, lesson.summary]} onSelect={() => navigate(lessonPath(key))}>
-            {lesson.title}
-          </CommandItem>
-        ))}
+    <CommandPalette open={open} onOpenChange={onOpenChange} placeholder={t.search.placeholder} label={t.search.label}>
+      <CommandGroup heading={t.search.lessons}>
+        {LESSONS.map(({ key, lesson, chapter }) => {
+          const words = lessonText(key, lesson, locale)
+          const chapterTitle = chapterText(chapter, locale).title
+          // both languages' words match, so a Chinese reader typing "ohm" or an English one typing 欧姆 still lands
+          const keywords = [...new Set([...(lesson.keywords ?? []), ...(words.keywords ?? []), lesson.title, chapterTitle, words.summary])]
+          return (
+            <CommandItem key={key} value={`${words.title} ${key}`} icon={<chapter.icon />} hint={chapterTitle} keywords={keywords} onSelect={() => navigate(to(lessonPath(key)))}>
+              {words.title}
+            </CommandItem>
+          )
+        })}
       </CommandGroup>
-      <CommandGroup heading="页面">
-        {PAGES.map((p) => (
-          <CommandItem key={p.path} value={`page ${p.label}`} icon={<p.icon />} keywords={p.keywords} onSelect={() => navigate(p.path)}>
+      <CommandGroup heading={t.search.pages}>
+        {pages.map((p) => (
+          <CommandItem key={p.path} value={`page ${p.label}`} icon={<p.icon />} keywords={p.keywords} onSelect={() => navigate(to(p.path))}>
             {p.label}
           </CommandItem>
         ))}
       </CommandGroup>
-      <CommandGroup heading="工具">
-        {TOOLS.map((t) => (
-          <CommandItem key={t.id} value={`tool ${t.title}`} icon={<t.icon />} keywords={t.keywords} onSelect={() => navigate(toolPath(t.id))}>
-            {t.title}
+      <CommandGroup heading={t.search.tools}>
+        {TOOLS.map((tool) => (
+          <CommandItem key={tool.id} value={`tool ${tool.title}`} icon={<tool.icon />} keywords={tool.keywords} onSelect={() => navigate(to(toolPath(tool.id)))}>
+            {tool.title}
           </CommandItem>
         ))}
       </CommandGroup>
-      <CommandGroup heading="术语">
+      <CommandGroup heading={t.search.terms}>
         {GLOSSARY.map((g) => (
-          <CommandItem key={g.term} value={`term ${g.term} ${g.en ?? ""}`} icon={<BookA />} hint={g.en} keywords={g.en ? [g.en] : undefined} onSelect={() => navigate(`/glossary?q=${encodeURIComponent(g.term)}`)}>
+          <CommandItem key={g.term} value={`term ${g.term} ${g.en ?? ""}`} icon={<BookA />} hint={g.en} keywords={g.en ? [g.en] : undefined} onSelect={() => navigate(to(`/glossary?q=${encodeURIComponent(g.term)}`))}>
             {g.term}
           </CommandItem>
         ))}
@@ -239,9 +263,38 @@ function SearchPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (o
   )
 }
 
+/**
+ * The other language, as one quiet text button beside the appearance icon: the same page in English
+ * or Chinese. Only once a second language is published (src/i18n/locale.ts PUBLISHED).
+ */
+function LanguageSwitch() {
+  const { pathname, search, hash } = useLocation()
+  const navigate = useNavigate()
+  const locale = useLocale()
+  const other: Locale = locale === "en" ? "zh" : "en"
+  if (!PUBLISHED[other]) return null
+  return (
+    <button
+      type="button"
+      lang={LANG_TAG[other]}
+      onClick={() => navigate(withLocale(stripLocale(pathname), other) + search + hash)}
+      className="h-(--control-sm) shrink-0 rounded-md px-1.5 text-small text-muted-foreground transition-colors duration-(--duration-fast) hover:bg-accent hover:text-foreground"
+    >
+      {other === "en" ? "EN" : "中文"}
+      <span className="sr-only"> {LOCALE_NAME[other]}</span>
+    </button>
+  )
+}
+
 /** The frame around every page: course navigation on the left, the page on the right, ⌘K search. */
 export function Shell() {
   const { pathname } = useLocation()
+  const locale = localeOf(pathname)
+  // the kit's own words (close, cancel, retry…) follow the page; set before anything below renders
+  configureStrings(locale === "en" ? kitEn : kitZh)
+  React.useEffect(() => {
+    document.documentElement.lang = LANG_TAG[locale]
+  }, [locale])
   const [open, setOpen] = useCommandPalette()
   const content = React.useRef<HTMLDivElement>(null)
   // the main area scrolls on its own, so a new page has to be sent back to the top by hand
@@ -250,8 +303,8 @@ export function Shell() {
   }, [pathname])
   // the tab, history and bookmarks name the page you are on (same titles the build writes into each page's HTML)
   React.useEffect(() => {
-    document.title = pageMeta(pathname)?.title ?? NOT_FOUND_TITLE
-  }, [pathname])
+    document.title = pageMeta(pathname)?.title ?? notFoundTitle(locale)
+  }, [pathname, locale])
   // the browser chrome matches the page, also when the sidebar toggle overrides the OS
   const { resolved } = useAppearance()
   React.useEffect(() => {
@@ -263,10 +316,15 @@ export function Shell() {
     void initAuth()
   }, [])
   return (
-    <>
+    <LocaleContext.Provider value={locale}>
       <AppShell
         brand={<Brand />}
-        actions={<AppearanceToggle />}
+        actions={
+          <>
+            <LanguageSwitch />
+            <AppearanceToggle />
+          </>
+        }
         sidebar={<SideNav onSearch={() => setOpen(true)} />}
         footer={<SidebarFooter />}
       >
@@ -277,6 +335,6 @@ export function Shell() {
       </AppShell>
       <SearchPalette open={open} onOpenChange={setOpen} />
       <AccountDialog />
-    </>
+    </LocaleContext.Provider>
   )
 }

@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Check, CircleQuestionMark, X } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useSiteText } from "@/i18n/react"
 
 /**
  * A one-question check after a concept. Wrong answers can be retried; the
@@ -22,6 +23,7 @@ export function Quiz({
 }) {
   const [picked, setPicked] = React.useState<number | null>(null)
   const name = React.useId()
+  const { kit } = useSiteText()
   const right = picked === answer
   return (
     <div className="not-prose my-6 rounded-lg border text-body">
@@ -29,7 +31,7 @@ export function Quiz({
         <CircleQuestionMark aria-hidden className="mt-0.5 size-4 shrink-0 text-faint-foreground" />
         <p className="min-w-0 flex-1 font-medium">{question}</p>
       </div>
-      <div role="radiogroup" aria-label="选项" className="flex flex-col gap-1.5 px-4 py-3">
+      <div role="radiogroup" aria-label={kit.quizOptions} className="flex flex-col gap-1.5 px-4 py-3">
         {options.map((opt, i) => {
           const chosen = picked === i
           const showRight = picked != null && i === answer && right
@@ -66,7 +68,7 @@ export function Quiz({
       </div>
       {picked != null && (
         <div aria-live="polite" className="border-t px-4 py-3 text-small">
-          <span className={cn("font-medium", right ? "text-success" : "text-destructive")}>{right ? "答对了。" : "不对，再想想。"}</span>
+          <span className={cn("font-medium", right ? "text-success" : "text-destructive")}>{right ? kit.quizRight : kit.quizWrong}</span>
           {right && explain && <span className="text-muted-foreground"> {explain}</span>}
         </div>
       )}
