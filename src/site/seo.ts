@@ -7,7 +7,7 @@
  * vite.config.ts loads this file in plain Node, so it and what it imports
  * use relative paths, not the "@/" alias.
  */
-import { CHAPTERS, LESSONS, chapterPath, lessonPath } from "../curriculum/curriculum.ts"
+import { LESSONS, STAGES, chapterPath, lessonPath } from "../curriculum/curriculum.ts"
 import { TOOLS, toolPath } from "./tools.ts"
 
 export const SITE = {
@@ -19,34 +19,66 @@ export const SITE = {
   image: "/og.png",
 }
 
+/**
+ * What a page's share card says. Every card is drawn from one template (scripts/og-cards.mjs):
+ * the background, brand and layout are shared, only these lines change.
+ */
+export interface OgCard {
+  /** Small line above the title: where the page sits ("电的基础 · 第 2 课"). */
+  kicker: string
+  title: string
+  summary?: string
+  /** Quiet facts along the bottom ("入门", "约 8 分钟"). */
+  meta?: string[]
+}
+
 export interface PageMeta {
   /** "/learn/basics/ohms-law": no trailing slash. */
   path: string
   title: string
   description: string
+  /** The page's own share card. Without one the page shares the site's (the home page's first screen). */
+  card?: OgCard
 }
 
 const lessonTitle = (key: string) => LESSONS.find((l) => l.key === key)?.lesson.title
 
+const minutes = (n: number) => `约 ${n} 分钟`
+
 /** Every page worth a URL of its own, in the order the course reads. */
 export const SITE_PAGES: PageMeta[] = [
   { path: "/", title: SITE.title, description: SITE.description },
-  ...CHAPTERS.flatMap((chapter) => [
-    {
-      path: chapterPath(chapter.id),
-      title: `${chapter.title} · ${SITE.name}`,
-      description: `${chapter.summary}共 ${chapter.lessons.length} 节课，每节配一个能动手调的交互仿真。`,
-    },
-    ...LESSONS.filter((l) => l.chapter === chapter).map(({ key, lesson }) => ({
-      path: lessonPath(key),
-      title: `${lesson.title} · ${SITE.name}`,
-      description: `${lesson.summary}「${chapter.title}」一章，${lesson.level}，约 ${lesson.minutes} 分钟，边拖边看的交互仿真。`,
-    })),
-  ]),
+  ...STAGES.flatMap((stage) =>
+    stage.chapters.flatMap((chapter) => [
+      {
+        path: chapterPath(chapter.id),
+        title: `${chapter.title} · ${SITE.name}`,
+        description: `${chapter.summary}共 ${chapter.lessons.length} 节课，每节配一个能动手调的交互仿真。`,
+        card: {
+          kicker: stage.title,
+          title: chapter.title,
+          summary: chapter.summary,
+          meta: [`${chapter.lessons.length} 节课`, minutes(chapter.lessons.reduce((sum, l) => sum + l.minutes, 0))],
+        },
+      },
+      ...LESSONS.filter((l) => l.chapter === chapter).map(({ key, lesson }) => ({
+        path: lessonPath(key),
+        title: `${lesson.title} · ${SITE.name}`,
+        description: `${lesson.summary}「${chapter.title}」一章，${lesson.level}，约 ${lesson.minutes} 分钟，边拖边看的交互仿真。`,
+        card: {
+          kicker: `${chapter.title} · 第 ${chapter.lessons.indexOf(lesson) + 1} 课`,
+          title: lesson.title,
+          summary: lesson.summary,
+          meta: [lesson.level, minutes(lesson.minutes)],
+        },
+      })),
+    ]),
+  ),
   {
     path: "/tools",
     title: `工具箱 · ${SITE.name}`,
     description: `电子电路常用计算器：${TOOLS.map((t) => t.title).join("、")}。`,
+    card: { kicker: "工具箱", title: "电子电路常用计算器", summary: `${TOOLS.slice(0, 4).map((t) => t.title).join("、")}等，改参数马上出结果。`, meta: [`${TOOLS.length} 个工具`] },
   },
   ...TOOLS.map((t) => {
     const lesson = t.lesson && lessonTitle(t.lesson)
@@ -54,11 +86,28 @@ export const SITE_PAGES: PageMeta[] = [
       path: toolPath(t.id),
       title: `${t.title} · 工具箱 · ${SITE.name}`,
       description: `${t.title}：Ohmwork 工具箱里的在线计算器，改参数马上出结果。${lesson ? `原理见「${lesson}」一课。` : ""}`,
+      card: { kicker: "工具箱", title: t.title, summary: `在线计算器，改参数马上出结果。${lesson ? `原理见「${lesson}」一课。` : ""}` },
     }
   }),
-  { path: "/symbols", title: `符号速查 · ${SITE.name}`, description: "原理图上的常见符号：长什么样、位号用什么字母、怎么读。" },
-  { path: "/glossary", title: `术语表 · ${SITE.name}`, description: "电子电路课程里出现的名词和缩写，每个一两句话，附讲它的那一课。" },
+  {
+    path: "/symbols",
+    title: `符号速查 · ${SITE.name}`,
+    description: "原理图上的常见符号：长什么样、位号用什么字母、怎么读。",
+    card: { kicker: "速查", title: "原理图符号", summary: "原理图上的常见符号：长什么样、位号用什么字母、怎么读。" },
+  },
+  {
+    path: "/glossary",
+    title: `术语表 · ${SITE.name}`,
+    description: "电子电路课程里出现的名词和缩写，每个一两句话，附讲它的那一课。",
+    card: { kicker: "速查", title: "术语表", summary: "电子电路课程里出现的名词和缩写，每个一两句话，附讲它的那一课。" },
+  },
 ]
+
+/** Bump when scripts/og-cards.mjs changes how cards are drawn: the test then asks for a redraw. */
+export const OG_TEMPLATE = 1
+
+/** Where a page's card is published: /learn/basics/ohms-law → /og/learn/basics/ohms-law.png. */
+export const ogImagePath = (page: PageMeta) => (page.card ? `/og${page.path}.png` : SITE.image)
 
 export const NOT_FOUND_TITLE = `没有这个页面 · ${SITE.name}`
 
@@ -88,9 +137,10 @@ export function pageHtml(html: string, page: PageMeta | undefined): string {
         `<meta property="og:url" content="${esc(url!)}" />`,
         `<meta property="og:title" content="${esc(title)}" />`,
         `<meta property="og:description" content="${esc(description)}" />`,
-        `<meta property="og:image" content="${SITE.origin}${SITE.image}" />`,
+        `<meta property="og:image" content="${SITE.origin}${ogImagePath(page)}" />`,
         `<meta property="og:image:width" content="1200" />`,
         `<meta property="og:image:height" content="630" />`,
+        `<meta property="og:image:alt" content="${esc(page.card?.title ?? SITE.name)}" />`,
         `<meta name="twitter:card" content="summary_large_image" />`,
       ]
     : [`<meta name="robots" content="noindex" />`]

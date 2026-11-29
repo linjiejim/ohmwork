@@ -1,0 +1,677 @@
+{
+ "template": 1,
+ "cards": {
+  "/learn/basics": {
+   "kicker": "第一阶段 · 电路基础",
+   "title": "电的基础",
+   "summary": "电压、电流、电阻，以及把它们连起来的几条定律。",
+   "meta": [
+    "5 节课",
+    "约 48 分钟"
+   ]
+  },
+  "/learn/basics/voltage-current-resistance": {
+   "kicker": "电的基础 · 第 1 课",
+   "title": "电压、电流与电阻",
+   "summary": "用水流的画面理解电路里最基本的三个量。",
+   "meta": [
+    "入门",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/basics/ohms-law": {
+   "kicker": "电的基础 · 第 2 课",
+   "title": "欧姆定律",
+   "summary": "知道其中两个量，就能算出第三个。",
+   "meta": [
+    "入门",
+    "约 8 分钟"
+   ]
+  },
+  "/learn/basics/power-energy": {
+   "kicker": "电的基础 · 第 3 课",
+   "title": "功率与能量",
+   "summary": "算出元件发多少热、电池能撑多久。",
+   "meta": [
+    "入门",
+    "约 8 分钟"
+   ]
+  },
+  "/learn/basics/series-parallel": {
+   "kicker": "电的基础 · 第 4 课",
+   "title": "串联与并联",
+   "summary": "看懂两种最基本的连接方式，会算等效电阻。",
+   "meta": [
+    "入门",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/basics/voltage-divider": {
+   "kicker": "电的基础 · 第 5 课",
+   "title": "分压器与基尔霍夫定律",
+   "summary": "用两只电阻得到想要的电压，并学会列电路方程。",
+   "meta": [
+    "基础",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/components": {
+   "kicker": "第一阶段 · 电路基础",
+   "title": "基本元件",
+   "summary": "电阻、电容、电感和各种开关：认识它们，知道怎么选。",
+   "meta": [
+    "4 节课",
+    "约 40 分钟"
+   ]
+  },
+  "/learn/components/resistors": {
+   "kicker": "基本元件 · 第 1 课",
+   "title": "电阻器",
+   "summary": "读色环、认封装、选阻值和功率。",
+   "meta": [
+    "入门",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/components/capacitors": {
+   "kicker": "基本元件 · 第 2 课",
+   "title": "电容器",
+   "summary": "理解充放电和时间常数，知道去耦电容为什么到处都是。",
+   "meta": [
+    "基础",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/components/inductors": {
+   "kicker": "基本元件 · 第 3 课",
+   "title": "电感器",
+   "summary": "电流不能突变：电感储能、续流和反向电动势。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/components/switches-relays": {
+   "kicker": "基本元件 · 第 4 课",
+   "title": "开关、继电器与保护元件",
+   "summary": "认识按键、继电器、保险丝和 TVS，知道它们各自防什么。",
+   "meta": [
+    "入门",
+    "约 8 分钟"
+   ]
+  },
+  "/learn/ac-signals": {
+   "kicker": "第一阶段 · 电路基础",
+   "title": "交流与信号",
+   "summary": "电压随时间变化之后，电路多了频率这一维。",
+   "meta": [
+    "5 节课",
+    "约 56 分钟"
+   ]
+  },
+  "/learn/ac-signals/waveforms": {
+   "kicker": "交流与信号 · 第 1 课",
+   "title": "波形与它的参数",
+   "summary": "读懂幅度、频率、相位、有效值和占空比。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/ac-signals/impedance": {
+   "kicker": "交流与信号 · 第 2 课",
+   "title": "容抗、感抗与阻抗",
+   "summary": "电容和电感对不同频率的「阻力」不一样。",
+   "meta": [
+    "基础",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/ac-signals/rc-filters": {
+   "kicker": "交流与信号 · 第 3 课",
+   "title": "RC 滤波器",
+   "summary": "用一只电阻一只电容留下想要的频率。",
+   "meta": [
+    "基础",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/ac-signals/resonance": {
+   "kicker": "交流与信号 · 第 4 课",
+   "title": "LC 谐振",
+   "summary": "电感和电容互相倒腾能量，在某个频率上唱歌。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/ac-signals/spectrum": {
+   "kicker": "交流与信号 · 第 5 课",
+   "title": "频谱与分贝",
+   "summary": "任何波形都是正弦波的叠加；用 dB 描述大小。",
+   "meta": [
+    "进阶",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/semiconductors": {
+   "kicker": "第二阶段 · 半导体与模拟电路",
+   "title": "半导体器件",
+   "summary": "二极管、三极管和 MOSFET 是怎么工作的，怎么当开关用。",
+   "meta": [
+    "4 节课",
+    "约 46 分钟"
+   ]
+  },
+  "/learn/semiconductors/diodes": {
+   "kicker": "半导体器件 · 第 1 课",
+   "title": "二极管",
+   "summary": "电流的单向阀：伏安特性、压降和常见用法。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/semiconductors/leds-zeners": {
+   "kicker": "半导体器件 · 第 2 课",
+   "title": "LED 与稳压二极管",
+   "summary": "会算 LED 的限流电阻，会用稳压管得到参考电压。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/semiconductors/bjt": {
+   "kicker": "半导体器件 · 第 3 课",
+   "title": "三极管（BJT）",
+   "summary": "用小电流控制大电流：截止、放大、饱和三个状态。",
+   "meta": [
+    "基础",
+    "约 14 分钟"
+   ]
+  },
+  "/learn/semiconductors/mosfet": {
+   "kicker": "半导体器件 · 第 4 课",
+   "title": "MOSFET",
+   "summary": "用电压控制的开关：阈值电压、导通电阻和驱动。",
+   "meta": [
+    "基础",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/analog": {
+   "kicker": "第二阶段 · 半导体与模拟电路",
+   "title": "模拟电路",
+   "summary": "运放和三极管搭出的放大器、比较器和振荡器。",
+   "meta": [
+    "4 节课",
+    "约 52 分钟"
+   ]
+  },
+  "/learn/analog/opamp-basics": {
+   "kicker": "模拟电路 · 第 1 课",
+   "title": "运算放大器入门",
+   "summary": "两条黄金法则，看懂大部分运放电路。",
+   "meta": [
+    "基础",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/analog/opamp-circuits": {
+   "kicker": "模拟电路 · 第 2 课",
+   "title": "运放的常用电路",
+   "summary": "反相、同相、跟随、加法：增益由两只电阻决定。",
+   "meta": [
+    "进阶",
+    "约 14 分钟"
+   ]
+  },
+  "/learn/analog/transistor-amplifier": {
+   "kicker": "模拟电路 · 第 3 课",
+   "title": "三极管放大电路",
+   "summary": "给三极管设好静态工作点，让它不失真地放大。",
+   "meta": [
+    "进阶",
+    "约 14 分钟"
+   ]
+  },
+  "/learn/analog/oscillators-555": {
+   "kicker": "模拟电路 · 第 4 课",
+   "title": "振荡器与 555 定时器",
+   "summary": "电路怎么自己产生节拍：RC 振荡、555 和晶振。",
+   "meta": [
+    "进阶",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/power": {
+   "kicker": "第二阶段 · 半导体与模拟电路",
+   "title": "电源",
+   "summary": "每个电路都要先解决供电：整流、稳压、电池。",
+   "meta": [
+    "4 节课",
+    "约 46 分钟"
+   ]
+  },
+  "/learn/power/rectifiers": {
+   "kicker": "电源 · 第 1 课",
+   "title": "整流与滤波",
+   "summary": "把交流变成直流：半波、全波、桥式和滤波电容。",
+   "meta": [
+    "基础",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/power/linear-regulators": {
+   "kicker": "电源 · 第 2 课",
+   "title": "线性稳压器",
+   "summary": "LDO 怎么稳压，为什么会发烫，什么时候不该用它。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/power/switching-regulators": {
+   "kicker": "电源 · 第 3 课",
+   "title": "开关电源：Buck 与 Boost",
+   "summary": "靠电感和高速开关高效地降压、升压。",
+   "meta": [
+    "进阶",
+    "约 14 分钟"
+   ]
+  },
+  "/learn/power/batteries": {
+   "kicker": "电源 · 第 4 课",
+   "title": "电池与充电",
+   "summary": "看懂容量、放电曲线和锂电池的充电过程。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/digital": {
+   "kicker": "第三阶段 · 数字、单片机与传感器",
+   "title": "数字电路",
+   "summary": "逻辑门、触发器，以及模拟世界和数字世界的接口。",
+   "meta": [
+    "5 节课",
+    "约 54 分钟"
+   ]
+  },
+  "/learn/digital/logic-gates": {
+   "kicker": "数字电路 · 第 1 课",
+   "title": "逻辑电平与逻辑门",
+   "summary": "高低电平怎么表示 1 和 0，七种门各做什么。",
+   "meta": [
+    "入门",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/digital/combinational": {
+   "kicker": "数字电路 · 第 2 课",
+   "title": "二进制与组合逻辑",
+   "summary": "用门电路做加法、译码和选择。",
+   "meta": [
+    "基础",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/digital/sequential": {
+   "kicker": "数字电路 · 第 3 课",
+   "title": "触发器与时序逻辑",
+   "summary": "电路有了记忆：触发器、计数器和移位寄存器。",
+   "meta": [
+    "基础",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/digital/adc-dac": {
+   "kicker": "数字电路 · 第 4 课",
+   "title": "ADC 与 DAC",
+   "summary": "采样、量化、分辨率，以及混叠是怎么回事。",
+   "meta": [
+    "基础",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/digital/pwm": {
+   "kicker": "数字电路 · 第 5 课",
+   "title": "PWM 脉宽调制",
+   "summary": "只用开和关，得到中间的亮度和速度。",
+   "meta": [
+    "入门",
+    "约 8 分钟"
+   ]
+  },
+  "/learn/mcu": {
+   "kicker": "第三阶段 · 数字、单片机与传感器",
+   "title": "单片机与通信接口",
+   "summary": "单片机的引脚怎么用，芯片之间怎么说话。",
+   "meta": [
+    "5 节课",
+    "约 54 分钟"
+   ]
+  },
+  "/learn/mcu/gpio": {
+   "kicker": "单片机与通信接口 · 第 1 课",
+   "title": "单片机与 GPIO",
+   "summary": "推挽、开漏、上拉下拉，按键和 LED 怎么接。",
+   "meta": [
+    "入门",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/mcu/uart": {
+   "kicker": "单片机与通信接口 · 第 2 课",
+   "title": "UART 串口",
+   "summary": "两根线、一个约定好的波特率：一帧数据长什么样。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/mcu/i2c": {
+   "kicker": "单片机与通信接口 · 第 3 课",
+   "title": "I²C 总线",
+   "summary": "两根线挂很多芯片：地址、应答和上拉电阻。",
+   "meta": [
+    "基础",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/mcu/spi": {
+   "kicker": "单片机与通信接口 · 第 4 课",
+   "title": "SPI 总线",
+   "summary": "四根线的高速同步通信：时钟极性和相位。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/mcu/buses-overview": {
+   "kicker": "单片机与通信接口 · 第 5 课",
+   "title": "CAN、RS-485 与 USB 一览",
+   "summary": "走得更远、更抗干扰的总线，以及怎么选接口。",
+   "meta": [
+    "进阶",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/sensors": {
+   "kicker": "第三阶段 · 数字、单片机与传感器",
+   "title": "传感器",
+   "summary": "把温度、光、运动和力变成电信号，再读进单片机。",
+   "meta": [
+    "5 节课",
+    "约 56 分钟"
+   ]
+  },
+  "/learn/sensors/sensor-basics": {
+   "kicker": "传感器 · 第 1 课",
+   "title": "传感器与信号调理",
+   "summary": "灵敏度、量程、精度和分辨率，以及信号怎么送进 ADC。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/sensors/temperature": {
+   "kicker": "传感器 · 第 2 课",
+   "title": "温度传感器",
+   "summary": "热敏电阻、数字温度芯片和热电偶，各适合什么场合。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/sensors/light-distance": {
+   "kicker": "传感器 · 第 3 课",
+   "title": "光与距离传感器",
+   "summary": "光敏电阻、光电二极管、红外和超声波测距。",
+   "meta": [
+    "基础",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/sensors/motion": {
+   "kicker": "传感器 · 第 4 课",
+   "title": "运动与位置传感器",
+   "summary": "加速度计、陀螺仪、霍尔元件和编码器。",
+   "meta": [
+    "进阶",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/sensors/force-environment": {
+   "kicker": "传感器 · 第 5 课",
+   "title": "力、压力与环境传感器",
+   "summary": "应变片和电桥怎么称重，湿度气压气体怎么测。",
+   "meta": [
+    "进阶",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/rf": {
+   "kicker": "第四阶段 · 无线与设计实战",
+   "title": "射频与无线",
+   "summary": "信号离开导线之后：电磁波、调制、天线和匹配。",
+   "meta": [
+    "5 节课",
+    "约 62 分钟"
+   ]
+  },
+  "/learn/rf/em-waves": {
+   "kicker": "射频与无线 · 第 1 课",
+   "title": "电磁波与无线电频谱",
+   "summary": "频率、波长，以及各个频段都被谁占着。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/rf/modulation": {
+   "kicker": "射频与无线 · 第 2 课",
+   "title": "调制：把信息装上载波",
+   "summary": "调幅、调频、调相，以及数字调制和星座图。",
+   "meta": [
+    "进阶",
+    "约 14 分钟"
+   ]
+  },
+  "/learn/rf/antennas": {
+   "kicker": "射频与无线 · 第 3 课",
+   "title": "天线",
+   "summary": "天线怎么把电流变成电磁波：长度、方向图和增益。",
+   "meta": [
+    "进阶",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/rf/transmission-lines": {
+   "kicker": "射频与无线 · 第 4 课",
+   "title": "传输线与阻抗匹配",
+   "summary": "为什么是 50 Ω，不匹配时信号怎么被反射回来。",
+   "meta": [
+    "进阶",
+    "约 14 分钟"
+   ]
+  },
+  "/learn/rf/link-budget": {
+   "kicker": "射频与无线 · 第 5 课",
+   "title": "链路预算与常见无线技术",
+   "summary": "算一算信号能传多远；Wi-Fi、蓝牙、LoRa、NFC 各自的位置。",
+   "meta": [
+    "进阶",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/schematics": {
+   "kicker": "第四阶段 · 无线与设计实战",
+   "title": "读懂原理图",
+   "summary": "把一张陌生的原理图拆成认识的小块。",
+   "meta": [
+    "4 节课",
+    "约 46 分钟"
+   ]
+  },
+  "/learn/schematics/symbols": {
+   "kicker": "读懂原理图 · 第 1 课",
+   "title": "原理图符号",
+   "summary": "认全常见符号，分清国标和美标两种画法。",
+   "meta": [
+    "入门",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/schematics/reading-schematics": {
+   "kicker": "读懂原理图 · 第 2 课",
+   "title": "原理图怎么读",
+   "summary": "网络标号、电源符号、总线：按信号流向读图。",
+   "meta": [
+    "基础",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/schematics/common-blocks": {
+   "kicker": "读懂原理图 · 第 3 课",
+   "title": "常见单元电路",
+   "summary": "去耦、复位、晶振、电平转换、防反接：见到就认得。",
+   "meta": [
+    "基础",
+    "约 14 分钟"
+   ]
+  },
+  "/learn/schematics/datasheets": {
+   "kicker": "读懂原理图 · 第 4 课",
+   "title": "读懂数据手册",
+   "summary": "极限参数、典型值和曲线图，从哪儿读起。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/design": {
+   "kicker": "第四阶段 · 无线与设计实战",
+   "title": "电路与 PCB 设计",
+   "summary": "从一个想法到一块能工作的板子，以及怎么调试它。",
+   "meta": [
+    "4 节课",
+    "约 48 分钟"
+   ]
+  },
+  "/learn/design/design-flow": {
+   "kicker": "电路与 PCB 设计 · 第 1 课",
+   "title": "从需求到电路：设计流程",
+   "summary": "需求、框图、选型、原理图、PCB、打样、调试的全过程。",
+   "meta": [
+    "基础",
+    "约 10 分钟"
+   ]
+  },
+  "/learn/design/pcb-basics": {
+   "kicker": "电路与 PCB 设计 · 第 2 课",
+   "title": "PCB 基础",
+   "summary": "层、走线、过孔和封装；线该画多宽。",
+   "meta": [
+    "基础",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/design/layout-emc": {
+   "kicker": "电路与 PCB 设计 · 第 3 课",
+   "title": "布局、接地与 EMC",
+   "summary": "电流总要回来：回流路径、去耦环路和干扰。",
+   "meta": [
+    "进阶",
+    "约 14 分钟"
+   ]
+  },
+  "/learn/design/measurement": {
+   "kicker": "电路与 PCB 设计 · 第 4 课",
+   "title": "仪器与调试",
+   "summary": "万用表、示波器、逻辑分析仪怎么用，板子不工作先查什么。",
+   "meta": [
+    "基础",
+    "约 12 分钟"
+   ]
+  },
+  "/tools": {
+   "kicker": "工具箱",
+   "title": "电子电路常用计算器",
+   "summary": "电阻色环、LED 限流电阻、电阻串联与并联、欧姆定律与功率等，改参数马上出结果。",
+   "meta": [
+    "12 个工具"
+   ]
+  },
+  "/tools/color-code": {
+   "kicker": "工具箱",
+   "title": "电阻色环",
+   "summary": "在线计算器，改参数马上出结果。原理见「电阻器」一课。"
+  },
+  "/tools/led": {
+   "kicker": "工具箱",
+   "title": "LED 限流电阻",
+   "summary": "在线计算器，改参数马上出结果。原理见「LED 与稳压二极管」一课。"
+  },
+  "/tools/series-parallel": {
+   "kicker": "工具箱",
+   "title": "电阻串联与并联",
+   "summary": "在线计算器，改参数马上出结果。原理见「串联与并联」一课。"
+  },
+  "/tools/ohm": {
+   "kicker": "工具箱",
+   "title": "欧姆定律与功率",
+   "summary": "在线计算器，改参数马上出结果。原理见「欧姆定律」一课。"
+  },
+  "/tools/divider": {
+   "kicker": "工具箱",
+   "title": "分压器",
+   "summary": "在线计算器，改参数马上出结果。原理见「分压器与基尔霍夫定律」一课。"
+  },
+  "/tools/battery": {
+   "kicker": "工具箱",
+   "title": "电池续航",
+   "summary": "在线计算器，改参数马上出结果。原理见「功率与能量」一课。"
+  },
+  "/tools/rc": {
+   "kicker": "工具箱",
+   "title": "RC 时间常数与截止频率",
+   "summary": "在线计算器，改参数马上出结果。原理见「RC 滤波器」一课。"
+  },
+  "/tools/lc": {
+   "kicker": "工具箱",
+   "title": "LC 谐振频率",
+   "summary": "在线计算器，改参数马上出结果。原理见「LC 谐振」一课。"
+  },
+  "/tools/decibel": {
+   "kicker": "工具箱",
+   "title": "分贝换算",
+   "summary": "在线计算器，改参数马上出结果。原理见「频谱与分贝」一课。"
+  },
+  "/tools/wavelength": {
+   "kicker": "工具箱",
+   "title": "频率与波长",
+   "summary": "在线计算器，改参数马上出结果。原理见「电磁波与无线电频谱」一课。"
+  },
+  "/tools/adc": {
+   "kicker": "工具箱",
+   "title": "ADC 分辨率",
+   "summary": "在线计算器，改参数马上出结果。原理见「ADC 与 DAC」一课。"
+  },
+  "/tools/555": {
+   "kicker": "工具箱",
+   "title": "555 无稳态振荡",
+   "summary": "在线计算器，改参数马上出结果。原理见「振荡器与 555 定时器」一课。"
+  },
+  "/symbols": {
+   "kicker": "速查",
+   "title": "原理图符号",
+   "summary": "原理图上的常见符号：长什么样、位号用什么字母、怎么读。"
+  },
+  "/glossary": {
+   "kicker": "速查",
+   "title": "术语表",
+   "summary": "电子电路课程里出现的名词和缩写，每个一两句话，附讲它的那一课。"
+  }
+ }
+}

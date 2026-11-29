@@ -6,7 +6,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { CHAPTERS, LESSONS, chapterPath, lessonPath } from "@/curriculum/curriculum"
-import { NOT_FOUND_TITLE, SITE, SITE_PAGES, pageHtml, pageMeta, sitemapXml } from "@/site/seo"
+import { NOT_FOUND_TITLE, OG_TEMPLATE, SITE, SITE_PAGES, ogImagePath, pageHtml, pageMeta, sitemapXml } from "@/site/seo"
 import { TOOLS, toolPath } from "@/site/tools"
 
 const indexHtml = fs.readFileSync(path.resolve(import.meta.dirname, "../../index.html"), "utf8")
@@ -43,7 +43,8 @@ describe("page HTML", () => {
     expect(html.match(/<title>/g)).toHaveLength(1)
     expect(html.match(/<meta name="description"/g)).toHaveLength(1)
     expect(html).toContain(`<link rel="canonical" href="${SITE.origin}/learn/basics/ohms-law" />`)
-    expect(html).toContain(`<meta property="og:image" content="${SITE.origin}/og.png" />`)
+    expect(html).toContain(`<meta property="og:image" content="${SITE.origin}/og/learn/basics/ohms-law.png" />`)
+    expect(html).toContain('<meta property="og:image:alt" content="欧姆定律" />')
     expect(html).toContain('<meta property="og:type" content="article" />')
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />')
     expect(html).not.toContain("noindex")
@@ -86,5 +87,25 @@ describe("page HTML", () => {
     const xml = sitemapXml()
     expect(xml.match(/<url>/g)).toHaveLength(SITE_PAGES.length)
     expect(xml).toContain(`<loc>${SITE.origin}/learn/basics/ohms-law</loc>`)
+  })
+})
+
+describe("share cards", () => {
+  const publicDir = path.resolve(import.meta.dirname, "../../public")
+  const manifest = JSON.parse(fs.readFileSync(path.join(publicDir, "og/manifest.json"), "utf8"))
+
+  it("gives every lesson and chapter a card of its own; the home page keeps the site's", () => {
+    for (const l of LESSONS) expect(pageMeta(lessonPath(l.key))?.card, l.key).toBeDefined()
+    for (const c of CHAPTERS) expect(pageMeta(chapterPath(c.id))?.card, c.id).toBeDefined()
+    expect(ogImagePath(pageMeta("/")!)).toBe(SITE.image)
+    expect(ogImagePath(pageMeta("/learn/basics/ohms-law")!)).toBe("/og/learn/basics/ohms-law.png")
+  })
+
+  it("has every card drawn, saying what its page says now (else: node scripts/og-cards.mjs)", () => {
+    expect(manifest.template, "the template changed: redraw with --all").toBe(OG_TEMPLATE)
+    for (const page of SITE_PAGES.filter((p) => p.card)) {
+      expect(fs.existsSync(path.join(publicDir, ogImagePath(page))), ogImagePath(page)).toBe(true)
+      expect(manifest.cards[page.path], page.path).toEqual(page.card)
+    }
   })
 })

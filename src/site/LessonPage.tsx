@@ -15,6 +15,7 @@ import { useDelayedFlag } from "@/hooks/use-delayed-flag"
 import { cn } from "@/lib/utils"
 import { lessonFilm } from "@/films"
 import { lessonComponent, preloadWhenIdle } from "./lesson-modules"
+import { ShareButton } from "./ShareButton"
 
 /** What the lesson body looks like while its chunk loads: paragraphs, then a widget card. Appears after 300ms. */
 function LessonSkeleton() {
@@ -151,6 +152,7 @@ export function LessonPage() {
             ← 上一课 ………………… 下一课：… →
           From sm up the row wrappers dissolve (display: contents) into one row as before: 完成本课 on the left,
           上一课 / 下一课 on the right, the sign-in line on its own line underneath.
+          分享这一课 is the last, quietest row on every width: at the end of the lesson, never in the way while reading.
         */}
         <footer className="mt-12 flex max-w-[680px] flex-col gap-3 border-t pt-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2 sm:gap-y-5">
           <div className="flex items-center gap-3 sm:contents">
@@ -200,6 +202,7 @@ export function LessonPage() {
               )}
             </div>
           )}
+          <ShareButton path={lessonPath(key)} title={`${lesson.title} · Ohmwork`} text={lesson.summary} className="self-end max-sm:-mr-2.5 sm:order-last sm:ml-auto" />
         </footer>
       </Page>
 

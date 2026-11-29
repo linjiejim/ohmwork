@@ -70,7 +70,7 @@ node scripts/pr-assets.mjs 5 login.png account.png   # 5 是 PR 号；还没开 
 
 - **域名**：在仓库的 Pages 设置里绑定。DNS 在腾讯云 DNSPod，记录为 `CNAME ohmwork → linjiejim.github.io.`
 - **页面路由**：用的是路径式路由。打包时给每个页面（课程、章节、工具、速查）各写一份 HTML，带它自己的标题、描述和分享卡片，深层链接直接返回 200；另写 `404.html`（不进搜索）兜住其余地址，和 `sitemap.xml`。页面清单和文案在 `src/site/seo.ts`，加课不用另外登记。
-- **分享图**：`public/og.png`（1200 × 630）和 `public/apple-touch-icon.png` 由 `scripts/og-image.mjs` 生成，改了首页或品牌标记后开着开发服务器重跑一次。
+- **分享图**：首页用 `public/og.png`（1200 × 630，首页首屏截图）和 `public/apple-touch-icon.png`，由 `scripts/og-image.mjs` 生成，改了首页或品牌标记后开着开发服务器重跑一次。其余每个页面（课程、章节、工具、速查）各有一张卡片 `public/og/<页面路径>.png`，用同一个模板画：背景、品牌和版式共用，只换文字（章节、标题、摘要、难度和时长，来自 `src/site/seo.ts` 里每页的 `card`）。改了课名、摘要或加了课，跑 `node scripts/og-cards.mjs`，只重画变了的；不重画，`npm test` 会指出哪张过期了。改了模板本身，把 `seo.ts` 里的 `OG_TEMPLATE` 加一再跑 `--all`。
 - **可选的登录与进度同步**：账号服务在 `worker/`，是 Jim 各站点共用的一套账号，部署在 Jim 个人 Cloudflare 账号的 `https://account.jimlin.me`，协议和新站点接入方法见 [`worker/README.md`](worker/README.md)。站点没配 `VITE_ACCOUNT_BASE` 时保持纯本地模式，不显示登录入口。不用 `*.workers.dev`：它在中国大陆基本打不开；`linjiejim.com` 的 DNS 在 DNSPod，Worker 也挂不上去，所以用 Cloudflare 上的 `jimlin.me`。要开启时（命令都在 `worker/` 下跑，步骤也写在 `worker/wrangler.toml` 开头）：
   1. 登录个人账号。本机 wrangler 默认登录的是另一个账号，别切换它，给个人账号建一个命名登录并绑到仓库目录（wrangler 4.169 起支持，仍是实验功能）：`npx wrangler auth create personal`，再 `npx wrangler auth activate personal <仓库根目录>`；之后在仓库里（含 `.claude/worktrees/` 下的工作树）跑 wrangler 都用这个账号，`npx wrangler whoami` 可核对。不想用实验功能时，改用只授权个人账户的 API token（Workers Scripts、D1、Workers Routes 编辑，jimlin.me 的 Zone 读取），写进 `worker/.env` 的 `CLOUDFLARE_API_TOKEN`（已忽略，不进 git，wrangler 会自动读）。
   2. 创建 D1 数据库并把 `database_id` 填进 `worker/wrangler.toml`：`npm install && npx wrangler d1 create jim-account`。
