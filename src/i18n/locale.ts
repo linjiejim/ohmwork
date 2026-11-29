@@ -14,7 +14,7 @@ export const DEFAULT_LOCALE: Locale = "zh"
  * A language that isn't published still works in development (/en/... on the dev server), so it can
  * be filled in before anyone else sees it.
  */
-export const PUBLISHED: Record<Locale, boolean> = { zh: true, en: false }
+export const PUBLISHED: Record<Locale, boolean> = { zh: true, en: true }
 
 /** BCP 47, for <html lang> and hreflang. */
 export const LANG_TAG: Record<Locale, string> = { zh: "zh-CN", en: "en" }

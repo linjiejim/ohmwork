@@ -71,6 +71,62 @@ const COPY = {
       },
     ],
   },
+  en: {
+    title: "Power: one buck-boost chip",
+    hint: "Click “Next” to read from the USB port all the way to 3V3, then look at the two control pins, EN and PS.",
+    label:
+      "Raspberry Pi Pico power circuit: VBUS from USB becomes VSYS through Schottky diode D1, filtered by C1; VSYS goes into the buck-boost chip U2, an RT6150B, with L1 2.2 µH between LX1 and LX2, and the 3V3 output is filtered by C2; EN is pulled up to VSYS by R2 and brought out as 3V3_EN; PS is pulled down by R8 and connects to GPIO23",
+    vbus: "VBUS",
+    vsys: "VSYS",
+    en: "3V3_EN",
+    gpio23: "GPIO23",
+    steps: [
+      {
+        name: "Whole block",
+        note: <>The Pico has just one main supply, 3V3: the RP2040 and the flash both run on 3.3 V, and the board has no regulated 5 V. USB's 5 V first passes D1 to become VSYS, then U2 turns that into 3V3.</>,
+      },
+      {
+        name: "D1 and VSYS",
+        note: (
+          <>
+            VBUS first passes D1, a <Concept to="semiconductors/diodes">Schottky diode</Concept>, which drops less voltage than an ordinary silicon diode. The stretch after D1 is called VSYS, and it's pin 39 on the header: with USB unplugged, a 1.8–5.5 V battery connected here can power the board, and D1 keeps current from flowing back into the USB port. C1, 47 µF, is the input filter.
+          </>
+        ),
+      },
+      {
+        name: "Buck-boost",
+        note: (
+          <>
+            U2, an RT6150B, is a buck-boost <Concept to="power/switching-regulators">switching regulator</Concept> chip, and L1, 2.2 µH, is its inductor. When VSYS is above 3.3 V, it steps down; when VSYS is below 3.3 V, it steps up. So for VSYS anywhere in 1.8–5.5 V, the output is 3.3 V. An <Concept to="power/linear-regulators">LDO</Concept> couldn't do this: an LDO only steps down, and its input has to be higher than its output by the dropout voltage.
+          </>
+        ),
+      },
+      {
+        name: "The 3V3 output",
+        note: (
+          <>
+            The RT6150B-33 is the fixed 3.3 V version: its feedback pin, FB, connects straight to VOUT (left out of the drawing), and C2, 47 µF, filters the output. This 3V3 feeds the RP2040 and the flash, and also goes to pin 36 on the header for outside circuits; the official advice is to keep external loads under 300 mA. Don't feed power into the board through this pin.
+          </>
+        ),
+      },
+      {
+        name: "EN: the board's on/off switch",
+        note: (
+          <>
+            U2's EN is pulled up to VSYS by R2, 100 kΩ, so normally it's always on. It also goes to pin 37 on the header as 3V3_EN: tie it to ground and U2 stops, 3V3 goes away, and the RP2040 loses power with it. To switch off the whole board while it runs on a battery, pulling this one pin is all it takes.
+          </>
+        ),
+      },
+      {
+        name: "PS: efficient or quiet",
+        note: (
+          <>
+            The PS pin selects the operating mode. R8, 100 kΩ, pulls it low, so the default is PFM: at light load it switches less often, which is more efficient, at the cost of a little more ripple on the output. When the RP2040 pulls GPIO23 high, U2 changes to fixed-frequency <Concept to="digital/pwm">PWM</Concept>: less ripple, and a little more power used at light load. Under heavy load it runs in PWM anyway. For steadier ADC readings, pull GPIO23 high first.
+          </>
+        ),
+      },
+    ],
+  },
 }
 
 const TAGS: string[][] = [[], ["vsys"], ["buck"], ["buck", "out"], ["en", "buck"], ["ps", "buck"]]

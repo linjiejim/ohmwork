@@ -53,6 +53,36 @@ const COPY = {
       pwm: "GPIO23 把 PS 拉高，换成 PWM：纹波小，轻载时多耗一点电。读 ADC 时这样更稳。",
     },
   },
+  en: {
+    title: "VSYS changes, 3V3 doesn't",
+    hint: "Click a power source, or drag VSYS. Watch when U2 steps down and when it steps up, and what ADC3 reads.",
+    label: "Simplified Pico power: VSYS goes into the buck-boost chip U2, which outputs 3V3; VSYS is divided to one third by 200 kΩ and 100 kΩ and goes to ADC3; GPIO23 connects to U2's PS pin",
+    source: "Connect",
+    usb: "USB",
+    liion: "One Li-ion cell",
+    aa: "Three AA cells",
+    vsys: "VSYS",
+    ps: "GPIO23 high (PS = PWM)",
+    adc: "ADC3",
+    ripple: "Ripple (sketch)",
+    high: "high",
+    low: "low",
+    mode: "U2 mode",
+    modes: { buck: "Buck", mid: "Both", boost: "Boost" },
+    out: "3V3",
+    reading: "ADC3 reads",
+    ldo: "With an LDO",
+    ldoNo: "Can't make 3.3 V",
+    ldoEff: (p: string) => `At most ${p} efficient`,
+    // pfm and pwm follow one of the sentences above in the same note, so they start with a space
+    notes: {
+      buck: (v: string, adc: string) => `VSYS, at ${v}, is above 3.3 V, so U2 steps down and 3V3 holds at 3.3 V. ADC3 reads ${adc}; times 3, that's VSYS.`,
+      mid: (v: string) => `VSYS, at ${v}, is close to 3.3 V. U2 is changing over between stepping down and stepping up, and 3V3 is still 3.3 V. An LDO couldn't hold its output here: its input has to be above its output by the dropout voltage.`,
+      boost: (v: string) => `VSYS is only ${v}, below 3.3 V, so U2 steps up. It draws more current from VSYS than 3V3 delivers: the power stays about the same, so at a lower voltage the current is higher.`,
+      pfm: " PS is low, the default PFM: it saves power at light load, with a little more ripple.",
+      pwm: " GPIO23 pulls PS high, switching to PWM: less ripple, and a little more power used at light load. ADC readings are steadier this way.",
+    },
+  },
 }
 
 /** A sketch of the ripple on 3V3: PFM comes in bursts with gaps, PWM is a steady fine sawtooth. */

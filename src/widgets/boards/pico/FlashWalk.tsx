@@ -62,6 +62,51 @@ const COPY = {
       },
     ],
   },
+  en: {
+    title: "Flash and BOOTSEL: where code lives",
+    hint: "The RP2040 has nowhere inside to store a program. Click “Next” to see where the program lives, and what decides at power-up where it boots from.",
+    label:
+      "Raspberry Pi Pico flash circuit: the RP2040's six QSPI lines, SS, SCLK and SD0 to SD3, connect to flash U3, a W25Q16; BOOTSEL button SW1 goes to ground at one end and through R11 1 kΩ to SS at the other; SS also has an unfitted pull-up resistor, R4; the RP2040's RUN pin goes to the header",
+    run: "RUN",
+    steps: [
+      {
+        name: "Whole block",
+        note: <>The RP2040 has no flash inside for storing programs. The program lives in U3 next to it: a W25Q16, a 2 MB QSPI flash chip. The Uno's 328P keeps its program inside the chip; the Pico splits that into two chips.</>,
+      },
+      {
+        name: "Six QSPI lines",
+        note: (
+          <>
+            One clock, SCLK; one chip select, SS; and four data lines, SD0–SD3, called QSPI_SCLK, QSPI_SS and so on on the schematic. It's a wider version of <Concept to="mcu/spi">SPI</Concept>: plain SPI moves 1 bit at a time, while QSPI moves 4 bits at once over its four data lines. The program is read out of this flash and run. U3 also has C15, 100 nF, and C18, 2.2 µF, for decoupling, left out of the drawing.
+          </>
+        ),
+      },
+      {
+        name: "The bootrom runs first",
+        note: <>At power-up the RP2040 first runs a small program built into the chip, called the bootrom, which can't be changed. It first checks whether SS is being pulled low; if not, it looks at the start of the flash for a boot program that passes its check. If it finds none within 0.5 s, it goes into USB boot. That's why a brand-new Pico shows up as a USB drive as soon as you plug it in.</>,
+      },
+      {
+        name: "The BOOTSEL button",
+        note: (
+          <>
+            SW1 is the BOOTSEL button: one end goes to ground, the other through R11, 1 kΩ, to SS (the point between them is test point TP6). Hold it down while powering up and SS is pulled low, so the bootrom leaves the flash alone and goes straight into USB boot: a USB drive appears on the computer, you drag a .uf2 file onto it, and the program is written into the flash.
+          </>
+        ),
+      },
+      {
+        name: "Why 1 kΩ in series",
+        note: (
+          <>
+            After boot, SS is an output of the RP2040 that keeps driving the flash's chip select. If the button went straight to ground, pressing it while a program runs would short this <Concept to="mcu/gpio">push-pull output</Concept> to ground. With R11 in between, the button is just a 1 kΩ pull-down: SS can still drive the line, with only 3.3 V ÷ 1 kΩ = 3.3 mA of extra current.
+          </>
+        ),
+      },
+      {
+        name: "No reset button",
+        note: <>The Pico has no reset button. The RP2040's RUN pin resets the chip when it's low and has a pull-up of about 50 kΩ inside; it goes to pin 30 on the header, and nothing else on the board connects to it. To reset, short RUN to ground; to enter USB boot without unplugging the cable, hold BOOTSEL and briefly short RUN to ground. R4 on SS is marked NO-FIT: a place left for a pull-up resistor, not fitted.</>,
+      },
+    ],
+  },
 }
 
 const TAGS: string[][] = [[], ["bus", "ss", "flash", "chip"], ["ss", "chip"], ["button", "ss"], ["button", "ss", "flash"], ["run", "r4", "chip"]]

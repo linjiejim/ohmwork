@@ -67,6 +67,59 @@ const COPY = {
       },
     ],
   },
+  en: {
+    title: "The module: under the metal can, and the strip on top",
+    hint: "The ESP32 itself is hidden inside the module. Click “Next” to see what's under the can, and why the antenna sticks out past the board.",
+    label:
+      "Diagram of the ESP32-WROOM-32E module: under the metal shield are the ESP32 chip, a 40 MHz crystal and SPI flash, and at the top end of the module is a PCB antenna; mounted on the DevKitC, the antenna end sticks out about 6 mm past the board edge",
+    name: "D2 · ESP32-WROOM-32E",
+    edge: "board edge",
+    overhang: "about 6 mm",
+    antenna: "PCB antenna",
+    shield: "shield",
+    steps: [
+      {
+        name: "Whole block",
+        note: (
+          <>
+            The silver can plus the antenna strip on top is the module, an ESP32-WROOM-32E, designator D2 on the original. The chip, crystal, flash and antenna are all inside; Espressif has already tuned the RF section and had it certified. That leaves only USB, power and two buttons on the carrier board, and the sections above have taken all of those apart.
+          </>
+        ),
+      },
+      {
+        name: "Chip and crystal",
+        note: (
+          <>
+            Under the can is an ESP32-D0WD-V3: dual-core, with no flash on the chip. Next to it, a 40 MHz <Concept to="analog/oscillators-555">crystal</Concept> provides its clock. The module has its own decoupling capacitors, and the carrier board adds C21 22 μF and C22 0.1 μF next to the module's 3V3 pin.
+          </>
+        ),
+      },
+      {
+        name: "Flash",
+        note: (
+          <>
+            The program is stored in the flash chip next to it (4, 8 or 16 MB), over <Concept to="mcu/spi">SPI</Concept>, which takes up six pins, GPIO6–11; its supply is VDD_SDIO, the voltage IO12 picks at boot, as the strapping pins section showed. The SD0–SD3, CMD and CLK pins on the header are these lines: on the WROOM-32E they aren't connected, and on earlier modules they go to the flash; either way, you can't use them.
+          </>
+        ),
+      },
+      {
+        name: "Antenna",
+        note: (
+          <>
+            The strip on top of the module is a PCB antenna: a meandering line drawn in copper, connected through a matching network to the chip's RF pin; see <Concept to="rf/antennas">antennas</Concept>. Nearby copper and metal detune it, so there must be no copper on any layer above or below this strip.
+          </>
+        ),
+      },
+      {
+        name: "Past the board edge",
+        note: (
+          <>
+            On the DevKitC, the top end of the module sticks out about 6 mm past the board edge, so there's no circuit board under the antenna. Do the same on your own boards: put the antenna off the board with no copper poured under it, and when it goes into an enclosure, keep at least 15 mm clear around the antenna. Plug the board into a carrier board covered in copper, with the copper right under the antenna, and Wi-Fi gets much worse.
+          </>
+        ),
+      },
+    ],
+  },
 }
 
 const TAGS: string[][] = [[], ["chip", "xtal"], ["flash", "chip"], ["ant"], ["ant", "edge"]]

@@ -20,6 +20,15 @@ const COPY = {
     headers: "排针",
     blocks: { power: "电源", sense: "电压检测", usb: "USB 数据线", core: "芯片供电", clock: "时钟", flash: "闪存和 BOOTSEL" },
   },
+  en: {
+    title: "The whole board: click a block to jump to it",
+    hint: "Taken apart, a Pico is just these few blocks. Each one gets a tick once you've read it.",
+    label:
+      "Block diagram of the Raspberry Pi Pico: VBUS from the USB port goes into the power block, which feeds the RP2040 3.3 V through a buck-boost chip; the voltage-sensing block measures VBUS and VSYS; the USB data lines go straight into the RP2040; a 12 MHz crystal clocks the RP2040; the RP2040 reads the external flash over QSPI, with the BOOTSEL button beside it; the RP2040's GPIOs go to the headers",
+    usb: "USB port",
+    headers: "Headers",
+    blocks: { power: "Power", sense: "Voltage sensing", usb: "USB data lines", core: "Chip power", clock: "Clock", flash: "Flash and BOOTSEL" },
+  },
 }
 
 export function PicoMap() {

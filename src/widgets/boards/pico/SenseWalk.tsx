@@ -61,6 +61,52 @@ const COPY = {
       },
     ],
   },
+  en: {
+    title: "Voltage sensing: measuring itself",
+    hint: "Two dividers, one watching USB and one watching the battery. Click “Next”, and at the end see why that small MOSFET is there.",
+    label:
+      "Raspberry Pi Pico voltage sensing: VBUS is divided by R10 5.6 kΩ and R1 10 kΩ and goes to GPIO24; VSYS is divided to one third by R5 200 kΩ and R6 100 kΩ, with C3 1 nF to ground, then goes through N-channel MOSFET Q1 to GPIO29 (ADC3); Q1's gate connects to 3V3",
+    vbus: "VBUS",
+    vsys: "VSYS",
+    steps: [
+      {
+        name: "Whole block",
+        note: <>The Pico can measure two voltages: the divider on the left watches VBUS and tells the program whether USB is plugged in; the one on the right watches VSYS and tells the program how much charge the battery has left. Both are just resistors; the RP2040 does the reading itself.</>,
+      },
+      {
+        name: "GPIO24: is USB plugged in?",
+        note: (
+          <>
+            R10, 5.6 kΩ, and R1, 10 kΩ, form a <Concept to="basics/voltage-divider">voltage divider</Concept>: 5 V × 10 ÷ 15.6 ≈ 3.2 V, so GPIO24 reads high and the program knows USB is plugged in. Unplug USB and R1 pulls it back to 0. GPIO24 is an ordinary digital input that only tells high from low.
+          </>
+        ),
+      },
+      {
+        name: "ADC3: one third of VSYS",
+        note: (
+          <>
+            R5, 200 kΩ, and R6, 100 kΩ, divide VSYS to one third and feed it to GPIO29, which is input 3 of the <Concept to="digital/adc-dac">ADC</Concept>. VSYS can be as high as 5.5 V, more than the 3.3 V the ADC can measure; divided, it's at most 1.83 V. Multiply the reading by 3 in your program and you have VSYS.
+          </>
+        ),
+      },
+      {
+        name: "Why such large resistors",
+        note: (
+          <>
+            These resistors hang on VSYS all the time, so they draw power when the board runs on a battery too. With 300 kΩ in total, at 5 V they leak only 5 V ÷ 300 kΩ ≈ 17 µA. The price is that this node is “soft” and can't take much load: C3, 1 nF, holds it steady, so when the ADC samples, it first takes charge from the <Concept to="components/capacitors">capacitor</Concept> and the reading isn't dragged down.
+          </>
+        ),
+      },
+      {
+        name: "Q1: no leakage when powered down",
+        note: (
+          <>
+            When 3V3_EN is pulled low, the RP2040 loses power, but VSYS is still connected to the battery. An ADC pin like GPIO29 has a protection diode to the chip's supply, and without Q1, current from the divider would leak through it into the unpowered 3V3. Q1 is an N-channel <Concept to="semiconductors/mosfet">MOSFET</Concept> with its gate on 3V3: with 3V3 present it conducts, and when 3V3 goes away it turns off. GPIO24 doesn't need one: the RP2040's GPIO0–25 have no diode to the supply.
+          </>
+        ),
+      },
+    ],
+  },
 }
 
 const TAGS: string[][] = [[], ["vbus"], ["div"], ["div", "c3"], ["q1"]]

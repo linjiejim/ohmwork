@@ -43,6 +43,30 @@ const COPY = {
         `EN 在 ${rel} 就升过了门槛，IO0 到 ${gap} 才落下：芯片离开复位时 IO0 还是高，照常跑原来的程序。esptool 等不到回应，报「Failed to connect」。加大 EN 上的电容，或者按住 BOOT 键再下载。`,
     },
   },
+  en: {
+    title: "The capacitor on EN and “Failed to connect”",
+    hint: "At t = 0 EN is let go, and right after that IO0 is pulled low. How long passes between the two depends on the computer and the driver, and nobody can guarantee it. Drag the capacitor and the delay, and see whether IO0 has fallen by the moment the chip leaves reset.",
+    plot: "EN and IO0 voltages over time",
+    time: "Time (ms)",
+    volts: "Voltage (V)",
+    en: "EN",
+    io0: "IO0",
+    threshold: "75% threshold",
+    release: "Leaves reset",
+    c: "Capacitor on EN",
+    gap: "IO0 falls later by",
+    tau: "τ = R11 × C",
+    tRel: "EN crosses threshold",
+    tIo0: "IO0 falls",
+    result: "Result",
+    download: "Download mode",
+    fail: "Can't connect",
+    notes: {
+      ok: (gap: string, rel: string, margin: string) => `IO0 falls at ${gap}, and EN doesn't pass the threshold until ${rel}, leaving ${margin} to spare: when the chip leaves reset it reads IO0 low and enters download mode.`,
+      fail: (gap: string, rel: string) =>
+        `EN passes the threshold at ${rel}, but IO0 doesn't fall until ${gap}: when the chip leaves reset IO0 is still high, so it runs the old program as usual. esptool gets no reply and reports “Failed to connect”. Make the capacitor on EN bigger, or hold down the BOOT button and upload again.`,
+    },
+  },
 }
 
 export function Esp32EnLab() {

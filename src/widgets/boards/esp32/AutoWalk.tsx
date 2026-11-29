@@ -63,6 +63,56 @@ const COPY = {
       },
     ],
   },
+  en: {
+    title: "Auto-program: two cross-coupled transistors",
+    hint: "How do the CP2102N's DTR and RTS become EN and IO0? Click “Next” to look at the transistors one at a time.",
+    label:
+      "The ESP32-DevKitC's auto-program circuit: DTR goes through 10 kΩ resistor R21 to the base of transistor Q1, whose emitter connects to RTS and collector to EN; RTS goes through 10 kΩ resistor R22 to the base of Q2, whose emitter connects to DTR and collector to IO0",
+    en: "→ EN",
+    io0: "→ IO0",
+    steps: [
+      {
+        name: "Whole block",
+        note: (
+          <>
+            Two SS8050s and two 10 kΩ resistors turn DTR and RTS into EN and IO0. Almost every ESP32 board has this block; see <Concept to="schematics/common-blocks">common building blocks</Concept>. DTR goes to Q1's base on one side and Q2's emitter on the other, and RTS the other way round, hence “cross-coupled”. Where two lines cross in the drawing there's a small hop: no dot means no connection.
+          </>
+        ),
+      },
+      {
+        name: "Q1 controls EN",
+        note: (
+          <>
+            DTR goes through R21 to Q1's base; Q1's emitter connects to RTS, and its collector to EN. Q1 is an NPN <Concept to="semiconductors/bjt">transistor</Concept>, which conducts only when its base is about 0.6 V above its emitter. So Q1 conducts only when DTR is high and RTS is low, pulling EN down to RTS's 0 V, and the chip resets.
+          </>
+        ),
+      },
+      {
+        name: "Q2 controls IO0",
+        note: <>Q2 is its mirror image: RTS goes through R22 to its base, its emitter connects to DTR, and its collector to IO0. Q2 conducts only when RTS is high and DTR is low, pulling IO0 low.</>,
+      },
+      {
+        name: "When both match",
+        note: (
+          <>
+            When DTR and RTS are both high or both low, each transistor's base and emitter are at the same level, neither conducts, and EN and IO0 stay where they are. Many serial programs set DTR and RTS active together when they open the port, so both drop to 0 V at once: the cross-coupling keeps that from doing anything to the board. On the other hand, a program that sets only RTS active keeps the chip stuck in reset.
+          </>
+        ),
+      },
+      {
+        name: "Pull down only",
+        note: (
+          <>
+            Q1 and Q2 can only pull EN and IO0 down; once they let go, how those lines get back up is up to their own pull-up resistors and capacitors, the same idea as an <Concept to="mcu/gpio">open-drain output</Concept>. That's why the EN and BOOT buttons still work, and why how fast EN rises is still set by the RC in the next section.
+          </>
+        ),
+      },
+      {
+        name: "Order is what counts",
+        note: <>Entering download mode takes two steps: first EN low (DTR high, RTS low), then IO0 low (DTR low, RTS high), so that EN comes back high while IO0 is already low. That's how the upload tool esptool switches DTR and RTS, and the lab below lets you step through it.</>,
+      },
+    ],
+  },
 }
 
 const TAGS: string[][] = [[], ["in", "q1", "e1"], ["in", "q2", "e2"], ["in", "q1", "q2", "e1", "e2"], ["q1", "q2"], []]

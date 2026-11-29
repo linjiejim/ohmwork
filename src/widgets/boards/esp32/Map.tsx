@@ -22,6 +22,15 @@ const COPY = {
     headers: "排针",
     blocks: { power: "电源", usb: "USB 转串口", auto: "自动下载", en: "EN 复位", boot: "启动脚", module: "模组" },
   },
+  en: {
+    title: "The whole board: click a block to jump to it",
+    hint: "Taken apart, an ESP32-DevKitC is just these few blocks. Each one gets a tick once you've read it.",
+    label:
+      "Block diagram of the ESP32-DevKitC: power from the Micro USB port goes through the power block, which makes 3.3 V for the module; serial lines run between the USB-to-serial chip and the module, and the chip's DTR and RTS control the module's EN and IO0 through the auto-program circuit; the EN reset circuit and the strapping pins connect to the module, and the module's pins go to the headers",
+    usb: "Micro USB",
+    headers: "Headers",
+    blocks: { power: "Power", usb: "USB-to-serial", auto: "Auto-program", en: "EN reset", boot: "Strapping", module: "Module" },
+  },
 }
 
 export function Esp32Map() {

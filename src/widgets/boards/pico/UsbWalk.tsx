@@ -52,6 +52,43 @@ const COPY = {
       },
     ],
   },
+  en: {
+    title: "USB data lines: straight into the RP2040",
+    hint: "The Micro-USB port uses only four pins. Click “Next” to see where each line goes.",
+    label: "Raspberry Pi Pico USB circuit: D− of Micro-USB port J1 goes through R13 27 Ω to the RP2040's USB_DM, and D+ through R12 27 Ω to USB_DP, with test points TP2 and TP3 on the two lines; VBUS goes to the power and sensing circuits",
+    diff: "90 Ω",
+    vbusTo: "to D1, R10",
+    steps: [
+      {
+        name: "Whole block",
+        note: <>Micro-USB port J1 uses four pins: VBUS, D−, D+ and GND. The data lines go straight into the RP2040: it speaks USB itself, unlike the Uno, which needs a separate 16U2 to translate.</>,
+      },
+      {
+        name: "Where VBUS goes",
+        note: <>VBUS doesn't go into the RP2040. It goes to the first two blocks: through D1 to become VSYS and power the whole board, and through the R10–R1 divider to GPIO24, telling the program “USB is plugged in”.</>,
+      },
+      {
+        name: "Two 27 Ω resistors",
+        note: (
+          <>
+            D+ and D− each have a 27 Ω resistor in series (R12, R13). The RP2040 calls for these series resistors: they match the line's impedance and cut down reflections; see <Concept to="rf/transmission-lines">Transmission lines and matching</Concept>. On the Uno, the 16U2 has 22 Ω in the same place.
+          </>
+        ),
+      },
+      {
+        name: "The pull-up is on-chip",
+        note: <>A USB device needs a pull-up resistor on D+: only when the computer sees D+ pulled high does it know a full-speed device has been plugged in. The RP2040 builds it into the chip, so you won't find it on the board.</>,
+      },
+      {
+        name: "Differential pair and test points",
+        note: (
+          <>
+            D+ and D− are a <Concept to="mcu/buses-overview">differential pair</Concept>, routed side by side on the board for about 90 Ω differential impedance. Test points TP2 and TP3 connect to D− and D+; with TP1 for ground, you can solder wires here and bring out USB without using the USB port.
+          </>
+        ),
+      },
+    ],
+  },
 }
 
 const TAGS: string[][] = [[], ["vbus"], ["res"], ["chip"], ["diff", "tp"]]

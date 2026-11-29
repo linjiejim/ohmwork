@@ -57,6 +57,49 @@ const COPY = {
       },
     ],
   },
+  en: {
+    title: "EN reset: one resistor, two capacitors",
+    hint: "Once EN is let go, the chip takes a moment to really get going. Click “Next” to see where those few milliseconds come from.",
+    label:
+      "The ESP32-DevKitC's EN circuit: 10 kΩ resistor R11 pulls EN up to 3.3 V, the 0.1 μF C9 sits between EN and ground, and the EN button SW2, with the 0.1 μF capacitor C14 across it, also sits between EN and ground; the collector of the auto-program circuit's Q1 connects to EN",
+    q1: "from Q1",
+    module: "Module",
+    btn: "EN",
+    steps: [
+      {
+        name: "Whole block",
+        note: (
+          <>
+            EN is the ESP32's enable pin, which is also its reset pin: high and the chip runs, pulled low and it resets, and once let go it starts over from the beginning. Like the <Concept to="schematics/common-blocks">usual reset circuit</Concept>, this block decides when, and how fast, EN goes back high.
+          </>
+        ),
+      },
+      {
+        name: "Pull-up plus capacitors",
+        note: (
+          <>
+            R11, 10 kΩ, pulls EN toward 3.3 V, and C9 and C14, both 0.1 μF, sit between EN and ground, 0.2 μF in total. Once let go, EN climbs along the RC curve with a <Concept to="components/capacitors">time constant</Concept> of 10 kΩ × 0.2 μF = 2 ms. The chip leaves reset only when EN passes 75% of 3.3 V, which works out to about 2.8 ms.
+          </>
+        ),
+      },
+      {
+        name: "Why slow",
+        note: (
+          <>
+            Two reasons. At power-up, the 3.3 V has to settle first: the datasheet requires EN to wait at least 50 μs after the supply is stable before it goes high. During an upload, IO0 has to fall before EN passes the threshold, and these few milliseconds are the time it gets. Espressif recommends 10 kΩ with 1 μF; this board's 0.2 μF is on the small side, and on some computers automatic upload fails.
+          </>
+        ),
+      },
+      {
+        name: "The EN button",
+        note: <>SW2 is the button marked EN on the board: pressing it connects EN straight to ground, the capacitors discharge at once, and the chip resets; when you let go, EN comes back along the RC curve as before. C14 sits across the button, which makes it just another capacitor from EN to ground, adding to C9.</>,
+      },
+      {
+        name: "Q1 connects here too",
+        note: <>The collector of Q1 from the previous section also connects to EN, in parallel with the button: when Q1 conducts, it's as if someone were holding down the EN button. Once it lets go, how EN comes back is still up to R11 and these two capacitors.</>,
+      },
+    ],
+  },
 }
 
 const TAGS: string[][] = [[], ["pull", "cap", "btn", "net"], ["pull", "cap", "btn", "chip"], ["btn", "chip"], ["q1", "net", "chip"]]

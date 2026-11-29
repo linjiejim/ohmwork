@@ -57,6 +57,50 @@ const COPY = {
       },
     ],
   },
+  en: {
+    title: "Power: one 5 V line becomes 3.3 V",
+    hint: "Power comes in through just one USB port. Click “Next” to see what it passes through, and where the 5V and 3V3 pins on the header connect.",
+    label:
+      "The ESP32-DevKitC's power circuit: USB's VBUS goes through Schottky diode D3 to EXT_5V; EXT_5V goes to the 5V header pin and lights the red power LED through a 2 kΩ current-limiting resistor; an AMS1117-3.3 brings EXT_5V down to 3.3 V, which goes to the 3V3 header pin and powers the module; input and output each have a 22 μF capacitor",
+    pin5: "5V pin",
+    pin3: "3V3 pin",
+    module: "D2",
+    red: "red LED",
+    steps: [
+      {
+        name: "Whole block",
+        note: <>USB's 5 V first passes a diode, then a linear regulator brings it down to 3.3 V for the CP2102N and the module (D2, on the right). It's simpler than the Uno: there's only one power connector, so there's no automatic switchover.</>,
+      },
+      {
+        name: "D3",
+        note: (
+          <>
+            VBUS first passes D3, a BAT760 <Concept to="semiconductors/diodes">Schottky diode</Concept>, which drops less voltage than an ordinary diode. The section after it is called EXT_5V and goes straight to the 5V pin on the header, so the 5V pin sits a little below USB's 5 V. When you power the board from the 5V pin, D3 blocks the way back, so no current flows into the computer's USB port.
+          </>
+        ),
+      },
+      {
+        name: "AMS1117",
+        note: (
+          <>
+            U2, an AMS1117-3.3, is a <Concept to="power/linear-regulators">linear regulator</Concept> that brings EXT_5V down to 3.3 V; on the original this line is called VDD33. Input and output each have a 22 μF capacitor. Its input needs to be about 1.1 V above its output, so above 4.4 V, for it to regulate. When the module transmits over Wi-Fi, the current can jump to about 380 mA, and Espressif requires a supply that can deliver at least 0.5 A.
+          </>
+        ),
+      },
+      {
+        name: "Red power LED",
+        note: (
+          <>
+            The red LED D1 connects to EXT_5V through R2, 2 kΩ; see <Concept to="semiconductors/leds-zeners">an LED's current-limiting resistor</Concept>. It watches the 5 V section: power the board only through the 3V3 pin, and the board runs as usual but the red LED stays off.
+          </>
+        ),
+      },
+      {
+        name: "Pick one of three",
+        note: <>The board has three power inputs: the USB port, the 5V pin on the header and the 3V3 pin on the header. The official guide is clear: use only one at a time; connect two at once and the board or the supply may be damaged. For example, with USB plugged in and power fed into the 3V3 pin as well, the two supplies fight each other on VDD33.</>,
+      },
+    ],
+  },
 }
 
 const TAGS: string[][] = [[], ["in", "5v"], ["ldo", "5v", "mod"], ["led", "5v"], ["in", "5v", "3v3"]]

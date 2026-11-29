@@ -68,6 +68,58 @@ const COPY = {
       },
     ],
   },
+  en: {
+    title: "USB-to-serial: a CP2102N",
+    hint: "The ESP32 doesn't speak USB. Click “Next” to see how the computer's USB becomes serial, and which two extra lines come with it.",
+    label:
+      "The ESP32-DevKitC's USB-to-serial circuit: the Micro USB's D+ and D− go straight to a CP2102N, with an ESD protection diode on each of the three lines; VBUS goes through a 22.1 kΩ and 47.5 kΩ divider to the CP2102N's VBUS pin; the CP2102N runs on 3.3 V, its TXD and RXD go through 0 Ω resistors to the ESP32's RXD0 and TXD0, and DTR and RTS go to the auto-program circuit",
+    toD3: "→ D3",
+    rxd0: "→ RXD0",
+    txd0: "← TXD0",
+    auto: "→ Q1, Q2",
+    steps: [
+      {
+        name: "Whole block",
+        note: (
+          <>
+            Like the 328P, the ESP32 doesn't speak USB itself. U1, a CP2102N, translates the computer's USB into <Concept to="mcu/uart">serial</Concept>, the same role the 16U2 plays on the Uno. It's a ready-made dedicated chip, so there's no firmware to write for it.
+          </>
+        ),
+      },
+      {
+        name: "USB comes in",
+        note: (
+          <>
+            D+ and D− go straight into U1 with no series resistors: the CP2102N has that part built in. Each of the three lines has an ESD protection diode (D4, D5, D6, LESD5D5.0) that drains the static from your fingers to ground first; see <Concept to="components/switches-relays">protection parts</Concept>.
+          </>
+        ),
+      },
+      {
+        name: "Runs on 3.3 V",
+        note: (
+          <>
+            U1's VDD connects to the board's 3.3 V, not USB's 5 V, so its logic levels match the ESP32's and the serial lines can connect directly. It also needs to know whether a USB cable is plugged in: R25 22.1 kΩ and R26 47.5 kΩ <Concept to="basics/voltage-divider">divide</Concept> VBUS's 5 V down to about 3.4 V, close to its own supply, before it goes into the VBUS pin.
+          </>
+        ),
+      },
+      {
+        name: "Two serial lines",
+        note: (
+          <>
+            U1's TXD goes through R18 to the ESP32's RXD0 (IO3), and RXD through R17 to TXD0 (IO1). Both are 0 Ω, as good as a piece of wire; they just leave a spot where the link can be removed. The TX and RX pins on the header are these two lines, with no 1 kΩ in between as on the Uno: connect an external serial module and it fights U1 head-on.
+          </>
+        ),
+      },
+      {
+        name: "DTR and RTS",
+        note: (
+          <>
+            U1 has two more control lines, DTR and RTS, which software on the computer can change at any time. They're <strong>active low</strong>: set one “active” (True) in software and the pin goes to 0 V. The Uno uses only DTR; here both go to Q1 and Q2, the auto-program circuit in the next section.
+          </>
+        ),
+      },
+    ],
+  },
 }
 
 const TAGS: string[][] = [[], ["usb", "esd", "chip"], ["supply", "vbus", "chip"], ["serial", "chip"], ["ctrl", "chip"]]

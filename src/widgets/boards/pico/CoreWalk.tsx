@@ -65,6 +65,53 @@ const COPY = {
       },
     ],
   },
+  en: {
+    title: "Chip power: 3.3 V in, 1.1 V out, back in",
+    hint: "The RP2040 runs on two voltages, but the board supplies only one. Click “Next” to see where the other comes from, then count the decoupling capacitors.",
+    label:
+      "RP2040 power: 3V3 goes to VREG_VIN, with C14 2.2 µF; the on-chip regulator puts out 1.1 V on VREG_VOUT, with C12 2.2 µF, which returns through the board's 1V1 net to DVDD, with C9 and C11 100 nF; IOVDD and USB_VDD connect to 3V3 with 100 nF per pin; ADC_AVDD connects to 3V3 through R7 200 Ω and R9 1 Ω, with C13 2.2 µF, and the point between them is brought out as ADC_VREF",
+    sub: "1.1 V regulator inside",
+    vref: "ADC_VREF",
+    six: "×6",
+    steps: [
+      {
+        name: "Whole block",
+        note: <>The RP2040 needs two supplies: its I/O runs on 3.3 V (IOVDD), and the digital core inside needs only 1.1 V (DVDD). The board supplies only 3.3 V; the chip makes the 1.1 V itself.</>,
+      },
+      {
+        name: "On-chip regulator",
+        note: (
+          <>
+            3V3 goes in at VREG_VIN, and a <Concept to="power/linear-regulators">linear regulator</Concept> inside the chip puts out 1.1 V on VREG_VOUT, up to 100 mA. Each side has a 2.2 µF capacitor (C14, C12); the datasheet asks for at least 1 µF. The voltage can be set anywhere in 0.80–1.30 V.
+          </>
+        ),
+      },
+      {
+        name: "1V1 takes a loop",
+        note: (
+          <>
+            VREG_VOUT leaves the chip, runs a short way across the board (net name 1V1), and goes back into the chip at the two DVDD pins (pins 23 and 50). Each DVDD pin has a 100 nF capacitor next to it (C9, C11); these are <Concept to="schematics/common-blocks">decoupling capacitors</Concept>, and they have to sit right against the pins.
+          </>
+        ),
+      },
+      {
+        name: "IOVDD: one per pin",
+        note: (
+          <>
+            The six IOVDD pins and USB_VDD all connect to 3V3, each with a 100 nF next to it (C4–C8; C10 is shared by pins 48 and 49), drawn here as one. Count them for the whole chip: eight 100 nF and three 2.2 µF in all.
+          </>
+        ),
+      },
+      {
+        name: "The ADC's supply",
+        note: (
+          <>
+            ADC_AVDD doesn't connect straight to 3V3: it goes through R7, 200 Ω, then R9, 1 Ω, with C13, 2.2 µF, to ground. That's an <Concept to="ac-signals/rc-filters">RC low-pass filter</Concept> that keeps out glitches from the digital circuits. The point between R7 and R9 goes to pin 35 on the header as ADC_VREF. The price: the ADC draws about 150 µA while it works, which drops about 30 mV across the 201 Ω, so the reference isn't exactly 3.3 V. For better accuracy, connect an external reference to ADC_VREF, such as a 3.0 V LM4040.
+          </>
+        ),
+      },
+    ],
+  },
 }
 
 const TAGS: string[][] = [[], ["vreg", "chip"], ["dvdd", "vreg"], ["io", "chip"], ["adc", "chip"]]

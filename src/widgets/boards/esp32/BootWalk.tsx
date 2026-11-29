@@ -71,6 +71,63 @@ const COPY = {
       },
     ],
   },
+  en: {
+    title: "BOOT button and strapping pins",
+    hint: "The moment the chip leaves reset, it looks at the levels on a few pins. Click “Next” to see which ones, and what happens if they're wired wrong.",
+    label:
+      "The ESP32-DevKitC's strapping pins: IO0 has an on-chip pull-up and connects to ground through the BOOT button SW1, with capacitor C15 across the button not fitted, and the auto-program circuit's Q2 also connects to IO0; IO2 and IO12 have on-chip pull-downs, and IO15 an on-chip pull-up",
+    module: "Module",
+    boot: "BOOT",
+    nc: "not fitted",
+    q2: "← Q2",
+    pullUp: "chip's pull-up",
+    pullDown: "chip's pull-down",
+    io2: "low to download",
+    io12: "low at boot",
+    io15: "low: no boot log",
+    steps: [
+      {
+        name: "Whole block",
+        note: (
+          <>
+            The moment the ESP32 leaves reset, it reads the levels on a few pins to decide how to boot. These are the <strong>strapping pins</strong>. The chip latches what it read, and from then on they're ordinary GPIO. Each strapping pin has an on-chip pull-up or pull-down, which sets its default when nothing is connected; see <Concept to="mcu/gpio">pull-ups and pull-downs</Concept>.
+          </>
+        ),
+      },
+      {
+        name: "IO0 and the BOOT button",
+        note: (
+          <>
+            IO0 has an on-chip pull-up of about 45 kΩ, and the board adds no resistor of its own. Read high, the chip boots from flash and runs your program; read low, it enters download mode and waits for a program over serial. SW1 is the BOOT button, and pressing it connects IO0 to ground: hold BOOT and tap EN, and you've entered download mode by hand. Q2 does the same thing.
+          </>
+        ),
+      },
+      {
+        name: "The story of C15",
+        note: (
+          <>
+            On the 2017 schematic, C15, 0.1 μF, was fitted across the BOOT button. At power-up, IO0 charges it only through the on-chip pull-up of about 45 kΩ, a <Concept to="components/capacitors">time constant</Concept> of about 4.5 ms, slower than EN's 2 ms: EN passed the threshold first while IO0 was still low, so the board went into download mode as soon as it was powered. Later schematics mark C15 as not fitted (NC). If you have an early board with this problem, removing C15 fixes it.
+          </>
+        ),
+      },
+      {
+        name: "IO2",
+        note: <>IO2 has an on-chip pull-down. To enter download mode it must be low or floating: with IO0 low but IO2 pulled high from outside, the chip can't enter download mode. If you connect something to IO2, don't let it pull IO2 high at boot.</>,
+      },
+      {
+        name: "IO12",
+        note: (
+          <>
+            IO12 (MTDI) has an on-chip pull-down, and it decides the voltage of the flash inside the module: read high at boot, and VDD_SDIO switches to 1.8 V. The WROOM-32E's flash needs 3.3 V; without enough voltage the board won't boot, and you can't upload a program either. An external module with a pull-up, connected to IO12, causes exactly this.
+          </>
+        ),
+      },
+      {
+        name: "IO15",
+        note: <>IO15 (MTDO) has an on-chip pull-up. Read low at boot, and the chip doesn't print its boot log on the serial port. Nothing breaks; the serial monitor is just missing those first few lines, which can easily make you think the board didn't start when you're tracking down a problem.</>,
+      },
+    ],
+  },
 }
 
 const TAGS: string[][] = [[], ["chip", "io0", "boot", "q2"], ["io0", "c15", "boot", "chip"], ["io2", "chip"], ["io12", "chip"], ["io15", "chip"]]

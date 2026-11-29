@@ -24,6 +24,7 @@ import { BookA, Calculator, Shapes } from "lucide-react"
 import { chromium } from "playwright-core"
 import { CHAPTERS } from "../src/curriculum/curriculum.ts"
 import { OG_TEMPLATE, SITE, SITE_PAGES, ogImagePath } from "../src/site/seo.ts"
+import { stripLocale } from "../src/i18n/locale.ts"
 import { TOOLS, toolPath } from "../src/site/tools.ts"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
@@ -37,7 +38,8 @@ const LEVEL_TONE = { 入门: "#1a7f37", 基础: "#0969da", 进阶: "#8a5c00", Be
 const inter = fs.readFileSync(join(root, "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")).toString("base64")
 
 /** The faint picture on the right: the chapter's icon for its lessons, the tool's for a tool. */
-function iconFor(path) {
+function iconFor(fullPath) {
+  const path = stripLocale(fullPath)
   const chapter = CHAPTERS.find((c) => path === `/learn/${c.id}` || path.startsWith(`/learn/${c.id}/`))
   if (chapter) return chapter.icon
   const tool = TOOLS.find((t) => toolPath(t.id) === path)
