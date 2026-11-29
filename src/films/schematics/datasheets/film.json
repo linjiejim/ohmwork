@@ -29,28 +29,15 @@
     { "id": "outro", "text": "下面的实验台，把输入降到四点五伏，再切到典型值，看看会怎样。", "caption": "下面的实验台，把输入降到 4.5 V，再切到典型值，看看会怎样。", "beats": { "lab": "实验台", "typ2": "典型值" } }
   ],
   "sfx": [
-    { "at": "intro", "offset": -0.55, "kind": "thump", "gain": 0.32, "send": 0.3 },
-    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "gain": 0.12, "send": 0.6 },
-    { "at": "struct", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "gain": 0.14, "send": 0.5 },
-    { "at": "absW", "kind": "knock", "f": 200, "gain": 0.2, "send": 0.25 },
-    { "at": "pkg", "kind": "glass", "f": 784, "gain": 0.12, "send": 0.5 },
-    { "at": "abs", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.13, "send": 0.5 },
-    { "at": "line", "kind": "knock", "f": 180, "gain": 0.2, "send": 0.25 },
-    { "at": "recW", "kind": "knock", "f": 240, "gain": 0.18, "send": 0.25 },
-    { "at": "twelve", "kind": "glass", "f": 880, "gain": 0.14, "send": 0.55 },
-    { "at": "mtm", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "gain": 0.13, "send": 0.5 },
-    { "at": "max", "kind": "knock", "f": 250, "gain": 0.2, "send": 0.25 },
-    { "at": "worst", "kind": "glass", "f": 659, "gain": 0.12, "send": 0.5 },
-    { "at": "calc", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.13, "send": 0.5 },
-    { "at": "drop", "kind": "knock", "f": 230, "gain": 0.2, "send": 0.25 },
-    { "at": "need", "kind": "glass", "f": 988, "gain": 0.14, "send": 0.55 },
-    { "at": "condW", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "gain": 0.13, "send": 0.5 },
-    { "at": "vary", "kind": "knock", "f": 200, "gain": 0.2, "send": 0.25 },
-    { "at": "tj", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.13, "send": 0.5 },
-    { "at": "res", "kind": "knock", "f": 260, "gain": 0.2, "send": 0.25 },
-    { "at": "left", "kind": "glass", "f": 740, "gain": 0.14, "send": 0.55 },
-    { "at": "derate", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 400, "f1": 1800, "gain": 0.1, "send": 0.5 },
-    { "at": "margin", "kind": "glass", "f": 784, "gain": 0.12, "send": 0.5 },
-    { "at": "lab", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "gain": 0.1, "send": 0.65 }
+    { "at": "intro", "offset": -0.55, "kind": "thump", "gain": 0.0432, "send": 0.3 },
+    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "gain": 0.0191, "send": 0.6 },
+    { "at": "struct", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "gain": 0.0274, "send": 0.5 },
+    { "at": "abs", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.0236, "send": 0.5 },
+    { "at": "mtm", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "gain": 0.0265, "send": 0.5 },
+    { "at": "calc", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.0199, "send": 0.5 },
+    { "at": "need", "kind": "glass", "f": 988, "gain": 0.0277, "send": 0.55 },
+    { "at": "tj", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.026, "send": 0.5 },
+    { "at": "left", "kind": "glass", "f": 740, "gain": 0.0299, "send": 0.55 },
+    { "at": "margin", "kind": "glass", "f": 784, "gain": 0.0277, "send": 0.5 }
   ]
 }

@@ -29,27 +29,14 @@
     { "id": "outro", "text": "下面的测验里，认一认这些符号，看你能认对几个。", "beats": { "quiz": "测验" } }
   ],
   "sfx": [
-    { "at": "intro", "offset": -0.55, "kind": "thump", "gain": 0.32, "send": 0.3 },
-    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "gain": 0.12, "send": 0.6 },
-    { "at": "shape", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "gain": 0.14, "send": 0.5 },
-    { "at": "smd", "kind": "knock", "f": 220, "gain": 0.2, "send": 0.2 },
-    { "at": "tht", "kind": "knock", "f": 190, "gain": 0.2, "send": 0.2 },
-    { "at": "sym", "kind": "glass", "f": 784, "gain": 0.14, "send": 0.55 },
-    { "at": "ref", "kind": "knock", "f": 240, "gain": 0.18, "send": 0.25 },
-    { "at": "val", "kind": "glass", "f": 659, "gain": 0.12, "send": 0.45 },
-    { "at": "letters", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.13, "send": 0.5 },
-    { "at": "lD", "kind": "knock", "f": 250, "gain": 0.18, "send": 0.25 },
-    { "at": "lU", "kind": "glass", "f": 880, "gain": 0.12, "send": 0.5 },
-    { "at": "k47", "kind": "knock", "f": 230, "gain": 0.2, "send": 0.25 },
-    { "at": "ohm", "kind": "glass", "f": 988, "gain": 0.14, "send": 0.55 },
-    { "at": "polar", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "gain": 0.13, "send": 0.5 },
-    { "at": "bar", "kind": "knock", "f": 210, "gain": 0.2, "send": 0.25 },
-    { "at": "plus", "kind": "glass", "f": 740, "gain": 0.12, "send": 0.5 },
-    { "at": "std", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.13, "send": 0.5 },
-    { "at": "iec", "kind": "knock", "f": 200, "gain": 0.2, "send": 0.25 },
-    { "at": "sameName", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2200, "gain": 0.13, "send": 0.5 },
-    { "at": "join", "kind": "glass", "f": 784, "dur": 0.7, "bright": 0.6, "gain": 0.12, "send": 0.55 },
-    { "at": "two", "kind": "knock", "f": 180, "gain": 0.2, "send": 0.25 },
-    { "at": "quiz", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "gain": 0.1, "send": 0.65 }
+    { "at": "intro", "offset": -0.55, "kind": "thump", "gain": 0.0416, "send": 0.3 },
+    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "gain": 0.0182, "send": 0.6 },
+    { "at": "shape", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "gain": 0.0216, "send": 0.5 },
+    { "at": "letters", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.0235, "send": 0.5 },
+    { "at": "lU", "kind": "glass", "f": 880, "gain": 0.0285, "send": 0.5 },
+    { "at": "polar", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "gain": 0.0223, "send": 0.5 },
+    { "at": "plus", "kind": "glass", "f": 740, "gain": 0.033, "send": 0.5 },
+    { "at": "join", "kind": "glass", "f": 784, "dur": 0.7, "bright": 0.6, "gain": 0.0236, "send": 0.55 },
+    { "at": "quiz", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "gain": 0.0272, "send": 0.65 }
   ]
 }

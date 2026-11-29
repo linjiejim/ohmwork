@@ -34,8 +34,9 @@ def glass(f, dur=0.9, bright=1.0):
     tone = (np.sin(2 * np.pi * f * t) * np.exp(-t * 6)
             + 0.32 * bright * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t * 15)
             + 0.14 * bright * np.sin(2 * np.pi * f * 5.4 * t) * np.exp(-t * 26))
-    hit = band(_rng.standard_normal(n), 4500, 0.8) * np.exp(-t * 260) * 0.6
-    s = tone * 0.75 + hit
+    # a soft mallet, not a click: little noise in the strike and a 3 ms onset
+    hit = band(_rng.standard_normal(n), 3800, 0.8) * np.exp(-t * 260) * 0.25
+    s = (tone * 0.75 + hit) * np.minimum(1, t / 0.003)
     return s / np.abs(s).max()
 
 
@@ -61,12 +62,26 @@ def air(dur=0.5, f0=300, f1=2400, peak=0.5):
             break
         centre = f0 * (f1 / f0) ** (i / (blocks - 1))
         lo = max(0, a - win)
-        seg = band(x[lo:b], centre, 0.7, lowpass=6000)
+        seg = band(x[lo:b], centre, 0.7, lowpass=4500)
         out[a:b] = seg[a - lo:]
     u = _t(n) / dur
-    env = np.sin(np.pi * np.clip(u, 0, 1)) ** 1.5 * np.where(u < peak, u / peak, 1)
+    # a breath rather than a swish: rises and falls smoothly, no edge at either end
+    env = np.sin(np.pi * np.clip(u, 0, 1)) ** 2 * np.where(u < peak, u / peak, 1)
     s = out * env
     return s / np.abs(s).max()
+
+
+def pad(n, root=146.83, level=1.0):
+    """A soft, slowly breathing chord (root, fifth, octave) under the whole film, darkened. Optional: film.json "bed"."""
+    t = _t(n)
+    s = np.zeros(n)
+    for ratio, g in ((1, 1.0), (1.5, 0.55), (2, 0.35), (3, 0.12)):
+        drift = 1 + 0.0015 * np.sin(2 * np.pi * 0.07 * ratio * t)
+        s += g * np.sin(2 * np.pi * root * ratio * np.cumsum(drift) / SR)
+    s *= 0.75 + 0.25 * np.sin(2 * np.pi * t / 9.0)
+    s = band(s, root * 1.5, 1.8, lowpass=900)
+    fade = np.minimum(1, np.minimum(t / 2.5, (t[-1] - t) / 3.0))
+    return s / np.abs(s).max() * np.clip(fade, 0, 1) * level
 
 
 def thump(f=58, dur=0.8):

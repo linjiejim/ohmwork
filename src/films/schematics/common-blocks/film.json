@@ -34,29 +34,13 @@
     { "id": "outro", "text": "下面拖动实验台，把电容从装上拖到不装，看电源脚怎么跌。", "beats": { "drag": "拖动" } }
   ],
   "sfx": [
-    { "at": "intro", "offset": -0.55, "kind": "thump", "gain": 0.32, "send": 0.3 },
-    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "gain": 0.12, "send": 0.6 },
-    { "at": "decap", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "gain": 0.14, "send": 0.5 },
-    { "at": "pin", "kind": "knock", "f": 220, "gain": 0.2, "send": 0.2 },
-    { "at": "cap", "kind": "knock", "f": 190, "gain": 0.2, "send": 0.2 },
-    { "at": "name", "kind": "glass", "f": 784, "gain": 0.14, "send": 0.55 },
-    { "at": "spike", "kind": "knock", "f": 260, "gain": 0.2, "send": 0.25 },
-    { "at": "fill", "kind": "glass", "f": 659, "gain": 0.12, "send": 0.5 },
-    { "at": "dip", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.13, "send": 0.5 },
-    { "at": "without", "kind": "knock", "f": 180, "gain": 0.2, "send": 0.25 },
-    { "at": "with", "kind": "glass", "f": 880, "gain": 0.14, "send": 0.55 },
-    { "at": "reset", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "gain": 0.13, "send": 0.5 },
-    { "at": "r", "kind": "knock", "f": 230, "gain": 0.18, "send": 0.25 },
-    { "at": "c", "kind": "knock", "f": 260, "gain": 0.18, "send": 0.25 },
-    { "at": "sw", "kind": "glass", "f": 740, "gain": 0.12, "send": 0.5 },
-    { "at": "xtal", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.13, "send": 0.5 },
-    { "at": "x", "kind": "knock", "f": 240, "gain": 0.2, "send": 0.25 },
-    { "at": "load", "kind": "glass", "f": 988, "gain": 0.12, "send": 0.5 },
-    { "at": "rev", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "gain": 0.13, "send": 0.5 },
-    { "at": "d", "kind": "knock", "f": 210, "gain": 0.2, "send": 0.25 },
-    { "at": "pmos", "kind": "knock", "f": 250, "gain": 0.2, "send": 0.25 },
-    { "at": "level", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.13, "send": 0.5 },
-    { "at": "fet", "kind": "glass", "f": 784, "gain": 0.14, "send": 0.55 },
-    { "at": "drag", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "gain": 0.1, "send": 0.65 }
+    { "at": "intro", "offset": -0.55, "kind": "thump", "gain": 0.0367, "send": 0.3 },
+    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "gain": 0.0161, "send": 0.6 },
+    { "at": "decap", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "gain": 0.0209, "send": 0.5 },
+    { "at": "name", "kind": "glass", "f": 784, "gain": 0.0263, "send": 0.55 },
+    { "at": "dip", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.0169, "send": 0.5 },
+    { "at": "xtal", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.0216, "send": 0.5 },
+    { "at": "level", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.0182, "send": 0.5 },
+    { "at": "drag", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "gain": 0.0233, "send": 0.65 }
   ]
 }

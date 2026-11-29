@@ -113,6 +113,40 @@ def line_audio(line, film):
     return trim(decode(path))
 
 
+# Sound-effect budget. Effects mark moments (the title, a change of scene, a result landing); they don't
+# narrate. More than this many a minute, or two closer than MIN_GAP seconds, and the film sounds busy.
+MAX_PER_MINUTE = 10
+MIN_GAP = 1.5
+DUCK_DB = 5      # effects under the voice
+BED_DB = -40     # the optional pad ("bed": true): about 24 dB under the voice
+
+
+def duck(voice, db):
+    """A gain curve that dips by `db` while the voice is speaking: 10 ms frames, fast attack, slow release."""
+    hop = SR // 100
+    frames = len(voice) // hop + 1
+    rms = np.sqrt(np.convolve(np.pad(voice ** 2, (0, frames * hop - len(voice))).reshape(frames, hop).mean(axis=1), np.ones(3) / 3, "same"))
+    on = np.clip(rms / (np.percentile(rms[rms > 1e-4], 60) if (rms > 1e-4).any() else 1), 0, 1)
+    env = np.zeros(frames)
+    level = 0.0
+    for i, x in enumerate(on):
+        level += (x - level) * (0.6 if x > level else 0.04)
+        env[i] = level
+    gain = 1 - (1 - 10 ** (-db / 20)) * env
+    return np.repeat(gain, hop)[: len(voice)]
+
+
+def check_budget(film, beats, total):
+    """Stop the build when the effects get dense again; sounds within 0.1 s of each other count as one."""
+    times = sorted(beats[e["at"]] + e.get("offset", 0) for e in film.get("sfx", []))
+    events = [t for i, t in enumerate(times) if i == 0 or t - times[i - 1] > 0.1]
+    if len(events) > MAX_PER_MINUTE * total / 60:
+        sys.exit(f"{len(events)} sound effects in {total:.0f} s: at most {MAX_PER_MINUTE} a minute")
+    for a, b in zip(events, events[1:]):
+        if b - a < MIN_GAP:
+            sys.exit(f"sound effects at {a:.2f} s and {b:.2f} s: keep them {MIN_GAP} s apart")
+
+
 def build(d):
     film = json.load(open(os.path.join(d, "film.json"), encoding="utf-8"))
     gap = film.get("gap", 0.45)
@@ -156,6 +190,7 @@ def build(d):
             captions.append({"start": round(a, 3), "end": round(b, 3), "text": text.strip()})
         t = start + dur + line.get("gapAfter", gap)
     total = t - gap + film.get("tail", 1.5) if film["lines"] else t
+    check_budget(film, beats, total)
     n = int(total * SR) + SR
 
     voice = np.zeros(n)
@@ -176,7 +211,10 @@ def build(d):
         a = int(when * SR)
         dry[a:a + len(s)] += s[: n - a]
         send[a:a + len(s)] += s[: n - a] * e.get("send", 0.4)
-    effects = dry + fx.room(send) * 0.8
+    # effects step aside while someone is talking: a sound on the spoken word supports it, never competes
+    effects = (dry + fx.room(send) * 0.8) * duck(voice, DUCK_DB)
+    if film.get("bed"):
+        effects += fx.pad(n, film.get("bedRoot", 146.83)) * duck(voice, 6) * 10 ** (BED_DB / 20)
     mix = voice * 0.9 + effects
     mix = np.tanh(mix * 1.1) / np.tanh(1.1)
     mix = mix[: int(total * SR)]

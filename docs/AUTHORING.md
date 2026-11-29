@@ -289,7 +289,9 @@ python3 scripts/films/build.py src/films/basics/ohms-law
 - `beats` 用句子里的词给画面定时：`"lawR": "电阻"` 就是念到「电阻」的那一刻（同一个词出现两次，按顺序往后找）。画面里写 `b.lawR`，音效也挂在 `"at": "lawR"` 上，改了旁白两边一起跟着动。
 - 画面只能是 `t` 的函数，不用 state、不用定时器，这样拖进度条、暂停、重播都对。工具在 `src/films/kit.tsx`：`enter` / `span` / `glide` 管时间，`T` 放文字，`Svg` + `Draw` 画线，`V` / `M` / `Frac` 拼公式（和课文的 KaTeX 用同一套字体）。坐标是舞台宽度的百分比（100 × 56.25）。
 - 颜色和课文一致：电压橙、电流蓝。一屏只讲一件事，旧的退场再上新的。
-- 音效从 `scripts/films/sfx.py` 里选（`glass` 落定、`knock` 出现、`air` 转场、`thump` 开场），比 beats 少，轻放在人声下面。
+- 音效只标记少数时刻，不给每个词配音：开场一下（`thump` + `glass`），真正换场景时一口气（`air`，挂在句首、`offset` 为负，落在句间停顿里，两次至少隔 8 秒），一个结果落定时一声（`glass`，一句最多一个）。元素逐个出现不配音，画面自己会说。`knock` 留着备用，一般不用。
+- 音量按「比人声低多少」来定：开场约低 9 dB，转场和落定约低 13 dB。`build.py` 在人声出现时把音效再压低 5 dB，所以压在词上的那一声也不会抢话。超过每分钟 10 个、或两个音效挨得不到 1.5 秒，生成会直接报错。
+- `"bed": true` 会在整段下面垫一层很轻的和弦（比人声低约 24 dB，说话时再让开），把句子之间的停顿连起来。默认不开。
 - 电路符号用课程里的 `src/lab/schematic.tsx`（`Resistor`、`Battery`、`Led`……），套在 `<Sym x y scale>` 里放到舞台上，线宽自动和舞台一致；符号不带 `label` / `value`，文字用 `<T>` 另放。
 - `src/tests/films.test.tsx` 会检查 `timing.json` 是否已按最新的 `film.json` 生成、每一帧有没有 `NaN`、画面有没有用到没定义的 beat。
 
