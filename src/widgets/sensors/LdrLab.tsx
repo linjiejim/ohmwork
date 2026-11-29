@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useCopy } from "@/i18n/react"
 import { catVar } from "@/lib/categorical"
 import { Arrow, Ground, Junction, Lab, LabControls, LabNote, LabReadouts, LabStage, Label, Led, OpAmp, Plot, Port, Rail, Readout, Resistor, Schematic, SliderField, Wire, fixed, formatSI, sig, trace } from "@/lab"
 
@@ -18,12 +19,87 @@ const LUX_MIN = 0.1
 const LUX_MAX = 100_000
 const LIGHT = catVar("amber")
 
-function scene(lux: number) {
-  if (lux < 1) return "月光下"
-  if (lux < 50) return "黄昏或路灯下"
-  if (lux < 1000) return "室内灯光"
-  if (lux < 20_000) return "阴天室外"
-  return "晴天阳光下"
+type Scene = "moon" | "dusk" | "indoor" | "overcast" | "sun"
+
+function scene(lux: number): Scene {
+  if (lux < 1) return "moon"
+  if (lux < 50) return "dusk"
+  if (lux < 1000) return "indoor"
+  if (lux < 20_000) return "overcast"
+  return "sun"
+}
+
+const COPY = {
+  zh: {
+    scenes: {
+      moon: "月光下",
+      dusk: "黄昏或路灯下",
+      indoor: "室内灯光",
+      overcast: "阴天室外",
+      sun: "晴天阳光下",
+    } as Record<Scene, string>,
+    twitchy: (mv: string) => `分压输出离阈值只差 ${mv} mV：一点噪声、一片云影就会让灯忽亮忽灭。实际电路要给比较器加一点迟滞。`,
+    on: (scene: string, lux: string, r: string, v: string) => `${scene}（${lux} lx）：光敏电阻升到 ${r}，分压输出 ${v} V 高过阈值，比较器输出高电平，灯亮了。`,
+    off: (scene: string, lux: string, r: string, v: string, luxSwitch: string) => `${scene}（${lux} lx）：光敏电阻只有 ${r}，分压输出 ${v} V 低于阈值，灯不亮。照度降到约 ${luxSwitch} lx 以下才会开灯。`,
+    title: "天黑自动开灯",
+    hint: "把光照往暗处拖，看分压输出越过阈值、灯亮起来。光敏电阻的阻值按幂律近似计算（10 lx 时 15 kΩ，γ = 0.6），真实器件个体差异很大。",
+    circuit: "光敏电阻分压接到比较器的同相端，比较器输出点亮一只 LED",
+    ldr: "光敏电阻",
+    comparator: "比较器",
+    threshold: (v: string) => `阈值 ${v} V`,
+    lamp: "灯",
+    xLabel: "光照 (lx)",
+    yLabel: "分压输出 (V)",
+    series: "分压输出：越暗越高",
+    thresholdLine: "阈值",
+    switchPoint: "开灯点",
+    light: "光照",
+    vth: "比较器阈值",
+    ldrReadout: "光敏电阻",
+    out: "分压输出",
+    switchLux: "开灯的照度",
+    about: (lux: string) => `约 ${lux} lx`,
+    below: "低于它就开灯",
+    lit: "亮",
+    unlit: "灭",
+    high: "比较器输出高",
+    low: "比较器输出低",
+  },
+  en: {
+    scenes: {
+      moon: "Moonlight",
+      dusk: "Dusk or streetlight",
+      indoor: "Indoor lighting",
+      overcast: "Overcast outdoors",
+      sun: "Direct sunlight",
+    } as Record<Scene, string>,
+    twitchy: (mv: string) => `The divider output is only ${mv} mV from the threshold: a little noise or a passing cloud will make the lamp flicker on and off. A real circuit gives the comparator a little hysteresis.`,
+    on: (scene: string, lux: string, r: string, v: string) => `${scene} (${lux} lx): the photoresistor has risen to ${r}, the divider output of ${v} V is above the threshold, the comparator output goes high, and the lamp is on.`,
+    off: (scene: string, lux: string, r: string, v: string, luxSwitch: string) => `${scene} (${lux} lx): the photoresistor is only ${r}, the divider output of ${v} V is below the threshold, and the lamp stays off. It comes on only when the light falls below about ${luxSwitch} lx.`,
+    title: "Lights on at dusk",
+    hint: "Drag the light level toward dark and watch the divider output cross the threshold and the lamp come on. The photoresistor follows an approximate power law (15 kΩ at 10 lx, γ = 0.6); real parts vary a lot from one to the next.",
+    circuit: "A photoresistor divider feeds the comparator's non-inverting input; the comparator's output lights an LED",
+    ldr: "LDR",
+    comparator: "Comparator",
+    threshold: (v: string) => `Threshold ${v} V`,
+    lamp: "Lamp",
+    xLabel: "Illuminance (lx)",
+    yLabel: "Divider output (V)",
+    series: "Divider output: higher when darker",
+    thresholdLine: "Threshold",
+    switchPoint: "Switch-on point",
+    light: "Light level",
+    vth: "Comparator threshold",
+    ldrReadout: "Photoresistor",
+    out: "Divider output",
+    switchLux: "Switch-on light level",
+    about: (lux: string) => `about ${lux} lx`,
+    below: "The lamp comes on below this",
+    lit: "On",
+    unlit: "Off",
+    high: "Comparator output high",
+    low: "Comparator output low",
+  },
 }
 
 /**
@@ -31,6 +107,7 @@ function scene(lux: number) {
  * voltage; when it climbs above the threshold the comparator turns the lamp on.
  */
 export function LdrLab() {
+  const t = useCopy(COPY)
   const [lux, setLux] = React.useState(200)
   const [vth, setVth] = React.useState(1.65)
 
@@ -46,15 +123,15 @@ export function LdrLab() {
 
   const tone = twitchy ? "warn" : lampOn ? "good" : "neutral"
   const note = twitchy
-    ? `分压输出离阈值只差 ${fixed(margin * 1000, 0)} mV：一点噪声、一片云影就会让灯忽亮忽灭。实际电路要给比较器加一点迟滞。`
+    ? t.twitchy(fixed(margin * 1000, 0))
     : lampOn
-      ? `${scene(lux)}（${sig(lux)} lx）：光敏电阻升到 ${formatSI(r, "Ω")}，分压输出 ${fixed(v, 2)} V 高过阈值，比较器输出高电平，灯亮了。`
-      : `${scene(lux)}（${sig(lux)} lx）：光敏电阻只有 ${formatSI(r, "Ω")}，分压输出 ${fixed(v, 2)} V 低于阈值，灯不亮。照度降到约 ${sig(luxSwitch, 2)} lx 以下才会开灯。`
+      ? t.on(t.scenes[scene(lux)], sig(lux), formatSI(r, "Ω"), fixed(v, 2))
+      : t.off(t.scenes[scene(lux)], sig(lux), formatSI(r, "Ω"), fixed(v, 2), sig(luxSwitch, 2))
 
   return (
     <Lab
-      title="天黑自动开灯"
-      hint="把光照往暗处拖，看分压输出越过阈值、灯亮起来。光敏电阻的阻值按幂律近似计算（10 lx 时 15 kΩ，γ = 0.6），真实器件个体差异很大。"
+      title={t.title}
+      hint={t.hint}
       onReset={() => {
         setLux(200)
         setVth(1.65)
@@ -71,7 +148,7 @@ export function LdrLab() {
             Output: (244, 124) → 330 Ω centre (280, 124), terminals (250, 124) / (310, 124)
               → LED centre (310, 160), terminals (310, 130) / (310, 190) → ground (310, 190).
           */}
-          <Schematic width={340} height={216} label="光敏电阻分压接到比较器的同相端，比较器输出点亮一只 LED">
+          <Schematic width={340} height={216} label={t.circuit}>
             <Rail x={80} y={40} label="3.3 V" />
             <Resistor x={80} y={70} rot={90} label="R" value="10 kΩ" labelSide="left" />
             <Wire points={[[80, 100], [80, 120]]} current={iDivider} scale={0.0004} />
@@ -80,43 +157,43 @@ export function LdrLab() {
             <Label x={120} y={102} color={trace.voltage}>
               {fixed(v, 2)} V
             </Label>
-            <Resistor x={80} y={150} rot={90} label="光敏电阻" value={formatSI(r, "Ω")} labelSide="left" color={LIGHT} />
+            <Resistor x={80} y={150} rot={90} label={t.ldr} value={formatSI(r, "Ω")} labelSide="left" color={LIGHT} />
             <Arrow from={[112, 132]} to={[98, 146]} color={LIGHT} />
             <Arrow from={[112, 148]} to={[98, 162]} color={LIGHT} />
             <Ground x={80} y={180} />
 
-            <OpAmp x={200} y={124} plusOnTop label="比较器" />
+            <OpAmp x={200} y={124} plusOnTop label={t.comparator} />
             <Wire points={[[160, 138], [140, 138], [140, 166]]} />
-            <Port x={140} y={166} side="bottom" label={`阈值 ${fixed(vth, 2)} V`} color={trace.good} />
+            <Port x={140} y={166} side="bottom" label={t.threshold(fixed(vth, 2))} color={trace.good} />
 
             <Wire points={[[244, 124], [250, 124]]} current={lampOn ? 0.004 : 0} scale={0.005} />
             <Resistor x={280} y={124} value="330 Ω" />
             <Wire points={[[310, 124], [310, 130]]} current={lampOn ? 0.004 : 0} scale={0.005} />
-            <Led x={310} y={160} rot={90} color="amber" brightness={lampOn ? 1 : 0} label="灯" labelSide="left" />
+            <Led x={310} y={160} rot={90} color="amber" brightness={lampOn ? 1 : 0} label={t.lamp} labelSide="left" />
             <Ground x={310} y={190} />
           </Schematic>
           <Plot
             height={200}
-            x={{ min: LUX_MIN, max: LUX_MAX, log: true, label: "光照 (lx)" }}
-            y={{ min: 0, max: VCC, ticks: [0, 1, 2, 3], label: "分压输出 (V)" }}
-            series={[{ fn: divider, label: "分压输出：越暗越高", color: trace.voltage }]}
+            x={{ min: LUX_MIN, max: LUX_MAX, log: true, label: t.xLabel }}
+            y={{ min: 0, max: VCC, ticks: [0, 1, 2, 3], label: t.yLabel }}
+            series={[{ fn: divider, label: t.series, color: trace.voltage }]}
             lines={[
-              { y: vth, label: "阈值", color: trace.good },
-              { x: luxSwitch, label: "开灯点" },
+              { y: vth, label: t.thresholdLine, color: trace.good },
+              { x: luxSwitch, label: t.switchPoint },
             ]}
             markers={[{ x: lux, y: v, label: `${fixed(v, 2)} V`, color: trace.voltage }]}
           />
         </div>
       </LabStage>
       <LabControls>
-        <SliderField label="光照" value={lux} onChange={setLux} min={LUX_MIN} max={LUX_MAX} log format={(e) => `${sig(e)} lx`} color={LIGHT} />
-        <SliderField label="比较器阈值" value={vth} onChange={setVth} min={0.3} max={3} step={0.05} format={(x) => `${fixed(x, 2)} V`} color={trace.good} />
+        <SliderField label={t.light} value={lux} onChange={setLux} min={LUX_MIN} max={LUX_MAX} log format={(e) => `${sig(e)} lx`} color={LIGHT} />
+        <SliderField label={t.vth} value={vth} onChange={setVth} min={0.3} max={3} step={0.05} format={(x) => `${fixed(x, 2)} V`} color={trace.good} />
       </LabControls>
       <LabReadouts>
-        <Readout label="光敏电阻" value={formatSI(r, "Ω")} color={LIGHT} />
-        <Readout label="分压输出" value={`${fixed(v, 2)} V`} color={trace.voltage} />
-        <Readout label="开灯的照度" value={`约 ${sig(luxSwitch, 2)} lx`} sub="低于它就开灯" />
-        <Readout label="灯" value={lampOn ? "亮" : "灭"} sub={lampOn ? "比较器输出高" : "比较器输出低"} />
+        <Readout label={t.ldrReadout} value={formatSI(r, "Ω")} color={LIGHT} />
+        <Readout label={t.out} value={`${fixed(v, 2)} V`} color={trace.voltage} />
+        <Readout label={t.switchLux} value={t.about(sig(luxSwitch, 2))} sub={t.below} />
+        <Readout label={t.lamp} value={lampOn ? t.lit : t.unlit} sub={lampOn ? t.high : t.low} />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>

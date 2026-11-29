@@ -51,6 +51,44 @@ const COPY = {
       },
     ],
   },
+  en: {
+    title: "Main chip: the ATmega328P's minimal system",
+    hint: "A microcontroller needs very few things around it to run. Click “Next” to look at them one by one.",
+    label: "The Arduino Uno's ATmega328P minimal system: a 16 MHz ceramic resonator and a 1 MΩ resistor between XTAL1 and XTAL2, AVCC filtered by a 10 µH inductor and a 100 nF capacitor, and AREF with a 100 nF capacitor to ground, brought out to the header",
+    reset: "RESET",
+    aref: "AREF header",
+    steps: [
+      { name: "Whole block", note: <>This is the Arduino's “brain”: an ATmega328P in a socket, so you can replace it if it dies. To run, it needs only power, a clock and reset, and the Uno spends one or two parts on each.</> },
+      {
+        name: "Clock",
+        note: (
+          <>
+            Y2 is a 16 MHz ceramic resonator: three pins, with the load capacitors built in and the middle pin grounded, which is why the drawing has no pair of small capacitors. Next to it, R2 (1 MΩ) across XTAL1 and XTAL2 biases the chip's internal inverter into its linear region so the <Concept to="analog/oscillators-555">oscillation</Concept> can start. A ceramic resonator is cheaper than a crystal and less accurate (a few tenths of a percent), but good enough for serial and timekeeping.
+          </>
+        ),
+      },
+      {
+        name: "Analog supply",
+        note: (
+          <>
+            AVCC powers the on-chip ADC. It doesn't connect straight to 5 V: it first passes L2 (10 µH), with C10 (100 nF) to ground, an <Concept to="ac-signals/rc-filters">LC low-pass filter</Concept> that keeps out the spikes the digital circuitry stirs up on the supply, so ADC readings are steadier. This was added in the 2019 Rev3e; earlier Rev3 boards connect AVCC straight to 5 V.
+          </>
+        ),
+      },
+      {
+        name: "AREF",
+        note: (
+          <>
+            AREF is the <Concept to="digital/adc-dac">ADC</Concept>'s reference voltage pin. C4 (100 nF) keeps it clean, and it's also brought out to the header, so you can feed in an external reference there. VCC has a 100 nF <Concept to="schematics/common-blocks">decoupling capacitor</Concept> beside it as well (left out of the drawing).
+          </>
+        ),
+      },
+      {
+        name: "Reset",
+        note: <>The RESET pin has the whole set from the last section: the pull-up resistor, the auto-reset capacitor, the clamp diode and the reset button.</>,
+      },
+    ],
+  },
 }
 
 const TAGS: string[][] = [[], ["clock", "chip"], ["avcc", "chip"], ["aref", "chip"], ["reset", "chip"]]

@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useCopy } from "@/i18n/react"
 import {
   Battery,
   Capacitor,
@@ -37,6 +38,84 @@ const SETTLED = 8
 
 type Mode = "charge" | "discharge"
 
+const COPY = {
+  zh: {
+    slow: (tau: React.ReactNode, fiveTau: React.ReactNode, charging: boolean, window: number) => (
+      <>
+        {tau}，要等 {fiveTau} 才算{charging ? "充满" : "放完"}，这张图只画前 {window} 秒。
+      </>
+    ),
+    fast: (tau: string) => `τ 只有 ${tau}，对肉眼来说就是一瞬间。`,
+    title: "RC 充放电实验台",
+    hint: "动画按真实时间播放。把开关拨到「放电」再拨回来，或者调 R 和 C，看曲线变快还是变慢。",
+    circuit: "电源经过一个单刀双掷开关和电阻 R 给电容 C 充电；开关拨到另一边时，电容经过 R 放电",
+    toDischarge: "把开关拨到放电",
+    toCharge: "把开关拨到充电",
+    charge: "充电",
+    discharge: "放电",
+    /** The lower throw's name in the drawing, which has about 45 px before the wire at x = 90. */
+    dischargeTag: "放电",
+    xLabel: "时间 (s)",
+    yLabel: "电容电压 (V)",
+    supply: (v: number) => `电源 ${v} V`,
+    formula: "公式算出的整条曲线",
+    traced: "已经走过的部分",
+    oneTau: "1τ：走完 63%",
+    resistance: "电阻 R",
+    capacitance: "电容 C",
+    switchTo: "开关拨到",
+    switchPosition: "开关位置",
+    tau: "时间常数",
+    elapsed: "已过时间",
+    taus: (n: string) => `${n} 个 τ`,
+    vc: "电容电压",
+    ofSupply: (p: string) => `电源的 ${p}`,
+    chargeCurrent: "充电电流",
+    dischargeCurrent: "放电电流",
+    charged: "过了 5τ，电容电压和电源相差不到 1%，可以当它充满了：电流几乎为 0，电容对直流相当于断开。",
+    charging: (pace: React.ReactNode) => <>正在充电。电容电压越接近电源，电阻两端的压差越小，电流也越小，所以曲线越走越平。{pace}</>,
+    discharged: "放完了：电容电压回到 0，电流也停了。",
+    discharging: (pace: React.ReactNode) => <>正在放电。电容电压从拨开关那一刻的值往下掉，不会跳变；电压越低，放电电流越小。{pace}</>,
+  },
+  en: {
+    slow: (tau: React.ReactNode, fiveTau: React.ReactNode, charging: boolean, window: number) => (
+      <>
+        {" "}{tau}, so it takes {fiveTau} to count as {charging ? "fully charged" : "fully discharged"}. This graph shows only the first {window} seconds.
+      </>
+    ),
+    fast: (tau: string) => ` τ is only ${tau}, which to the eye is an instant.`,
+    title: "RC charge/discharge bench",
+    hint: "The animation runs in real time. Flip the switch to “Discharge” and back, or change R and C, and see whether the curve gets faster or slower.",
+    circuit: "A supply charges capacitor C through an SPDT switch and resistor R; with the switch thrown the other way, C discharges through R",
+    toDischarge: "Flip the switch to discharge",
+    toCharge: "Flip the switch to charge",
+    charge: "Charge",
+    discharge: "Discharge",
+    dischargeTag: "Disch.",
+    xLabel: "Time (s)",
+    yLabel: "Capacitor voltage (V)",
+    supply: (v: number) => `Supply ${v} V`,
+    formula: "Whole curve from the formula",
+    traced: "Traced so far",
+    oneTau: "1τ: 63% of the way",
+    resistance: "Resistance R",
+    capacitance: "Capacitance C",
+    switchTo: "Switch to",
+    switchPosition: "Switch position",
+    tau: "Time constant",
+    elapsed: "Elapsed",
+    taus: (n: string) => `${n} τ`,
+    vc: "Capacitor voltage",
+    ofSupply: (p: string) => `${p} of supply`,
+    chargeCurrent: "Charging current",
+    dischargeCurrent: "Discharging current",
+    charged: "After 5τ the capacitor is within 1% of the supply, so you can treat it as fully charged: the current is almost 0, and to DC the capacitor looks like an open circuit.",
+    charging: (pace: React.ReactNode) => <>Charging. The closer the capacitor gets to the supply voltage, the less voltage is left across the resistor and the smaller the current, so the curve keeps flattening out.{pace}</>,
+    discharged: "Fully discharged: the capacitor is back at 0 and the current has stopped.",
+    discharging: (pace: React.ReactNode) => <>Discharging. The voltage falls from wherever it was when you flipped the switch; it doesn't jump. The lower the voltage, the smaller the discharge current.{pace}</>,
+  },
+}
+
 /**
  * A capacitor charged and discharged through a resistor, in real time.
  * Model: Vc(t) = target + (V0 − target)·e^(−t/RC), I = (target − Vc) / R, where V0 is
@@ -44,6 +123,7 @@ type Mode = "charge" | "discharge"
  * Moving a slider reruns the experiment from the same starting voltage.
  */
 export function RcChargeLab() {
+  const t = useCopy(COPY)
   const [r, setR] = React.useState(10_000)
   const [c, setC] = React.useState(100e-6)
   const [mode, setMode] = React.useState<Mode>("charge")
@@ -82,19 +162,17 @@ export function RcChargeLab() {
   const done = elapsed >= 5 * tau
   const slow = tau > 1.0001
   const pace = slow ? (
-    <>
-      <Tex>{String.raw`\tau = ${tex.si(tau, "s")}`}</Tex>，要等 <Tex>{String.raw`5\tau \approx ${tex.si(5 * tau, "s", 2)}`}</Tex> 才算{charging ? "充满" : "放完"}，这张图只画前 {WINDOW} 秒。
-    </>
+    t.slow(<Tex>{String.raw`\tau = ${tex.si(tau, "s")}`}</Tex>, <Tex>{String.raw`5\tau \approx ${tex.si(5 * tau, "s", 2)}`}</Tex>, charging, WINDOW)
   ) : tau < 0.05 ? (
-    `τ 只有 ${formatSI(tau, "s")}，对肉眼来说就是一瞬间。`
+    t.fast(formatSI(tau, "s"))
   ) : (
     ""
   )
 
   return (
     <Lab
-      title="RC 充放电实验台"
-      hint="动画按真实时间播放。把开关拨到「放电」再拨回来，或者调 R 和 C，看曲线变快还是变慢。"
+      title={t.title}
+      hint={t.hint}
       actions={<PlayButton playback={playback} />}
       onReset={() => {
         setR(10_000)
@@ -112,7 +190,7 @@ export function RcChargeLab() {
             R (200,50) horizontal: (170,50) – (230,50). C (260,110) vertical: (260,80) – (260,140).
             Bottom rail y = 170; the 放电 contact joins it at (90,170).
           */}
-          <Schematic width={300} height={190} label="电源经过一个单刀双掷开关和电阻 R 给电容 C 充电；开关拨到另一边时，电容经过 R 放电">
+          <Schematic width={300} height={190} label={t.circuit}>
             <Wire points={[[40, 80], [40, 37], [107.5, 37]]} current={charging ? i : 0} scale={dotScale} />
             <Wire points={[[107.5, 63], [90, 63], [90, 170]]} current={charging ? 0 : -i} scale={dotScale} />
             <Wire points={[[152.5, 50], [170, 50]]} current={i} scale={dotScale} />
@@ -133,7 +211,7 @@ export function RcChargeLab() {
             <g
               role="button"
               tabIndex={0}
-              aria-label={charging ? "把开关拨到放电" : "把开关拨到充电"}
+              aria-label={charging ? t.toDischarge : t.toCharge}
               className="cursor-pointer outline-none focus-visible:[&_.part-hit]:stroke-ring"
               onClick={() => throwSwitch(charging ? "discharge" : "charge")}
               onKeyDown={(e) => {
@@ -150,24 +228,24 @@ export function RcChargeLab() {
               <circle cx={150} cy={50} r={2.5} />
             </g>
             <Label x={110} y={27} muted={!charging}>
-              充电
+              {t.charge}
             </Label>
             <Label x={118} y={80} muted={charging}>
-              放电
+              {t.dischargeTag}
             </Label>
           </Schematic>
           <Plot
             height={230}
-            x={{ min: 0, max: WINDOW, label: "时间 (s)" }}
-            y={{ min: 0, max: 6, label: "电容电压 (V)" }}
+            x={{ min: 0, max: WINDOW, label: t.xLabel }}
+            y={{ min: 0, max: 6, label: t.yLabel }}
             series={[
-              { fn: () => VS, label: `电源 ${VS} V`, color: trace.ref, dashed: true, width: 1.5 },
-              { fn: curve, label: "公式算出的整条曲线", color: trace.voltage, dashed: true, width: 1.5 },
-              { points: traced, label: "已经走过的部分", color: trace.voltage, width: 2.5 },
+              { fn: () => VS, label: t.supply(VS), color: trace.ref, dashed: true, width: 1.5 },
+              { fn: curve, label: t.formula, color: trace.voltage, dashed: true, width: 1.5 },
+              { points: traced, label: t.traced, color: trace.voltage, width: 2.5 },
             ]}
             lines={[{ x: tau, label: `τ = ${formatSI(tau, "s")}` }, ...(tau >= 0.4 ? [{ x: 5 * tau, label: "5τ" }] : [])]}
             markers={[
-              { x: tau, y: curve(tau), label: "1τ：走完 63%" },
+              { x: tau, y: curve(tau), label: t.oneTau },
               { x: shown, y: curve(shown), color: trace.voltage },
             ]}
           />
@@ -175,7 +253,7 @@ export function RcChargeLab() {
       </LabStage>
       <LabControls columns={3}>
         <SliderField
-          label="电阻 R"
+          label={t.resistance}
           value={r}
           onChange={(v) => {
             setR(v)
@@ -188,7 +266,7 @@ export function RcChargeLab() {
           unit="Ω"
         />
         <SliderField
-          label="电容 C"
+          label={t.capacitance}
           value={c}
           onChange={(v) => {
             setC(v)
@@ -200,32 +278,32 @@ export function RcChargeLab() {
           snap="E12"
           unit="F"
         />
-        <ControlField label="开关拨到">
+        <ControlField label={t.switchTo}>
           <Segmented
-            aria-label="开关位置"
+            aria-label={t.switchPosition}
             value={mode}
             onValueChange={throwSwitch}
             options={[
-              { value: "charge", label: "充电" },
-              { value: "discharge", label: "放电" },
+              { value: "charge", label: t.charge },
+              { value: "discharge", label: t.discharge },
             ]}
           />
         </ControlField>
       </LabControls>
       <LabReadouts>
-        <Readout label={<>时间常数 <Tex>{String.raw`\tau = RC`}</Tex></>} value={formatSI(tau, "s")} />
-        <Readout label="已过时间" value={`${fixed(elapsed, 1)} s`} sub={`${fixed(elapsed / tau, 1)} 个 τ`} />
-        <Readout label="电容电压" value={`${fixed(vc, 2)} V`} sub={`电源的 ${percent(vc / VS)}`} color={trace.voltage} />
-        <Readout label={charging ? "充电电流" : "放电电流"} value={formatSI(Math.abs(i), "A")} color={trace.current} />
+        <Readout label={<>{t.tau} <Tex>{String.raw`\tau = RC`}</Tex></>} value={formatSI(tau, "s")} />
+        <Readout label={t.elapsed} value={`${fixed(elapsed, 1)} s`} sub={t.taus(fixed(elapsed / tau, 1))} />
+        <Readout label={t.vc} value={`${fixed(vc, 2)} V`} sub={t.ofSupply(percent(vc / VS))} color={trace.voltage} />
+        <Readout label={charging ? t.chargeCurrent : t.dischargeCurrent} value={formatSI(Math.abs(i), "A")} color={trace.current} />
       </LabReadouts>
       <LabNote tone={done ? "good" : slow ? "warn" : "neutral"}>
         {charging
           ? done
-            ? "过了 5τ，电容电压和电源相差不到 1%，可以当它充满了：电流几乎为 0，电容对直流相当于断开。"
-            : <>正在充电。电容电压越接近电源，电阻两端的压差越小，电流也越小，所以曲线越走越平。{pace}</>
+            ? t.charged
+            : t.charging(pace)
           : done
-            ? "放完了：电容电压回到 0，电流也停了。"
-            : <>正在放电。电容电压从拨开关那一刻的值往下掉，不会跳变；电压越低，放电电流越小。{pace}</>}
+            ? t.discharged
+            : t.discharging(pace)}
       </LabNote>
     </Lab>
   )

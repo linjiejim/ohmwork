@@ -4,7 +4,7 @@
 
 ![Ohmwork 首页：拖动电压滑块，电路里的电流数值、欧姆定律算式和伏安特性曲线同时变化](docs/images/home-desktop.png)
 
-**在线体验：<https://ohmwork.linjiejim.com>** · [课程内容](#内容) · [自己加一节课](#加一节课)
+**在线体验：<https://ohmwork.linjiejim.com>** · [课程内容](#内容) · [自己加一节课](#加一节课) · [English](README.en.md)
 
 ## 为什么做这个
 

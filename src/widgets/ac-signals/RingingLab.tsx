@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useCopy } from "@/i18n/react"
 import { Capacitor, Ground, Inductor, Junction, Lab, LabControls, LabNote, LabReadouts, LabStage, Plot, Port, Readout, Resistor, Schematic, SliderField, TAU, Tex, Wire, formatSI, percent, sig, tex, trace } from "@/lab"
 
 /** About 5 cm of wire, and a pin plus a scope probe at the far end. */
@@ -15,6 +16,81 @@ const F0 = W0 / TAU
 const WINDOW_NS = 60
 const EDGE_NS = 5
 const DT_NS = 0.05
+
+const COPY = {
+  zh: {
+    over: (ns: number) => `超过 ${ns} ns`,
+    wild: (r: string, q: string, peak: string, limit: number) => `R = ${r}，Q = ${q}：电压一路冲到 ${peak} 才回头，又来回振荡了好几个周期。3.3 V 芯片的引脚一般只允许到 ${limit} V，超出的部分会灌进引脚的保护二极管。`,
+    over36: (r: string, overshoot: string, peak: string, limit: number) => `R = ${r}：还有 ${overshoot} 的过冲，峰值 ${peak}，仍然高于 ${limit} V。再加大一点电阻就能压住。`,
+    noOvershoot: "没有过冲",
+    smallOvershoot: (p: string) => `过冲只有 ${p}`,
+    clean: (r: string, overshoot: string, rise: string, critical: React.ReactNode) => (
+      <>
+        R = {r}：{overshoot}，边沿干净，上升时间 {rise}。电阻到 {critical} 时，刚好不再振荡。
+      </>
+    ),
+    slow: (r: string, rise: string) => `R = ${r}：振铃没有了，但边沿被拖慢到 ${rise}。电阻再大，高速信号的电平还没到位，下一位数据就来了。`,
+    title: "边沿上的振铃",
+    hint: "驱动端输出一个 0 → 3.3 V 的理想跳变。拖动回路里的电阻，看接收端的波形从剧烈振荡变得干净，再变得迟缓。",
+    circuit: "驱动端经过串联电阻和走线电感，接到带有对地电容的接收端",
+    resistor: "回路电阻",
+    inductor: "走线电感",
+    capacitor: "负载电容",
+    driver: "驱动端",
+    receiver: "接收端",
+    xLabel: "时间 (ns)",
+    yLabel: "电压 (V)",
+    ideal: "驱动端（理想跳变）",
+    actual: "接收端实际看到的",
+    limit: (v: number) => `引脚上限 ${v} V`,
+    slider: "回路电阻 R（驱动脚内阻 + 外加的串联电阻）",
+    peak: "峰值电压",
+    overshoot: (p: string) => `过冲 ${p}`,
+    q: "Q 值",
+    ringFreq: "振铃频率",
+    noRing: "不振荡",
+    lcFreq: (f: string) => `LC 的谐振频率 ${f}`,
+    damped: "阻尼足够大",
+    rise: "上升时间",
+    riseSub: "从 10% 到 90%",
+  },
+  en: {
+    over: (ns: number) => `over ${ns} ns`,
+    wild: (r: string, q: string, peak: string, limit: number) => `R = ${r}, Q = ${q}: the voltage shoots all the way to ${peak} before it turns back, then swings back and forth for several cycles. A pin on a 3.3 V chip usually tolerates only up to ${limit} V; anything above that is dumped into the pin's protection diode.`,
+    over36: (r: string, overshoot: string, peak: string, limit: number) => `R = ${r}: there's still ${overshoot} overshoot, and the peak, ${peak}, is still above ${limit} V. A little more resistance will hold it down.`,
+    noOvershoot: "no overshoot",
+    smallOvershoot: (p: string) => `only ${p} overshoot`,
+    clean: (r: string, overshoot: string, rise: string, critical: React.ReactNode) => (
+      <>
+        R = {r}: {overshoot}, a clean edge, and a rise time of {rise}. At {critical}, the ringing just stops.
+      </>
+    ),
+    slow: (r: string, rise: string) => `R = ${r}: the ringing is gone, but the edge has slowed to ${rise}. Any more resistance and a fast signal won't reach its level before the next bit arrives.`,
+    title: "Ringing on an edge",
+    hint: "The driver puts out an ideal 0 → 3.3 V step. Drag the loop resistance and watch the waveform at the receiver go from wild ringing to clean, then to sluggish.",
+    circuit: "A driver connected through a series resistor and trace inductance to a receiver with capacitance to ground",
+    resistor: "Loop R",
+    inductor: "Trace L",
+    capacitor: "Load C",
+    driver: "Driver",
+    receiver: "Receiver",
+    xLabel: "Time (ns)",
+    yLabel: "Voltage (V)",
+    ideal: "Driver (ideal step)",
+    actual: "What the receiver actually sees",
+    limit: (v: number) => `Pin limit ${v} V`,
+    slider: "Loop R (driver pin + series resistor)",
+    peak: "Peak voltage",
+    overshoot: (p: string) => `Overshoot ${p}`,
+    q: "Q factor",
+    ringFreq: "Ringing frequency",
+    noRing: "No ringing",
+    lcFreq: (f: string) => `LC resonant frequency ${f}`,
+    damped: "Damped enough",
+    rise: "Rise time",
+    riseSub: "From 10% to 90%",
+  },
+}
 
 /** Voltage across C, t seconds after a 0 → 1 step into the series R-L-C. Closed form for every damping ratio. */
 function stepResponse(t: number, zeta: number): number {
@@ -33,6 +109,7 @@ function stepResponse(t: number, zeta: number): number {
 
 /** A fast logic edge into stray L and C: overshoot and ringing, and the series resistor that tames them. */
 export function RingingLab() {
+  const t = useCopy(COPY)
   const [r, setR] = React.useState(22)
 
   const zeta = r / (2 * Z0)
@@ -57,28 +134,23 @@ export function RingingLab() {
   const overshoot = zeta < 1 ? Math.exp((-Math.PI * zeta) / Math.sqrt(1 - zeta * zeta)) : 0
   const peak = VDD * (1 + overshoot)
   const ringing = zeta < 1
-  const riseText = Number.isFinite(rise) ? formatSI(rise, "s") : `超过 ${WINDOW_NS} ns`
+  const riseText = Number.isFinite(rise) ? formatSI(rise, "s") : t.over(WINDOW_NS)
   const rText = formatSI(r, "Ω")
 
   let tone: "good" | "warn" | "bad"
   let note: React.ReactNode
   if (overshoot > 0.3) {
     tone = "bad"
-    note = `R = ${rText}，Q = ${sig(q, 2)}：电压一路冲到 ${formatSI(peak, "V")} 才回头，又来回振荡了好几个周期。3.3 V 芯片的引脚一般只允许到 ${V_LIMIT} V，超出的部分会灌进引脚的保护二极管。`
+    note = t.wild(rText, sig(q, 2), formatSI(peak, "V"), V_LIMIT)
   } else if (peak > V_LIMIT) {
     tone = "warn"
-    note = `R = ${rText}：还有 ${percent(overshoot, 1)} 的过冲，峰值 ${formatSI(peak, "V")}，仍然高于 ${V_LIMIT} V。再加大一点电阻就能压住。`
+    note = t.over36(rText, percent(overshoot, 1), formatSI(peak, "V"), V_LIMIT)
   } else if (zeta <= 1.2) {
     tone = "good"
-    note = (
-      <>
-        R = {rText}：{overshoot < 0.0005 ? "没有过冲" : `过冲只有 ${percent(overshoot, 1)}`}，边沿干净，上升时间 {riseText}。电阻到{" "}
-        <Tex>{String.raw`2\sqrt{L/C} = ${tex.si(2 * Z0, "Ω")}`}</Tex> 时，刚好不再振荡。
-      </>
-    )
+    note = t.clean(rText, overshoot < 0.0005 ? t.noOvershoot : t.smallOvershoot(percent(overshoot, 1)), riseText, <Tex>{String.raw`2\sqrt{L/C} = ${tex.si(2 * Z0, "Ω")}`}</Tex>)
   } else {
     tone = "warn"
-    note = `R = ${rText}：振铃没有了，但边沿被拖慢到 ${riseText}。电阻再大，高速信号的电平还没到位，下一位数据就来了。`
+    note = t.slow(rText, riseText)
   }
 
   /*
@@ -91,9 +163,9 @@ export function RingingLab() {
    *   ground hangs from (230, 140) down to y=158
    */
   return (
-    <Lab title="边沿上的振铃" hint="驱动端输出一个 0 → 3.3 V 的理想跳变。拖动回路里的电阻，看接收端的波形从剧烈振荡变得干净，再变得迟缓。" onReset={() => setR(22)}>
+    <Lab title={t.title} hint={t.hint} onReset={() => setR(22)}>
       <LabStage>
-        <Schematic width={290} height={170} label="驱动端经过串联电阻和走线电感，接到带有对地电容的接收端">
+        <Schematic width={290} height={170} label={t.circuit}>
           <Wire
             points={[
               [30, 60],
@@ -118,19 +190,19 @@ export function RingingLab() {
               [230, 80],
             ]}
           />
-          <Resistor x={90} y={60} label="回路电阻" value={rText} />
-          <Inductor x={170} y={60} label="走线电感" value={formatSI(L, "H")} />
-          <Capacitor x={230} y={110} rot={90} label="负载电容" value={formatSI(C, "F")} labelSide="left" />
+          <Resistor x={90} y={60} label={t.resistor} value={rText} />
+          <Inductor x={170} y={60} label={t.inductor} value={formatSI(L, "H")} />
+          <Capacitor x={230} y={110} rot={90} label={t.capacitor} value={formatSI(C, "F")} labelSide="left" />
           <Junction x={230} y={60} />
           <Ground x={230} y={140} />
-          <Port x={30} y={60} label="驱动端" side="top" />
-          <Port x={260} y={60} label="接收端" side="top" color={trace.voltage} />
+          <Port x={30} y={60} label={t.driver} side="top" />
+          <Port x={260} y={60} label={t.receiver} side="top" color={trace.voltage} />
         </Schematic>
         <Plot
           className="mt-4"
           height={250}
-          x={{ min: 0, max: WINDOW_NS, label: "时间 (ns)" }}
-          y={{ min: -0.5, max: 7, label: "电压 (V)", ticks: [0, 2, 4, 6] }}
+          x={{ min: 0, max: WINDOW_NS, label: t.xLabel }}
+          y={{ min: -0.5, max: 7, label: t.yLabel, ticks: [0, 2, 4, 6] }}
           series={[
             {
               points: [
@@ -139,23 +211,23 @@ export function RingingLab() {
                 [EDGE_NS, VDD],
                 [WINDOW_NS, VDD],
               ],
-              label: "驱动端（理想跳变）",
+              label: t.ideal,
               color: trace.ref,
               dashed: true,
             },
-            { points, label: "接收端实际看到的", color: trace.voltage },
+            { points, label: t.actual, color: trace.voltage },
           ]}
-          lines={[{ y: V_LIMIT, label: `引脚上限 ${V_LIMIT} V`, color: trace.power }]}
+          lines={[{ y: V_LIMIT, label: t.limit(V_LIMIT), color: trace.power }]}
         />
       </LabStage>
       <LabControls columns={1}>
-        <SliderField label="回路电阻 R（驱动脚内阻 + 外加的串联电阻）" value={r} onChange={setR} min={4.7} max={330} log snap="E12" unit="Ω" />
+        <SliderField label={t.slider} value={r} onChange={setR} min={4.7} max={330} log snap="E12" unit="Ω" />
       </LabControls>
       <LabReadouts>
-        <Readout label="峰值电压" value={formatSI(peak, "V")} sub={`过冲 ${percent(overshoot, 1)}`} color={trace.voltage} />
-        <Readout label="Q 值" value={sig(q, 2)} sub={<Tex>{String.raw`\sqrt{L/C}/R`}</Tex>} />
-        <Readout label="振铃频率" value={ringing ? formatSI(F0 * Math.sqrt(1 - zeta * zeta), "Hz") : "不振荡"} sub={ringing ? `LC 的谐振频率 ${formatSI(F0, "Hz")}` : "阻尼足够大"} />
-        <Readout label="上升时间" value={riseText} sub="从 10% 到 90%" />
+        <Readout label={t.peak} value={formatSI(peak, "V")} sub={t.overshoot(percent(overshoot, 1))} color={trace.voltage} />
+        <Readout label={t.q} value={sig(q, 2)} sub={<Tex>{String.raw`\sqrt{L/C}/R`}</Tex>} />
+        <Readout label={t.ringFreq} value={ringing ? formatSI(F0 * Math.sqrt(1 - zeta * zeta), "Hz") : t.noRing} sub={ringing ? t.lcFreq(formatSI(F0, "Hz")) : t.damped} />
+        <Readout label={t.rise} value={riseText} sub={t.riseSub} />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>

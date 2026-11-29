@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useCopy } from "@/i18n/react"
 import { Capacitor, Chip, Ground, Junction, Lab, LabControls, LabNote, LabReadouts, LabStage, Label, Led, PlayButton, Plot, Rail, Readout, Resistor, Schematic, SliderField, Wire, chipPins, fixed, formatSI, percent, sig, trace, usePlayback, useTime, type ChipSpec } from "@/lab"
 
 const VCC = 5
@@ -20,8 +21,58 @@ function niceCeil(v: number) {
   return (NICE.find((s) => s >= n - 1e-9) ?? 10) * mag
 }
 
+const COPY = {
+  zh: {
+    blink: (period: string, high: string, low: string, long: boolean) =>
+      `LED 每 ${period} 闪一次：亮 ${high}（电容经 RA + RB 充电到 2/3 电源电压），灭 ${low}（电容经 RB 放电到 1/3）。${long ? "周期很长，把 C 或电阻调小会快一些。" : ""}`,
+    flicker: (n: string) => `每秒闪 ${n} 次：肉眼还能看出在抖，屏幕已经演示不出来，图上的 LED 改为显示平均亮度。`,
+    tone: (f: string, duty: string) => `${f}：闪得比眼睛快，LED 看起来一直亮着，亮度大约是占空比 ${duty}。把输出接到喇叭上，就是一个 ${f} 的音调。`,
+    ultrasonic: (f: string) => `${f}：已经超出人耳能听到的范围。红外遥控的 38 kHz 载波就可以这样产生。`,
+    limit: (f: string) => `${f}：接近经典 NE555 的极限（几百 kHz），实际输出的边沿会变形、频率也会偏。再快就该换别的振荡器了。`,
+    title: "555 无稳态振荡器",
+    hint: "调 RA、RB、C 改变频率和占空比。电容电压在 1/3 和 2/3 电源电压（两条虚线）之间来回，输出跟着翻转。",
+    circuit: "555 接成无稳态振荡器，输出驱动一颗 LED",
+    time: (unit: string) => `时间 (${unit})`,
+    voltage: "电压 (V)",
+    cap: "电容电压",
+    out: "输出（3 脚）",
+    now: "现在",
+    ra: "电阻 RA",
+    rb: "电阻 RB",
+    c: "电容 C",
+    freq: "频率",
+    period: "周期",
+    duty: "占空比",
+    highLow: (high: string, low: string) => `高 ${high}，低 ${low}`,
+  },
+  en: {
+    blink: (period: string, high: string, low: string, long: boolean) =>
+      `The LED blinks once every ${period}: on for ${high} (C charges through RA + RB to 2/3 of the supply), off for ${low} (C discharges through RB to 1/3).${long ? " The period is long; make C or the resistors smaller to speed it up." : ""}`,
+    flicker: (n: string) => `${n} blinks a second: your eye can still see it flicker, but the screen can't show it any more, so the LED in the drawing shows its average brightness instead.`,
+    tone: (f: string, duty: string) => `${f}: faster than the eye can follow, so the LED looks steadily lit, at a brightness of about the duty cycle, ${duty}. Connect the output to a speaker and you get a ${f} tone.`,
+    ultrasonic: (f: string) => `${f}: beyond the range of human hearing. The 38 kHz carrier of an infrared remote can be made this way.`,
+    limit: (f: string) => `${f}: close to the classic NE555's limit (a few hundred kHz). The real output's edges get distorted and the frequency drifts off. Any faster and you need a different oscillator.`,
+    title: "555 astable oscillator",
+    hint: "Adjust RA, RB and C to change the frequency and duty cycle. The capacitor voltage goes back and forth between 1/3 and 2/3 of the supply (the two dashed lines), and the output flips with it.",
+    circuit: "A 555 wired as an astable oscillator, its output driving an LED",
+    time: (unit: string) => `Time (${unit})`,
+    voltage: "Voltage (V)",
+    cap: "Capacitor voltage",
+    out: "Output (pin 3)",
+    now: "Now",
+    ra: "Resistor RA",
+    rb: "Resistor RB",
+    c: "Capacitor C",
+    freq: "Frequency",
+    period: "Period",
+    duty: "Duty cycle",
+    highLow: (high: string, low: string) => `high ${high}, low ${low}`,
+  },
+}
+
 /** 555 astable: C charges through RA + RB up to 2/3 VCC, discharges through RB down to 1/3 VCC, forever. */
 export function Timer555Lab() {
+  const t = useCopy(COPY)
   const [ra, setRa] = React.useState(10e3)
   const [rb, setRb] = React.useState(68e3)
   const [c, setC] = React.useState(10e-6)
@@ -70,22 +121,22 @@ export function Timer555Lab() {
   let tone: "neutral" | "warn" = "neutral"
   let note: string
   if (slow) {
-    note = `LED 每 ${formatSI(period, "s")} 闪一次：亮 ${formatSI(tHigh, "s")}（电容经 RA + RB 充电到 2/3 电源电压），灭 ${formatSI(tLow, "s")}（电容经 RB 放电到 1/3）。${period > 20 ? "周期很长，把 C 或电阻调小会快一些。" : ""}`
+    note = t.blink(formatSI(period, "s"), formatSI(tHigh, "s"), formatSI(tLow, "s"), period > 20)
   } else if (freq <= 50) {
-    note = `每秒闪 ${fixed(freq, 0)} 次：肉眼还能看出在抖，屏幕已经演示不出来，图上的 LED 改为显示平均亮度。`
+    note = t.flicker(fixed(freq, 0))
   } else if (freq <= 20e3) {
-    note = `${hertz(freq)}：闪得比眼睛快，LED 看起来一直亮着，亮度大约是占空比 ${percent(duty)}。把输出接到喇叭上，就是一个 ${hertz(freq)} 的音调。`
+    note = t.tone(hertz(freq), percent(duty))
   } else if (freq <= 300e3) {
-    note = `${formatSI(freq, "Hz")}：已经超出人耳能听到的范围。红外遥控的 38 kHz 载波就可以这样产生。`
+    note = t.ultrasonic(formatSI(freq, "Hz"))
   } else {
     tone = "warn"
-    note = `${formatSI(freq, "Hz")}：接近经典 NE555 的极限（几百 kHz），实际输出的边沿会变形、频率也会偏。再快就该换别的振荡器了。`
+    note = t.limit(formatSI(freq, "Hz"))
   }
 
   return (
     <Lab
-      title="555 无稳态振荡器"
-      hint="调 RA、RB、C 改变频率和占空比。电容电压在 1/3 和 2/3 电源电压（两条虚线）之间来回，输出跟着翻转。"
+      title={t.title}
+      hint={t.hint}
       actions={slow ? <PlayButton playback={playback} /> : undefined}
       onReset={() => {
         setRa(10e3)
@@ -100,7 +151,7 @@ export function Timer555Lab() {
            * RB (68, 130) down to the THR / TRIG node (68, 160), C (68, 190) to ground (68, 220).
            * Output: R (252, 130) from OUT (222, 130) to (282, 130), then the LED (282, 170) to ground (282, 200).
            */}
-          <Schematic width={310} height={244} label="555 接成无稳态振荡器，输出驱动一颗 LED">
+          <Schematic width={310} height={244} label={t.circuit}>
             <Wire points={[[110, 40], [68, 40]]} current={live ? iFromRail : undefined} scale={iScale} />
             <Wire points={[[110, 40], [178, 40], PIN.VCC]} />
             <Wire points={[[148, 40], PIN.RST]} />
@@ -133,25 +184,25 @@ export function Timer555Lab() {
           </Schematic>
           <Plot
             height={240}
-            x={{ min: 0, max: span, label: `时间 (${unit})` }}
-            y={{ min: 0, max: 6, label: "电压 (V)", ticks: [0, VCC / 3, (2 * VCC) / 3, VCC] }}
+            x={{ min: 0, max: span, label: t.time(unit) }}
+            y={{ min: 0, max: 6, label: t.voltage, ticks: [0, VCC / 3, (2 * VCC) / 3, VCC] }}
             series={[
-              { points: wave.cap, label: "电容电压", color: trace.voltage },
-              { points: wave.out, label: "输出（3 脚）", color: trace.second, step: true },
+              { points: wave.cap, label: t.cap, color: trace.voltage },
+              { points: wave.out, label: t.out, color: trace.second, step: true },
             ]}
-            lines={[{ y: (2 * VCC) / 3 }, { y: VCC / 3 }, ...(slow ? [{ x: cursor / k, label: "现在" }] : [])]}
+            lines={[{ y: (2 * VCC) / 3 }, { y: VCC / 3 }, ...(slow ? [{ x: cursor / k, label: t.now }] : [])]}
           />
         </div>
       </LabStage>
       <LabControls columns={3}>
-        <SliderField label="电阻 RA" value={ra} onChange={setRa} min={1e3} max={1e6} log snap="E12" unit="Ω" />
-        <SliderField label="电阻 RB" value={rb} onChange={setRb} min={1e3} max={1e6} log snap="E12" unit="Ω" />
-        <SliderField label="电容 C" value={c} onChange={setC} min={1e-9} max={100e-6} log snap="E12" unit="F" />
+        <SliderField label={t.ra} value={ra} onChange={setRa} min={1e3} max={1e6} log snap="E12" unit="Ω" />
+        <SliderField label={t.rb} value={rb} onChange={setRb} min={1e3} max={1e6} log snap="E12" unit="Ω" />
+        <SliderField label={t.c} value={c} onChange={setC} min={1e-9} max={100e-6} log snap="E12" unit="F" />
       </LabControls>
       <LabReadouts>
-        <Readout label="频率" value={hertz(freq)} color={trace.second} />
-        <Readout label="周期" value={formatSI(period, "s")} />
-        <Readout label="占空比" value={percent(duty, 1)} sub={`高 ${formatSI(tHigh, "s")}，低 ${formatSI(tLow, "s")}`} />
+        <Readout label={t.freq} value={hertz(freq)} color={trace.second} />
+        <Readout label={t.period} value={formatSI(period, "s")} />
+        <Readout label={t.duty} value={percent(duty, 1)} sub={t.highLow(formatSI(tHigh, "s"), formatSI(tLow, "s"))} />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>

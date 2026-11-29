@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useCopy } from "@/i18n/react"
 import { Button, ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Plot, Readout, SliderField, fixed, trace } from "@/lab"
 import { smoothNoise } from "./shared"
 
@@ -15,6 +16,61 @@ const V_SWING = 1
 const FIRST_SEED = 1
 const Y_AXIS = { min: -5, max: 8, ticks: [-4, 0, 4, 8] }
 const X_TICKS = [0, 4, 8, 12, 16]
+
+const COPY = {
+  zh: {
+    errors: (single: number, diff: number) => `单端：噪声把 ${single} 位推过了 1.65 V 的门限，读错了（红点）。差分：同样的噪声同时加在 A 和 B 上，一相减就消掉，${diff === 0 ? "一位没错" : `错了 ${diff} 位`}。`,
+    lucky: (amp: string) => `噪声峰值 ${amp} V，已经大到能越过单端的门限，只是这一组恰好没碰上采样时刻。换一组噪声再看。`,
+    clean: (amp: string) => `噪声峰值 ${amp} V，还够不着单端信号的门限（高、低电平离门限各 1.65 V），两种方式都没读错。继续加大。`,
+    title: "单端信号和差分信号",
+    hint: "两种方式传同样的 16 位，线上叠加同样的噪声。加大噪声，看谁先出错。",
+    singleAxis: "单端：一根信号线对地的电压 (V)",
+    signal: "信号 + 噪声",
+    threshold: "判决门限 1.65 V",
+    singleAria: "单端信号叠加噪声后的波形",
+    time: "时间 (位)",
+    diffAxis: "差分：两根线各自的电压，以及它们的差 (V)",
+    diff: "A − B（接收端只看它）",
+    diffAria: "差分对 A、B 叠加同样噪声后的波形，以及 A 减 B",
+    sent: "发送",
+    singleRx: "单端收到",
+    diffRx: "差分收到",
+    amp: "共模噪声幅度（峰值）",
+    noise: "噪声",
+    reseed: "换一组噪声",
+    singleErrors: "单端误码",
+    diffErrors: "差分误码",
+    bits: (n: number, total: number) => `${n} / ${total} 位`,
+    diffVoltage: "差分电压 A − B",
+    steady: "不随噪声变化",
+  },
+  en: {
+    errors: (single: number, diff: number) => `Single-ended: the noise pushes ${single} ${single === 1 ? "bit" : "bits"} across the 1.65 V threshold and ${single === 1 ? "it's" : "they're"} misread (red dots). Differential: the same noise lands on A and B alike and cancels out in the difference, so ${diff === 0 ? "not one bit is wrong" : `${diff} ${diff === 1 ? "bit is" : "bits are"} wrong`}.`,
+    lucky: (amp: string) => `The noise peaks at ${amp} V, already large enough to cross the single-ended threshold; this set just happens to miss the sampling instants. Try another set of noise.`,
+    clean: (amp: string) => `The noise peaks at ${amp} V, not yet enough to reach the single-ended threshold (the high and low levels are each 1.65 V from it), so neither method misreads. Keep turning it up.`,
+    title: "Single-ended and differential signals",
+    hint: "Both methods send the same 16 bits with the same noise added on the line. Turn up the noise and see which one fails first.",
+    singleAxis: "Single-ended: one wire's voltage to ground (V)",
+    signal: "Signal + noise",
+    threshold: "1.65 V threshold",
+    singleAria: "Single-ended signal with noise added",
+    time: "Time (bits)",
+    diffAxis: "Differential: each wire and their difference (V)",
+    diff: "A − B (all the receiver looks at)",
+    diffAria: "Differential pair A and B with the same noise added, and A minus B",
+    sent: "Sent",
+    singleRx: "Single",
+    diffRx: "Differential",
+    amp: "Common-mode noise (peak)",
+    noise: "Noise",
+    reseed: "New noise",
+    singleErrors: "Single-ended errors",
+    diffErrors: "Differential errors",
+    bits: (n: number, total: number) => `${n} / ${total} bits`,
+    diffVoltage: "Differential voltage A − B",
+    steady: "Unaffected by the noise",
+  },
+}
 
 /** Interference picked up along the cable, scaled so its largest excursion is exactly 1. Repeatable for a given seed. */
 function noiseShape(seed: number): number[] {
@@ -57,6 +113,7 @@ function BitRow({ label, bits }: { label: string; bits: number[] }) {
  * lines alike and drops out of the difference.
  */
 export function DifferentialLab() {
+  const t = useCopy(COPY)
   const [amp, setAmp] = React.useState(2.5)
   const [seed, setSeed] = React.useState(FIRST_SEED)
 
@@ -88,18 +145,18 @@ export function DifferentialLab() {
   let note: string
   if (singleErrors > 0) {
     tone = "bad"
-    note = `单端：噪声把 ${singleErrors} 位推过了 1.65 V 的门限，读错了（红点）。差分：同样的噪声同时加在 A 和 B 上，一相减就消掉，${diffErrors === 0 ? "一位没错" : `错了 ${diffErrors} 位`}。`
+    note = t.errors(singleErrors, diffErrors)
   } else if (amp > V_TH) {
     tone = "neutral"
-    note = `噪声峰值 ${fixed(amp, 1)} V，已经大到能越过单端的门限，只是这一组恰好没碰上采样时刻。换一组噪声再看。`
+    note = t.lucky(fixed(amp, 1))
   } else {
-    note = `噪声峰值 ${fixed(amp, 1)} V，还够不着单端信号的门限（高、低电平离门限各 1.65 V），两种方式都没读错。继续加大。`
+    note = t.clean(fixed(amp, 1))
   }
 
   return (
     <Lab
-      title="单端信号和差分信号"
-      hint="两种方式传同样的 16 位，线上叠加同样的噪声。加大噪声，看谁先出错。"
+      title={t.title}
+      hint={t.hint}
       onReset={() => {
         setAmp(2.5)
         setSeed(FIRST_SEED)
@@ -110,40 +167,40 @@ export function DifferentialLab() {
           <Plot
             height={180}
             x={{ min: 0, max: BITS.length, ticks: X_TICKS }}
-            y={{ ...Y_AXIS, label: "单端：一根信号线对地的电压 (V)" }}
-            series={[{ points: single, label: "信号 + 噪声", color: trace.voltage }]}
-            lines={[{ y: V_TH, label: "判决门限 1.65 V" }]}
+            y={{ ...Y_AXIS, label: t.singleAxis }}
+            series={[{ points: single, label: t.signal, color: trace.voltage }]}
+            lines={[{ y: V_TH, label: t.threshold }]}
             markers={wrong.map((k) => ({ x: k + 0.5, y: single[centre(k)][1], color: trace.power }))}
-            ariaLabel="单端信号叠加噪声后的波形"
+            ariaLabel={t.singleAria}
           />
           <Plot
             height={200}
-            x={{ min: 0, max: BITS.length, label: "时间 (位)", ticks: X_TICKS }}
-            y={{ ...Y_AXIS, label: "差分：两根线各自的电压，以及它们的差 (V)" }}
+            x={{ min: 0, max: BITS.length, label: t.time, ticks: X_TICKS }}
+            y={{ ...Y_AXIS, label: t.diffAxis }}
             series={[
               { points: lineA, label: "A", color: trace.voltage, width: 1.5 },
               { points: lineB, label: "B", color: trace.second, width: 1.5 },
-              { points: diff, label: "A − B（接收端只看它）", color: trace.good, width: 2.5 },
+              { points: diff, label: t.diff, color: trace.good, width: 2.5 },
             ]}
-            ariaLabel="差分对 A、B 叠加同样噪声后的波形，以及 A 减 B"
+            ariaLabel={t.diffAria}
           />
           <div className="flex flex-col gap-1">
-            <BitRow label="发送" bits={[...BITS]} />
-            <BitRow label="单端收到" bits={singleRx} />
-            <BitRow label="差分收到" bits={diffRx} />
+            <BitRow label={t.sent} bits={[...BITS]} />
+            <BitRow label={t.singleRx} bits={singleRx} />
+            <BitRow label={t.diffRx} bits={diffRx} />
           </div>
         </div>
       </LabStage>
       <LabControls>
-        <SliderField label="共模噪声幅度（峰值）" value={amp} onChange={setAmp} min={0} max={4} step={0.1} unit="V" color={trace.power} />
-        <ControlField label="噪声">
-          <Button onClick={() => setSeed((s) => s + 1)}>换一组噪声</Button>
+        <SliderField label={t.amp} value={amp} onChange={setAmp} min={0} max={4} step={0.1} unit="V" color={trace.power} />
+        <ControlField label={t.noise}>
+          <Button onClick={() => setSeed((s) => s + 1)}>{t.reseed}</Button>
         </ControlField>
       </LabControls>
       <LabReadouts>
-        <Readout label="单端误码" value={`${singleErrors} / ${BITS.length} 位`} color={trace.power} />
-        <Readout label="差分误码" value={`${diffErrors} / ${BITS.length} 位`} color={trace.good} />
-        <Readout label="差分电压 A − B" value="±2 V" sub="不随噪声变化" />
+        <Readout label={t.singleErrors} value={t.bits(singleErrors, BITS.length)} color={trace.power} />
+        <Readout label={t.diffErrors} value={t.bits(diffErrors, BITS.length)} color={trace.good} />
+        <Readout label={t.diffVoltage} value="±2 V" sub={t.steady} />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>

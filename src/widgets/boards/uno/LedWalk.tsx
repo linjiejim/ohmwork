@@ -30,6 +30,27 @@ const COPY = {
       },
     ],
   },
+  en: {
+    title: "The L LED: the other half of the op-amp",
+    hint: "The L LED on D13 has an op-amp in between. Click “Next” to see why.",
+    label: "The Arduino Uno's L LED circuit: D13 goes to the non-inverting input of op-amp U5B, wired as a voltage follower, whose output lights the LED through a 1 kΩ resistor",
+    d13: "D13 / SCK",
+    steps: [
+      { name: "Whole block", note: <>The LED marked L on the board is on D13, but it doesn't hang directly off the pin: in between is U5B, the other half of the LMV358. The power switchover used one half, and this half isn't idle either.</> },
+      {
+        name: "Voltage follower",
+        note: <>U5B's output connects straight back to its own inverting input, which makes it a <Concept to="analog/opamp-circuits">voltage follower</Concept>: the output voltage equals the input voltage. When D13 is high the output is high, lighting the L LED through RN2A, 1 kΩ.</>,
+      },
+      {
+        name: "Why the buffer",
+        note: <>An op-amp's input draws almost no current. D13 is also SCK, the SPI clock line; an LED and 1 kΩ hung directly on it would load the clock with a few milliamps and slow its edges. With a follower in between, SPI doesn't notice the LED at all. See <Concept to="mcu/spi">The SPI bus</Concept>.</>,
+      },
+      {
+        name: "When D13 floats",
+        note: <>There's no pull-down on D13. When the program hasn't made it an output, the pin floats, the follower's output floats along with it, and the L LED may glow faintly. That doesn't mean it's broken.</>,
+      },
+    ],
+  },
 }
 
 const TAGS: string[][] = [[], ["amp", "led"], ["in", "amp"], ["in", "amp", "led"]]

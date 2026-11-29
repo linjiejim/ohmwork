@@ -1,0 +1,98 @@
+import { FourierLab } from "@/widgets/ac-signals/FourierLab"
+import { DecibelLab } from "@/widgets/ac-signals/DecibelLab"
+
+An oscilloscope's horizontal axis is time; this view is called the **time domain**. The same signal can be drawn another way: put frequency on the horizontal axis and show which frequency components it's made of. That's the **frequency domain**, and the picture is called a **spectrum**. Reactance, filters and resonance in the last few lessons all come down to “treating different frequencies differently”, so you need to know which frequencies are in a signal before you can know what a circuit will turn it into.
+
+## Every periodic waveform is a sum of sine waves
+
+The French mathematician Joseph Fourier found that any periodic waveform can be broken down into a set of sine waves added together. The one at the same frequency as the original waveform is the **fundamental**; the ones at 2, 3 … times its frequency are **harmonics**.
+
+A square wave breaks down like this:
+
+$$
+v(t) = \frac{4}{\pi}\left[\sin(\omega t) + \frac{1}{3}\sin(3\omega t) + \frac{1}{5}\sin(5\omega t) + \cdots\right]
+$$
+
+It has only odd harmonics, and the $n$th harmonic's amplitude is $1/n$ of the fundamental's. A 1 kHz square wave contains 1 kHz, 3 kHz, 5 kHz … but no 2 kHz.
+
+<FourierLab />
+
+| Waveform | Harmonics it contains | How the amplitude falls off |
+| --- | --- | --- |
+| Sine | Only the fundamental | None |
+| Square | Odd | $1/n$ |
+| Sawtooth | All | $1/n$ |
+| Triangle | Odd | $1/n^2$ |
+
+<Quiz
+  question="Which of these frequencies won't show up in the spectrum of an ideal 1 kHz square wave?"
+  options={["1 kHz", "2 kHz", "3 kHz"]}
+  answer={1}
+  explain="A square wave contains only odd harmonics: 1 kHz, 3 kHz, 5 kHz … The even multiple, 2 kHz, has zero amplitude."
+/>
+
+## The steeper the edge, the more high frequencies
+
+Compare the square wave with the triangle wave: a waveform with jumps has harmonics that fall off slowly; one without jumps has harmonics that fall off fast. The more abruptly a waveform changes, the more it relies on high-frequency components. That has two practical consequences.
+
+**Not enough bandwidth, and a square wave stops being square.** A channel that only passes components below some frequency is like dragging the lab's slider to the left. To keep a square wave roughly square, the bandwidth needs to be at least 5 times the fundamental frequency: to look at a 10 MHz clock, you need a scope with at least 50 MHz of bandwidth.
+
+**The edge sets the highest frequency.** How high a signal's frequency content reaches depends on its rise time $t_r$, not on how often it repeats:
+
+$$
+f_{max} \approx \frac{0.35}{t_r}
+$$
+
+An edge with a 1 ns rise time contains components up to 350 MHz. Even if the clock is only 1 MHz, edges that steep send harmonics all the way up to hundreds of megahertz, which radiate from the traces and interfere with other equipment. This is a common source of electromagnetic compatibility (EMC) problems, so don't use edges faster than you need.
+
+## Decibels
+
+The components in a spectrum often differ in size by thousands or tens of thousands of times, which a linear scale can't show. Engineers use **decibels** (dB) instead to express the ratio of two quantities:
+
+$$
+\text{dB} = 10\lg\frac{P_2}{P_1} = 20\lg\frac{V_2}{V_1}
+$$
+
+Here lg is the base-10 logarithm. Power ratios get 10, voltage ratios get 20. Power is proportional to voltage squared, so this way the same change gives the same number of dB whether you describe it by voltage or by power.
+
+<DecibelLab />
+
+| dB | Voltage ratio | Power ratio |
+| --- | --- | --- |
+| +3 | 1.41 | 2 |
+| +6 | 2 | 4 |
+| +10 | 3.16 | 10 |
+| +20 | 10 | 100 |
+| −3 | 0.707 | 1/2 |
+| −20 | 1/10 | 1/100 |
+
+<Tip title="dB turns multiplication into addition">
+When ratios multiply, their dB values add. 26 dB = 20 dB + 6 dB, so the voltage ratio is 10 × 2 = 20. Chain amplifiers, attenuators and filters stage after stage, and the total gain is just the sum of each stage's dB.
+</Tip>
+
+dB on its own is only a ratio. Add a letter after it and it becomes an absolute quantity relative to a fixed reference: **dBm** is relative to 1 mW (0 dBm is 1 mW, 20 dBm is 100 mW), and **dBV** is relative to 1 V RMS. The RF chapter uses dBm all the time for link budgets.
+
+<Quiz
+  question="An amplifier has a voltage gain of 40 dB. How many times does it amplify the voltage?"
+  options={["40 times", "100 times", "10,000 times"]}
+  answer={1}
+  explain="Every 20 dB is 10 times in voltage. 40 dB = 20 dB + 20 dB, which is 10 × 10 = 100 times."
+/>
+
+## FFT: computing a spectrum from a waveform
+
+The **FFT** (fast Fourier transform) is the algorithm that computes a spectrum from a block of sampled data. A digital oscilloscope usually has it in its Math menu; an instrument built to show spectra is called a spectrum analyzer. Common uses:
+
+- Finding a switching supply's switching frequency and its harmonics in the supply ripple.
+- Seeing how high a clock signal's harmonics reach, to judge interference.
+- Spotting 50 Hz (or 60 Hz) mains hum in a sensor signal.
+
+When reading an FFT, remember two things: the highest frequency you can see is half the sample rate; the frequency resolution is the sample rate divided by the number of samples, so to resolve finer detail you have to capture a longer stretch of time.
+
+## Summary
+
+- The same signal can be viewed in the time domain (voltage against time) or in the frequency domain (amplitude against frequency).
+- A periodic waveform is a fundamental plus harmonics. A square wave has only odd harmonics, falling off as $1/n$.
+- The steeper the edge, the more high-frequency content: $f_{max} \approx 0.35 / t_r$. That matters for whether the bandwidth is enough, and for EMC.
+- Decibels are the logarithm of a ratio: $10\lg$ for power ratios, $20\lg$ for voltage ratios. +6 dB doubles the voltage, +20 dB multiplies it by 10.
+- The FFT computes a spectrum from a sampled waveform, and you can use it on oscilloscopes and spectrum analyzers.

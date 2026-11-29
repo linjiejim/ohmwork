@@ -10,12 +10,14 @@ import { displayName, initAuth, openAccountDialog, startLogin, useAuth } from "@
 import { resolveAppearance, useAppearance } from "@/lib/appearance"
 import { LESSONS, STAGES, chapterPath, chapterText, lessonPath, lessonText, stageText } from "@/curriculum/curriculum"
 import { useProgress } from "@/curriculum/progress"
-import { GLOSSARY } from "@/site/glossary-data"
+import { GLOSSARY, glossaryText } from "@/site/glossary-data"
 import { preloadWhenIdle } from "@/site/lesson-modules"
 import { notFoundTitle, pageMeta } from "@/site/seo"
-import { TOOLS, toolPath } from "@/site/tools"
+import { TOOLS, toolPath, toolText } from "@/site/tools"
 import { LANG_TAG, LOCALE_NAME, PUBLISHED, localeOf, stripLocale, withLocale, type Locale } from "@/i18n/locale"
 import { LocaleContext, useLocale, useLocalePath, useSiteText } from "@/i18n/react"
+import { SITE_TEXT } from "@/i18n/site"
+import { notify } from "@/components/ui/toast"
 import { configureStrings, en as kitEn, zh as kitZh } from "@/lib/strings"
 
 export function BrandMark({ className }: { className?: string }) {
@@ -246,18 +248,24 @@ function SearchPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (o
         ))}
       </CommandGroup>
       <CommandGroup heading={t.search.tools}>
-        {TOOLS.map((tool) => (
-          <CommandItem key={tool.id} value={`tool ${tool.title}`} icon={<tool.icon />} keywords={tool.keywords} onSelect={() => navigate(to(toolPath(tool.id)))}>
-            {tool.title}
-          </CommandItem>
-        ))}
+        {TOOLS.map((tool) => {
+          const words = toolText(tool, locale)
+          return (
+            <CommandItem key={tool.id} value={`tool ${words.title}`} icon={<tool.icon />} keywords={words.keywords} onSelect={() => navigate(to(toolPath(tool.id)))}>
+              {words.title}
+            </CommandItem>
+          )
+        })}
       </CommandGroup>
       <CommandGroup heading={t.search.terms}>
-        {GLOSSARY.map((g) => (
-          <CommandItem key={g.term} value={`term ${g.term} ${g.en ?? ""}`} icon={<BookA />} hint={g.en} keywords={g.en ? [g.en] : undefined} onSelect={() => navigate(to(`/glossary?q=${encodeURIComponent(g.term)}`))}>
-            {g.term}
-          </CommandItem>
-        ))}
+        {GLOSSARY.map((g) => {
+          const words = glossaryText(g, locale)
+          return (
+            <CommandItem key={g.term} value={`term ${g.term} ${g.en ?? ""}`} icon={<BookA />} hint={words.alt} keywords={[g.term, ...(g.en ? [g.en] : [])]} onSelect={() => navigate(to(`/glossary?q=${encodeURIComponent(words.term)}`))}>
+              {words.term}
+            </CommandItem>
+          )
+        })}
       </CommandGroup>
     </CommandPalette>
   )
@@ -286,6 +294,32 @@ function LanguageSwitch() {
   )
 }
 
+const LANGUAGE_HINT_KEY = "ohmwork:language-hint"
+
+/**
+ * A reader whose browser prefers the other language hears once that it exists: one quiet toast with a
+ * switch, in that language. Never redirects, never repeats (remembered on this device).
+ */
+function useLanguageHint(locale: Locale) {
+  const navigate = useNavigate()
+  React.useEffect(() => {
+    const other: Locale = locale === "en" ? "zh" : "en"
+    if (!PUBLISHED[other] || typeof navigator === "undefined") return
+    const langs = (navigator.languages?.length ? navigator.languages : [navigator.language]).map((l) => l.toLowerCase())
+    const first = langs[0] ?? ""
+    const wantsOther = other === "en" ? first.startsWith("en") && !langs.some((l) => l.startsWith("zh")) : first.startsWith("zh")
+    if (!wantsOther) return
+    try {
+      if (localStorage.getItem(LANGUAGE_HINT_KEY)) return
+      localStorage.setItem(LANGUAGE_HINT_KEY, "1")
+    } catch {
+      return
+    }
+    const words = SITE_TEXT[other].nav
+    notify.info(words.alsoIn, { action: { label: words.switchTo, onClick: () => navigate(withLocale(stripLocale(window.location.pathname), other) + window.location.search) } })
+  }, [locale, navigate])
+}
+
 /** The frame around every page: course navigation on the left, the page on the right, ⌘K search. */
 export function Shell() {
   const { pathname } = useLocation()
@@ -295,6 +329,7 @@ export function Shell() {
   React.useEffect(() => {
     document.documentElement.lang = LANG_TAG[locale]
   }, [locale])
+  useLanguageHint(locale)
   const [open, setOpen] = useCommandPalette()
   const content = React.useRef<HTMLDivElement>(null)
   // the main area scrolls on its own, so a new page has to be sent back to the top by hand

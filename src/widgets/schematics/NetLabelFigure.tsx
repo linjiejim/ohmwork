@@ -1,5 +1,19 @@
+import { useCopy } from "@/i18n/react"
 import { Chip, Label, Schematic, Wire, chipPins, type ChipSpec } from "@/lab"
 import { NetFlag } from "./kit"
+
+const COPY = {
+  zh: {
+    label: "单片机的 PB7 和传感器的 SDA 脚：上面用一根导线相连，下面各挂一个名为 SDA 的网络标号，两种画法电气上一样",
+    wire: "直接画线",
+    flags: "用同名的网络标号",
+  },
+  en: {
+    label: "A microcontroller's PB7 and a sensor's SDA pin: joined by a wire at the top, and by two net labels both named SDA at the bottom. Electrically the two drawings are the same",
+    wire: "A plain wire",
+    flags: "Net labels with the same name",
+  },
+}
 
 /*
  * Static figure (340 × 150): the same connection drawn twice.
@@ -14,13 +28,14 @@ const left = (y: number): ChipSpec => ({ x: 50, y, w: 60, h: 30, right: ["PB7"] 
 const right = (y: number): ChipSpec => ({ x: 290, y, w: 60, h: 30, left: ["SDA"] })
 
 export function NetLabelFigure() {
+  const t = useCopy(COPY)
   const [a, b] = ROWS
   const a1 = chipPins(left(a))
   const a2 = chipPins(right(a))
   const b1 = chipPins(left(b))
   const b2 = chipPins(right(b))
   return (
-    <Schematic width={340} height={150} label="单片机的 PB7 和传感器的 SDA 脚：上面用一根导线相连，下面各挂一个名为 SDA 的网络标号，两种画法电气上一样">
+    <Schematic width={340} height={150} label={t.label}>
       {ROWS.map((y) => (
         <g key={y}>
           <Chip {...left(y)} />
@@ -35,14 +50,14 @@ export function NetLabelFigure() {
       ))}
       <Wire points={[a1.PB7, a2.SDA]} />
       <Label x={170} y={37} size={12} muted>
-        直接画线
+        {t.wire}
       </Label>
       <Wire points={[b1.PB7, [104, b]]} />
       <NetFlag x={104} y={b} name="SDA" />
       <Wire points={[[236, b], b2.SDA]} />
       <NetFlag x={236} y={b} name="SDA" side="left" />
       <Label x={170} y={104} size={12} muted>
-        用同名的网络标号
+        {t.flags}
       </Label>
     </Schematic>
   )

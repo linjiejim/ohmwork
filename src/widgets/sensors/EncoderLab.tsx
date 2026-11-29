@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useCopy } from "@/i18n/react"
 import { Lab, LabControls, LabNote, LabReadouts, LabStage, Label, PlayButton, Plot, Readout, Schematic, SliderField, fixed, formatSI, trace, useFrame, usePlayback } from "@/lab"
 
 /** Lines per revolution of this demo disc. Real ones have hundreds; 12 keeps the edges visible. */
@@ -74,12 +75,72 @@ function scope(now: number, revPerSec: number) {
   return { a, b, lastRise }
 }
 
+const COPY = {
+  zh: {
+    stopped: (count: number) => `停住了：A、B 都不再跳变，计数停在 ${count}。这个数只存在计数器里，一断电就没了，所以增量式编码器上电后要先找零点。`,
+    forward: "正转：A 先跳变，B 晚四分之一个周期跟上。每次 A 上升时 B 还是低电平，于是计数往上加。",
+    reverse: "反转：现在是 B 先跳变。每次 A 上升时 B 已经是高电平，于是计数往下减。",
+    title: "正交编码器实验台",
+    hint: "码盘每圈 12 线，A、B 两个探头错开四分之一格。拖转速，把它拖到负数让码盘反转，看哪一路先跳变。",
+    disc: "带 12 个透光窗口的码盘，上方有 A、B 两个探头",
+    waves: "A、B 两相方波随时间的变化",
+    time: "时间 (s)",
+    phaseA: "A 相",
+    phaseB: "B 相",
+    riseLow: "A 上升，B 是低",
+    riseHigh: "A 上升，B 是高",
+    speed: "转速（正数顺时针，负数逆时针）",
+    rpm: (v: string) => `${v} 圈/分`,
+    direction: "方向",
+    stop: "停止",
+    fwd: "正转",
+    rev: "反转",
+    noEdges: "没有跳变",
+    aLeads: "A 领先 B",
+    bLeads: "B 领先 A",
+    count: "计数（4 倍频）",
+    perTurn: (n: number) => `每圈 ${n} 个计数`,
+    angle: "转过的角度",
+    perCount: (deg: number) => `1 个计数 = ${deg}°`,
+    freqA: "A 相频率",
+  },
+  en: {
+    stopped: (count: number) => `Stopped: neither A nor B changes any more, and the count stays at ${count}. That number lives only in the counter and is lost when the power goes off, so after power-up an incremental encoder has to find its zero point first.`,
+    forward: "Forward: A changes first, and B follows a quarter of a cycle later. Each time A rises, B is still low, so the count goes up.",
+    reverse: "Reverse: now B changes first. Each time A rises, B is already high, so the count goes down.",
+    title: "Quadrature encoder bench",
+    hint: "The disk has 12 lines per turn, and sensors A and B sit a quarter of a slot apart. Drag the speed, take it negative to turn the disk backward, and see which channel changes first.",
+    disc: "A code disk with 12 windows, and sensors A and B above it",
+    waves: "The square waves on channels A and B over time",
+    time: "Time (s)",
+    phaseA: "Channel A",
+    phaseB: "Channel B",
+    riseLow: "A rises, B is low",
+    riseHigh: "A rises, B is high",
+    speed: "Speed (positive is clockwise, negative counterclockwise)",
+    rpm: (v: string) => `${v} rpm`,
+    direction: "Direction",
+    stop: "Stopped",
+    fwd: "Forward",
+    rev: "Reverse",
+    noEdges: "No edges",
+    aLeads: "A leads B",
+    bLeads: "B leads A",
+    count: "Count (×4 decoding)",
+    perTurn: (n: number) => `${n} counts per turn`,
+    angle: "Angle turned",
+    perCount: (deg: number) => `1 count = ${deg}°`,
+    freqA: "Channel A frequency",
+  },
+}
+
 /**
  * Incremental encoder: a slotted disc, two sensors a quarter pitch apart, and
  * the two square waves they make. Which one leads tells the direction; every
  * edge moves the counter by one.
  */
 export function EncoderLab() {
+  const t = useCopy(COPY)
   const [rpm, setRpm] = React.useState(20)
   const [pos, setPos] = React.useState(0)
   const playback = usePlayback()
@@ -99,15 +160,15 @@ export function EncoderLab() {
 
   const note =
     rpm === 0
-      ? `停住了：A、B 都不再跳变，计数停在 ${count}。这个数只存在计数器里，一断电就没了，所以增量式编码器上电后要先找零点。`
+      ? t.stopped(count)
       : forward
-        ? "正转：A 先跳变，B 晚四分之一个周期跟上。每次 A 上升时 B 还是低电平，于是计数往上加。"
-        : "反转：现在是 B 先跳变。每次 A 上升时 B 已经是高电平，于是计数往下减。"
+        ? t.forward
+        : t.reverse
 
   return (
     <Lab
-      title="正交编码器实验台"
-      hint="码盘每圈 12 线，A、B 两个探头错开四分之一格。拖转速，把它拖到负数让码盘反转，看哪一路先跳变。"
+      title={t.title}
+      hint={t.hint}
       actions={<PlayButton playback={playback} />}
       onReset={() => {
         setRpm(20)
@@ -121,7 +182,7 @@ export function EncoderLab() {
             Sensor A at the top of the track (100, 56), name above the rim at (100, 34).
             Sensor B 37.5° clockwise at about (131.7, 66.7), name outside the rim at (152, 48).
           */}
-          <Schematic width={200} height={190} label="带 12 个透光窗口的码盘，上方有 A、B 两个探头">
+          <Schematic width={200} height={190} label={t.disc}>
             <g transform={`rotate(${discDeg} ${CX} ${CY})`}>
               <circle cx={CX} cy={CY} r={64} fill="var(--input)" />
               {WINDOWS.map((d) => (
@@ -142,25 +203,25 @@ export function EncoderLab() {
           <Plot
             height={190}
             hover={false}
-            ariaLabel="A、B 两相方波随时间的变化"
-            x={{ min: -WINDOW, max: 0, label: "时间 (s)" }}
+            ariaLabel={t.waves}
+            x={{ min: -WINDOW, max: 0, label: t.time }}
             y={{ min: 0, max: 4, ticks: [ROW_B[0], ROW_A[0]], format: (v) => (v > 1.5 ? "A" : "B") }}
             series={[
-              { points: a, step: true, label: "A 相", color: A_COLOR },
-              { points: b, step: true, label: "B 相", color: B_COLOR },
+              { points: a, step: true, label: t.phaseA, color: A_COLOR },
+              { points: b, step: true, label: t.phaseB, color: B_COLOR },
             ]}
-            lines={lastRise == null ? [] : [{ x: lastRise, label: forward ? "A 上升，B 是低" : "A 上升，B 是高" }]}
+            lines={lastRise == null ? [] : [{ x: lastRise, label: forward ? t.riseLow : t.riseHigh }]}
           />
         </div>
       </LabStage>
       <LabControls columns={1}>
-        <SliderField label="转速（正数顺时针，负数逆时针）" value={rpm} onChange={setRpm} min={-60} max={60} step={5} format={(v) => `${fixed(v, 0)} 圈/分`} />
+        <SliderField label={t.speed} value={rpm} onChange={setRpm} min={-60} max={60} step={5} format={(v) => t.rpm(fixed(v, 0))} />
       </LabControls>
       <LabReadouts>
-        <Readout label="方向" value={rpm === 0 ? "停止" : forward ? "正转" : "反转"} sub={rpm === 0 ? "没有跳变" : forward ? "A 领先 B" : "B 领先 A"} />
-        <Readout label="计数（4 倍频）" value={fixed(count, 0)} sub={`每圈 ${COUNTS} 个计数`} />
-        <Readout label="转过的角度" value={`${fixed(angle, 1)}°`} sub={`1 个计数 = ${360 / COUNTS}°`} />
-        <Readout label="A 相频率" value={formatSI(Math.abs(revPerSec) * LINES, "Hz")} color={A_COLOR} />
+        <Readout label={t.direction} value={rpm === 0 ? t.stop : forward ? t.fwd : t.rev} sub={rpm === 0 ? t.noEdges : forward ? t.aLeads : t.bLeads} />
+        <Readout label={t.count} value={fixed(count, 0)} sub={t.perTurn(COUNTS)} />
+        <Readout label={t.angle} value={`${fixed(angle, 1)}°`} sub={t.perCount(360 / COUNTS)} />
+        <Readout label={t.freqA} value={formatSI(Math.abs(revPerSec) * LINES, "Hz")} color={A_COLOR} />
       </LabReadouts>
       <LabNote>{note}</LabNote>
     </Lab>

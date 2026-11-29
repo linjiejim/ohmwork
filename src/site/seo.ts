@@ -8,14 +8,14 @@
  */
 import { LESSONS, STAGES, chapterPath, chapterText, lessonPath, lessonText, levelText, stageText } from "../curriculum/curriculum.ts"
 import { DEFAULT_LOCALE, LANG_TAG, LOCALES, OG_LOCALE, PUBLISHED, stripLocale, withLocale, type Locale } from "../i18n/locale.ts"
-import { TOOLS, toolPath } from "./tools.ts"
+import { TOOLS, toolPath, toolText } from "./tools.ts"
 
 export const SITE = {
   name: "Ohmwork",
   origin: "https://ohmwork.linjiejim.com",
   title: "Ohmwork · 交互式电子电路学堂",
   description: "Ohmwork：用可以动手拨弄的仿真和动画学电子电路。从电压电流到传感器、射频与 PCB 设计，循序渐进。",
-  /** 1200 × 630, made by scripts/og-image.mjs */
+  /** 1200 × 630, made by scripts/og-image.mjs (English: /og-en.png) */
   image: "/og.png",
 }
 
@@ -105,7 +105,7 @@ function pagesIn(locale: Locale): PageMeta[] {
     const ref = LESSONS.find((l) => l.key === key)
     return ref && lessonText(key, ref.lesson, locale).title
   }
-  const toolTitles = TOOLS.map((t) => t.title)
+  const toolTitles = TOOLS.map((t) => toolText(t, locale).title)
   return [
     { path: at("/"), locale, title: HOME[locale].title, description: HOME[locale].description },
     ...STAGES.flatMap((stage) =>
@@ -152,12 +152,13 @@ function pagesIn(locale: Locale): PageMeta[] {
     },
     ...TOOLS.map((t) => {
       const lesson = t.lesson && lessonTitle(t.lesson)
+      const title = toolText(t, locale).title
       return {
         path: at(toolPath(t.id)),
         locale,
-        title: `${t.title} · ${w.toolbox} · ${SITE.name}`,
-        description: w.toolDescription(t.title, lesson),
-        card: { kicker: w.toolbox, title: t.title, summary: w.toolSummary(lesson) },
+        title: `${title} · ${w.toolbox} · ${SITE.name}`,
+        description: w.toolDescription(title, lesson),
+        card: { kicker: w.toolbox, title, summary: w.toolSummary(lesson) },
       }
     }),
     {
@@ -184,7 +185,7 @@ const ALL_PAGES: PageMeta[] = LOCALES.flatMap(pagesIn)
 export const SITE_PAGES: PageMeta[] = ALL_PAGES.filter((p) => PUBLISHED[p.locale])
 
 /** Where a page's card is published: /learn/basics/ohms-law → /og/learn/basics/ohms-law.png. */
-export const ogImagePath = (page: PageMeta) => (page.card ? `/og${page.path}.png` : SITE.image)
+export const ogImagePath = (page: PageMeta) => (page.card ? `/og${page.path}.png` : page.locale === "en" ? "/og-en.png" : SITE.image)
 
 /** Bump when scripts/og-cards.mjs changes how cards are drawn: the test then asks for a redraw. */
 export const OG_TEMPLATE = 1

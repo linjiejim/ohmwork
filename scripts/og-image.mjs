@@ -1,6 +1,7 @@
 /**
  * Make the share card and the home-screen icon:
  *   public/og.png               1200 × 630, the home page's first screen with the brand on top
+ *   public/og-en.png            the same for the English home page (/en)
  *   public/apple-touch-icon.png 180 × 180, the brand mark full-bleed (iOS rounds the corners)
  *
  * Needs the dev server (npm run dev, port 5273; or set OG_DEV_URL). Uses the installed
@@ -19,9 +20,10 @@ const WAVE = "M3.5 12H7L8.5 7.5L11.5 16.5L14.5 7.5L16 12H20.5"
 
 const browser = await chromium.launch({ channel: "chrome" })
 try {
+  for (const [path, file] of [["/", "og.png"], ["/en", "og-en.png"]]) {
   // a first visit, light, no motion: the page a stranger opening the link would see
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: "light", reducedMotion: "reduce" })
-  await page.goto(`${base}/`)
+  await page.goto(`${base}${path}`)
   await page.evaluate(() => localStorage.clear())
   await page.reload()
   await page.waitForSelector("h1")
@@ -43,14 +45,16 @@ try {
     hero.style.marginTop = `${(window.innerHeight - (bottom - top)) / 2 - top}px`
   }, WAVE)
   await page.waitForTimeout(400)
-  await page.screenshot({ path: join(pub, "og.png") })
+  await page.screenshot({ path: join(pub, file) })
+  console.log(join(pub, file))
+  await page.close()
+  }
 
   const icon = await browser.newPage({ viewport: { width: 180, height: 180 } })
   await icon.setContent(
     `<body style="margin:0;background:#1a1a1a"><svg viewBox="-1.5 -1.5 27 27" width="180" height="180"><path d="${WAVE}" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></body>`,
   )
   await icon.screenshot({ path: join(pub, "apple-touch-icon.png") })
-  console.log(join(pub, "og.png"))
   console.log(join(pub, "apple-touch-icon.png"))
 } finally {
   await browser.close()

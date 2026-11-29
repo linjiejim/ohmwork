@@ -30,7 +30,7 @@ const COPY = {
     prev: "上一步",
     next: "下一步",
     seen: (n: number, total: number) => `已拆 ${n} / ${total} 块`,
-    seenMark: "已读完",
+    seenLabel: (name: string) => `${name}（已读完）`,
     predict: "先猜一猜",
     lesson: "去这一课",
     source: "对照原图",
@@ -41,7 +41,7 @@ const COPY = {
     prev: "Back",
     next: "Next",
     seen: (n: number, total: number) => `${n} of ${total} blocks read`,
-    seenMark: "Read",
+    seenLabel: (name: string) => `${name} (read)`,
     predict: "Predict first",
     lesson: "Go to the lesson",
     source: "Compare with the original",
@@ -145,7 +145,7 @@ export function BoardMap({
                 key={b.id}
                 role="button"
                 tabIndex={0}
-                aria-label={done ? `${b.name}（${t.seenMark}）` : b.name}
+                aria-label={done ? t.seenLabel(b.name) : b.name}
                 onClick={() => go(b.id)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {

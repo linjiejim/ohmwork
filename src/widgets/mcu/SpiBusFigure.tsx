@@ -1,3 +1,4 @@
+import { useCopy } from "@/i18n/react"
 import { Chip, Junction, Label, Schematic, Wire, chipPins, trace, type ChipSpec } from "@/lab"
 
 /*
@@ -13,13 +14,27 @@ const MASTER: ChipSpec = { x: 60, y: 115, w: 80, h: 120, right: ["CS1", "SCK", "
 const SLAVE_A: ChipSpec = { x: 270, y: 65, w: 80, h: 90, left: ["CS", "SCK", "MOSI", "MISO"] }
 const SLAVE_B: ChipSpec = { x: 270, y: 175, w: 80, h: 90, left: ["MISO", "MOSI", "SCK", "CS"] }
 
+const COPY = {
+  zh: {
+    figure: "一个 SPI 主机接两个从机：SCK、MOSI、MISO 三根线共用，每个从机各有一根片选线",
+    master: "主机",
+    display: "屏幕",
+  },
+  en: {
+    figure: "One SPI controller with two peripherals: SCK, MOSI and MISO are shared, and each peripheral has a chip-select line of its own",
+    master: "MCU",
+    display: "LCD",
+  },
+}
+
 /** One SPI master, two slaves: three shared lines plus a chip-select wire of its own for each slave. */
 export function SpiBusFigure() {
+  const t = useCopy(COPY)
   const m = chipPins(MASTER)
   const a = chipPins(SLAVE_A)
   const b = chipPins(SLAVE_B)
   return (
-    <Schematic width={320} height={235} label="一个 SPI 主机接两个从机：SCK、MOSI、MISO 三根线共用，每个从机各有一根片选线">
+    <Schematic width={320} height={235} label={t.figure}>
       {/* chip selects: one private wire per slave */}
       <Wire points={[m.CS1, [125, 75], [125, 35], a.CS]} />
       <Wire points={[m.CS2, [125, 155], [125, 205], b.CS]} />
@@ -35,7 +50,7 @@ export function SpiBusFigure() {
       <Junction x={180} y={135} color={trace.third} />
       <Chip {...MASTER} />
       <Label x={42} y={119.5} weight={600}>
-        主机
+        {t.master}
       </Label>
       <Chip {...SLAVE_A} />
       <Label x={288} y={69.5} weight={600}>
@@ -43,7 +58,7 @@ export function SpiBusFigure() {
       </Label>
       <Chip {...SLAVE_B} />
       <Label x={288} y={179.5} weight={600}>
-        屏幕
+        {t.display}
       </Label>
     </Schematic>
   )

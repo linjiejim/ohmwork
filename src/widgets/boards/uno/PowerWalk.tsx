@@ -66,6 +66,56 @@ const COPY = {
       },
     ],
   },
+  en: {
+    title: "Power: two sources meet on one +5V",
+    hint: "Click “Next” to see which path the adapter and USB each take, and how the comparator decides between them.",
+    label: "Arduino Uno power selection circuit: the DC jack goes through a diode and an NCP1117 regulator to +5V, USB goes through a fuse and a P-channel MOSFET to +5V, and a comparator controls the MOSFET depending on whether half of VIN is above 3.3 V",
+    dc: "DC jack",
+    usb: "USB 5 V",
+    steps: [
+      { name: "Whole block", note: <>Two supplies meet on the same +5V: the upper path comes from the DC jack, the lower one from USB. The comparator in the middle decides whether the USB path is connected.</> },
+      {
+        name: "The adapter path",
+        note: (
+          <>
+            The adapter comes in at X1 and first passes D1 (an M7): plugged in backward, it doesn't conduct and the board isn't harmed; see <Concept to="semiconductors/diodes">Diodes</Concept>. The stretch after D1 is called VIN, filtered by PC1. U1, an NCP1117, is a 5 V <Concept to="power/linear-regulators">linear regulator</Concept> that brings 7–12 V down to 5 V. The VIN pin on the header connects after D1: connect a battery backward there and D1 can't save you.
+          </>
+        ),
+      },
+      {
+        name: "The USB path",
+        note: (
+          <>
+            USB's 5 V first passes F1, a 500 mA <Concept to="components/switches-relays">resettable fuse</Concept>: if the board shorts, it heats up and turns high-resistance, protecting the computer's USB port. Then it goes through T1 to +5V. T1 is a <Concept to="semiconductors/mosfet">P-channel MOSFET</Concept> used as a high-side switch: it turns on when its gate is a few volts below its source.
+          </>
+        ),
+      },
+      {
+        name: "The comparator watches VIN",
+        note: (
+          <>
+            RN1A and RN1B, two 10 kΩ, <Concept to="basics/voltage-divider">divide</Concept> VIN in half and feed it to U5A's + input; the − input goes to 3V3 (made from 5 V by U2, an LP2985). U5A is half of an LMV358, used here with no feedback as a <Concept to="analog/opamp-basics">comparator</Concept>: when half of VIN is above 3.3 V, that is, when VIN is above 6.6 V, its output is high.
+          </>
+        ),
+      },
+      {
+        name: "Cutting off USB",
+        note: (
+          <>
+            With the comparator output high, T1's gate is about as high as its source (+5V), so T1 turns off, the USB path is disconnected, and the board runs from the adapter. With no adapter, VIN is 0, the comparator output is low, the gate is 5 V below the source, T1 turns on, and USB takes over. With both present the adapter wins, so USB and U1 never fight to feed +5V.
+          </>
+        ),
+      },
+      {
+        name: "The first power-up",
+        note: (
+          <>
+            With only USB plugged in, the comparator itself runs from +5V, and +5V has no power yet. So who turns T1 on? The answer is T1's parasitic body diode: it points from USBVCC to +5V and first lets through “5 V minus a diode drop”; the comparator powers up, its output goes low, and T1 turns fully on.
+          </>
+        ),
+      },
+    ],
+  },
 }
 
 const TAGS: string[][] = [[], ["dc", "ldo", "rail"], ["usb", "t1", "rail"], ["cmp"], ["cmp", "t1"], ["t1", "usb"]]

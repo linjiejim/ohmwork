@@ -1,4 +1,20 @@
+import { useCopy } from "@/i18n/react"
 import { Diode, Label, Mosfet, OpAmp, Schematic, Wire } from "@/lab"
+
+const COPY = {
+  zh: {
+    label: "同一个器件的几种画法：MOSFET 画不画体二极管，一颗双运放拆成 U1A 和 U1B 两个单元",
+    plain: "简化画法",
+    body: "带体二极管",
+    dual: "双运放 LM358",
+  },
+  en: {
+    label: "One part, several drawings: a MOSFET with or without its body diode, and a dual op-amp split into two units, U1A and U1B",
+    plain: "Simplified",
+    body: "Body diode",
+    dual: "Dual LM358",
+  },
+}
 
 /*
  * Static figure (340 × 178): one part, several drawings.
@@ -11,11 +27,12 @@ import { Diode, Label, Mosfet, OpAmp, Schematic, Wire } from "@/lab"
  *   Captions on y 168.
  */
 export function SymbolVariantsFigure() {
+  const t = useCopy(COPY)
   return (
-    <Schematic width={340} height={178} label="同一个器件的几种画法：MOSFET 画不画体二极管，一颗双运放拆成 U1A 和 U1B 两个单元">
+    <Schematic width={340} height={178} label={t.label}>
       <Mosfet x={40} y={80} label="Q1" value="AO3400" />
       <Label x={47} y={168} size={12} muted>
-        简化画法
+        {t.plain}
       </Label>
 
       <Mosfet x={150} y={80} />
@@ -29,7 +46,7 @@ export function SymbolVariantsFigure() {
         AO3400
       </Label>
       <Label x={160} y={168} size={12} muted>
-        带体二极管
+        {t.body}
       </Label>
 
       <OpAmp x={295} y={45} />
@@ -41,7 +58,7 @@ export function SymbolVariantsFigure() {
         U1B
       </Label>
       <Label x={295} y={168} size={12} muted>
-        双运放 LM358
+        {t.dual}
       </Label>
     </Schematic>
   )

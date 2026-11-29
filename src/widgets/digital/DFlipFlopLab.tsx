@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useCopy } from "@/i18n/react"
 import { Button, ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Label, Port, Readout, Schematic, SwitchField, Timing, Wire, trace, type Level } from "@/lab"
 
 type Bit = 0 | 1
@@ -54,6 +55,51 @@ function reduce(s: State, action: Action): State {
   }
 }
 
+const COPY = {
+  zh: {
+    title: "D 触发器",
+    hint: "随便拨动 D，再给一个时钟脉冲：Q 只在时钟上升沿（竖虚线）那一刻照抄 D，其余时间不理会 D。",
+    circuit: (d: Bit, q: Bit) => `D 触发器：D = ${d}，Q = ${q}`,
+    chip: "D 触发器（74HC74 的一半）",
+    timing: "时序图：时钟 CLK、输入 D、输出 Q 的历史",
+    inD: "输入 D",
+    high: "高电平（1）",
+    low: "低电平（0）",
+    clock: "时钟 CLK",
+    pulse: "给一个时钟脉冲",
+    outQ: "输出 Q",
+    qd: "Q 和 D",
+    same: "一致",
+    differ: "不一致",
+    wait: "等下一个时钟沿",
+    captured: (d: Bit) => `时钟上升沿到了：触发器把这一刻的 D（${d}）抄进 Q，然后一直记住它。`,
+    unchanged: (d: Bit) => `时钟上升沿到了，但 D 还是 ${d}，Q 抄到的是同一个值，看不出变化。先改 D 再给时钟。`,
+    missed: (d: Bit) => `D 回到了 ${d}，和 Q 一样。中间那段变化没有碰上时钟沿，Q 完全不知道它发生过。`,
+    waiting: (d: Bit, q: Bit) => `D 变成了 ${d}，但时钟沿还没来，Q 仍然记着 ${q}。给一个时钟脉冲试试。`,
+  },
+  en: {
+    title: "D flip-flop",
+    hint: "Flip D however you like, then send a clock pulse: Q copies D only at the instant of the rising clock edge (the vertical dashed line) and ignores D the rest of the time.",
+    circuit: (d: Bit, q: Bit) => `D flip-flop: D = ${d}, Q = ${q}`,
+    chip: "D flip-flop (half a 74HC74)",
+    timing: "Timing diagram: history of the clock CLK, input D and output Q",
+    inD: "Input D",
+    high: "High (1)",
+    low: "Low (0)",
+    clock: "Clock CLK",
+    pulse: "Send a clock pulse",
+    outQ: "Output Q",
+    qd: "Q and D",
+    same: "Same",
+    differ: "Different",
+    wait: "wait for the next clock edge",
+    captured: (d: Bit) => `A rising clock edge arrived: the flip-flop copied D at that instant (${d}) into Q, and holds it from now on.`,
+    unchanged: (d: Bit) => `A rising clock edge arrived, but D is still ${d}, so Q copied the same value and nothing visibly changed. Change D first, then clock it.`,
+    missed: (d: Bit) => `D is back at ${d}, the same as Q. The change in between never met a clock edge, so Q has no idea it happened.`,
+    waiting: (d: Bit, q: Bit) => `D is now ${d}, but no clock edge has come yet, so Q still remembers ${q}. Try sending a clock pulse.`,
+  },
+}
+
 const hot = (on: boolean) => (on ? { color: trace.voltage, width: 2.25 } : {})
 
 /**
@@ -62,19 +108,20 @@ const hot = (on: boolean) => (on ? { color: trace.voltage, width: 2.25 } : {})
  * diagram, so the "Q copies D on the rising edge" rule can be read off it.
  */
 export function DFlipFlopLab() {
+  const t = useCopy(COPY)
   const [s, dispatch] = React.useReducer(reduce, INITIAL)
   const { d, q, hist } = s
   // the part of the window not reached yet just continues the present levels (drawn faded)
   const row = (pick: (slot: Slot) => Bit, rest: Bit): Level[] => Array.from({ length: WINDOW }, (_, i) => (i < hist.length ? pick(hist[i]) : rest))
   const edges = hist.flatMap((slot, i) => (slot.edge ? [{ at: i }] : []))
   return (
-    <Lab title="D 触发器" hint="随便拨动 D，再给一个时钟脉冲：Q 只在时钟上升沿（竖虚线）那一刻照抄 D，其余时间不理会 D。" onReset={() => dispatch({ type: "reset" })}>
+    <Lab title={t.title} hint={t.hint} onReset={() => dispatch({ type: "reset" })}>
       <LabStage>
         <div className="flex flex-col gap-4">
           {/* box x 100…180, y 26…96; D pin at y = 46, CLK pin at y = 76, Q pin at y = 46 */}
-          <Schematic width={280} height={106} label={`D 触发器：D = ${d}，Q = ${q}`}>
+          <Schematic width={280} height={106} label={t.circuit(d, q)}>
             <Label x={140} y={16} muted>
-              D 触发器（74HC74 的一半）
+              {t.chip}
             </Label>
             <Wire points={[[40, 46], [100, 46]]} {...hot(d === 1)} />
             <Wire points={[[40, 76], [100, 76]]} />
@@ -104,29 +151,29 @@ export function DFlipFlopLab() {
               { label: "D", values: row((slot) => slot.d, d), color: trace.second },
               { label: "Q", values: row((slot) => slot.q, q) },
             ]}
-            ariaLabel="时序图：时钟 CLK、输入 D、输出 Q 的历史"
+            ariaLabel={t.timing}
           />
         </div>
       </LabStage>
       <LabControls>
-        <SwitchField label="输入 D" checked={d === 1} onChange={(v) => dispatch({ type: "d", value: v ? 1 : 0 })} hint={d ? "高电平（1）" : "低电平（0）"} />
-        <ControlField label="时钟 CLK">
-          <Button onClick={() => dispatch({ type: "pulse" })}>给一个时钟脉冲</Button>
+        <SwitchField label={t.inD} checked={d === 1} onChange={(v) => dispatch({ type: "d", value: v ? 1 : 0 })} hint={d ? t.high : t.low} />
+        <ControlField label={t.clock}>
+          <Button onClick={() => dispatch({ type: "pulse" })}>{t.pulse}</Button>
         </ControlField>
       </LabControls>
       <LabReadouts>
-        <Readout label="输入 D" value={d} color={trace.second} />
-        <Readout label="输出 Q" value={q} color={trace.voltage} />
-        <Readout label="Q 和 D" value={d === q ? "一致" : "不一致"} sub={d === q ? undefined : "等下一个时钟沿"} />
+        <Readout label={t.inD} value={d} color={trace.second} />
+        <Readout label={t.outQ} value={q} color={trace.voltage} />
+        <Readout label={t.qd} value={d === q ? t.same : t.differ} sub={d === q ? undefined : t.wait} />
       </LabReadouts>
       <LabNote tone={s.last === "captured" ? "good" : "neutral"}>
         {s.last === "captured"
-          ? `时钟上升沿到了：触发器把这一刻的 D（${d}）抄进 Q，然后一直记住它。`
+          ? t.captured(d)
           : s.last === "same"
-            ? `时钟上升沿到了，但 D 还是 ${d}，Q 抄到的是同一个值，看不出变化。先改 D 再给时钟。`
+            ? t.unchanged(d)
             : d === q
-              ? `D 回到了 ${d}，和 Q 一样。中间那段变化没有碰上时钟沿，Q 完全不知道它发生过。`
-              : `D 变成了 ${d}，但时钟沿还没来，Q 仍然记着 ${q}。给一个时钟脉冲试试。`}
+              ? t.missed(d)
+              : t.waiting(d, q)}
       </LabNote>
     </Lab>
   )

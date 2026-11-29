@@ -31,6 +31,29 @@ const COPY = {
       noClamp: "没有 D2：DTR 的跳变原样传过来，RESET 冲到接近 10 V，超过了 328P 引脚的耐压。",
     },
   },
+  en: {
+    title: "The voltage on the RESET pin",
+    hint: "Pick “Open the port” or “Close the port”, then change C5 and remove D2, and watch how RESET changes.",
+    plot: "DTR and RESET voltages over time",
+    time: "Time (ms)",
+    volts: "Voltage (V)",
+    dtr: "DTR",
+    reset: "RESET",
+    event: "What the computer does",
+    open: "Open the port",
+    close: "Close the port",
+    c5: "C5",
+    d2: "D2 fitted",
+    tau: "Time constant τ = R × C",
+    low: "Time RESET stays below 1 V",
+    peak: "RESET peak",
+    notes: {
+      open: (low: string) => `The moment DTR falls, RESET is dragged to 0 V too, then climbs back to 5 V along the RC curve. It stays below 1 V for about ${low}: the 328P needs its reset pin low for only a few microseconds, so that's plenty.`,
+      tiny: (low: string) => `C5 is too small: RESET is low for only about ${low}. Reset barely works; any smaller and it's unreliable.`,
+      close: "DTR jumps back to 5 V, D2 conducts and clamps RESET at about 5.6 V, then RESET settles slowly back to 5 V.",
+      noClamp: "Without D2, DTR's jump comes straight through and RESET shoots up to nearly 10 V, beyond what the 328P's pins can withstand.",
+    },
+  },
 }
 
 export function UnoResetLab() {

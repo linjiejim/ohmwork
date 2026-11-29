@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useCopy } from "@/i18n/react"
 import { Capacitor, Inductor, Junction, Lab, LabControls, LabNote, LabReadouts, LabStage, Label, Plot, Readout, Schematic, SliderField, Source, Tex, Wire, formatSI, percent, rk4, tex, trace } from "@/lab"
 
 /*
@@ -60,8 +61,74 @@ function simulate(c: number, l: number, amp: number) {
   return { points, min, max }
 }
 
+const COPY = {
+  zh: {
+    goodNone: (amp: string, l: string, drop: string) => `没装去耦电容，但脉冲只有 ${amp}、走线电感只有 ${l}，跌落 ${drop}，还在 5% 以内。电流再大一点就扛不住了。`,
+    good: (c: string, drop: string, share: string) => `${c} 的电容把这口电流垫上了：电源脚只跌了 ${drop}（${share}），芯片感觉不到。`,
+    warn: (drop: string, none: boolean) => `电源脚跌了 ${drop}，超过 3.3 V 的 5%。${none ? "装一只 100 nF 试试。" : "电容再大一些，或者让稳压器离芯片近一点。"}`,
+    bad: (min: string, share: string, none: boolean) => `电源脚跌到 ${min}，少了 ${share}。${none ? "电流全靠走线送过来，被电感挡住了。" : "电容太小，垫不住这么大一口电流。"}芯片可能复位，ADC 读数也会乱。`,
+    ring: (max: string) => ` 电流停下的瞬间，电压还会往上冲到 ${max}：这是走线电感和电容在来回振荡。`,
+    title: "去耦电容仿真",
+    hint: "芯片在 20 ns 时突然抽一口电流。把去耦电容拖到「不装」，再加大走线电感和电流，看电源脚上的电压。",
+    circuit: "稳压器经走线电感给芯片供电，芯片电源脚旁接一只去耦电容到地",
+    regulator: "稳压器",
+    traceL: "走线电感",
+    traceSlider: "走线电感",
+    cap: "去耦电容",
+    capSlider: "去耦电容",
+    none: "不装",
+    chip: "芯片",
+    time: "时间 (ns)",
+    pinV: "芯片电源脚电压 (V)",
+    pinSeries: "电源脚电压",
+    band: "±5% 界限",
+    start: "开始抽电流",
+    pulse: "脉冲电流",
+    min: "最低电压",
+    drop: "最大跌落",
+    ofRail: (share: string) => `3.3 V 的 ${share}`,
+    charge: "一次抽走的电荷 Q",
+    rough: "粗估",
+    noCap: "没有电容",
+    capOnly: "只靠电容供电时的跌落",
+  },
+  en: {
+    goodNone: (amp: string, l: string, drop: string) =>
+      `No decoupling capacitor, but the pulse is only ${amp} and the trace inductance only ${l}, so the dip is ${drop}, still within 5%. A little more current and it won't hold.`,
+    good: (c: string, drop: string, share: string) => `The ${c} capacitor covers this gulp of current: the supply pin dips only ${drop} (${share}), and the chip doesn't notice.`,
+    warn: (drop: string, none: boolean) => `The supply pin dips ${drop}, more than 5% of 3.3 V. ${none ? "Try fitting a 100 nF." : "Use a bigger capacitor, or move the regulator closer to the chip."}`,
+    bad: (min: string, share: string, none: boolean) =>
+      `The supply pin falls to ${min}, ${share} low. ${none ? "All the current has to come down the trace, and the inductance holds it back." : "The capacitor is too small to cover this much current."} The chip may reset, and ADC readings go wrong too.`,
+    ring: (max: string) => ` The moment the current stops, the voltage also overshoots to ${max}: the trace inductance and the capacitor are ringing.`,
+    title: "Decoupling simulation",
+    hint: "At 20 ns the chip suddenly draws a gulp of current. Drag the decoupling capacitor to “None”, then raise the trace inductance and the current, and watch the voltage on the supply pin.",
+    circuit: "A regulator feeds a chip through a trace inductance, with a decoupling capacitor from the chip's supply pin to ground",
+    regulator: "Regulator",
+    traceL: "Trace L",
+    traceSlider: "Trace inductance",
+    cap: "Decap",
+    capSlider: "Decoupling capacitor",
+    none: "None",
+    chip: "Chip",
+    time: "Time (ns)",
+    pinV: "Chip supply pin voltage (V)",
+    pinSeries: "Supply pin voltage",
+    band: "±5% limits",
+    start: "Current pulse starts",
+    pulse: "Pulse current",
+    min: "Lowest voltage",
+    drop: "Largest dip",
+    ofRail: (share: string) => `${share} of 3.3 V`,
+    charge: "Charge drawn per pulse Q",
+    rough: "Rough estimate",
+    noCap: "No capacitor",
+    capOnly: "The dip if the capacitor alone supplied it",
+  },
+}
+
 /** A chip draws a sudden current pulse; the decoupling capacitor and the supply trace decide how far its pin voltage dips. */
 export function DecouplingLab() {
+  const t = useCopy(COPY)
   const [cap, setCap] = React.useState(100e-9)
   const [l, setL] = React.useState(10e-9)
   const [amp, setAmp] = React.useState(0.1)
@@ -77,20 +144,18 @@ export function DecouplingLab() {
 
   let note: string
   if (tone === "good") {
-    note = none
-      ? `没装去耦电容，但脉冲只有 ${formatSI(amp, "A")}、走线电感只有 ${formatSI(l, "H")}，跌落 ${formatSI(drop, "V")}，还在 5% 以内。电流再大一点就扛不住了。`
-      : `${formatSI(c, "F")} 的电容把这口电流垫上了：电源脚只跌了 ${formatSI(drop, "V")}（${percent(share, 1)}），芯片感觉不到。`
+    note = none ? t.goodNone(formatSI(amp, "A"), formatSI(l, "H"), formatSI(drop, "V")) : t.good(formatSI(c, "F"), formatSI(drop, "V"), percent(share, 1))
   } else if (tone === "warn") {
-    note = `电源脚跌了 ${formatSI(drop, "V")}，超过 3.3 V 的 5%。${none ? "装一只 100 nF 试试。" : "电容再大一些，或者让稳压器离芯片近一点。"}`
+    note = t.warn(formatSI(drop, "V"), none)
   } else {
-    note = `电源脚跌到 ${formatSI(Math.max(0, min), "V")}，少了 ${percent(share)}。${none ? "电流全靠走线送过来，被电感挡住了。" : "电容太小，垫不住这么大一口电流。"}芯片可能复位，ADC 读数也会乱。`
+    note = t.bad(formatSI(Math.max(0, min), "V"), percent(share), none)
   }
-  if (over > 0.05 * V0) note += ` 电流停下的瞬间，电压还会往上冲到 ${formatSI(max, "V")}：这是走线电感和电容在来回振荡。`
+  if (over > 0.05 * V0) note += t.ring(formatSI(max, "V"))
 
   return (
     <Lab
-      title="去耦电容仿真"
-      hint="芯片在 20 ns 时突然抽一口电流。把去耦电容拖到「不装」，再加大走线电感和电流，看电源脚上的电压。"
+      title={t.title}
+      hint={t.hint}
       onReset={() => {
         setCap(100e-9)
         setL(10e-9)
@@ -107,7 +172,7 @@ export function DecouplingLab() {
             Return wire (40, 125)–(40, 150)–(250, 150)–(250, 125), with (150, 125)–(150, 150) and a junction at (150, 150).
             "VDD" node name at (200, 32).
           */}
-          <Schematic width={320} height={165} label="稳压器经走线电感给芯片供电，芯片电源脚旁接一只去耦电容到地">
+          <Schematic width={320} height={165} label={t.circuit}>
             <Wire points={[[40, 65], [40, 40], [65, 40]]} />
             <Wire points={[[125, 40], [250, 40], [250, 65]]} />
             <Junction x={150} y={40} />
@@ -115,39 +180,39 @@ export function DecouplingLab() {
             <Wire points={[[40, 125], [40, 150], [250, 150], [250, 125]]} />
             <Wire points={[[150, 125], [150, 150]]} dashed={none} />
             <Junction x={150} y={150} />
-            <Source x={40} y={95} rot={90} label="稳压器" value="3.3 V" />
-            <Inductor x={95} y={40} label="走线电感" value={formatSI(l, "H")} />
-            <Capacitor x={150} y={95} rot={90} label="去耦电容" value={none ? "不装" : formatSI(c, "F")} dim={none} />
-            <Source x={250} y={95} rot={90} kind="current" label="芯片" value={formatSI(amp, "A")} />
+            <Source x={40} y={95} rot={90} label={t.regulator} value="3.3 V" />
+            <Inductor x={95} y={40} label={t.traceL} value={formatSI(l, "H")} />
+            <Capacitor x={150} y={95} rot={90} label={t.cap} value={none ? t.none : formatSI(c, "F")} dim={none} />
+            <Source x={250} y={95} rot={90} kind="current" label={t.chip} value={formatSI(amp, "A")} />
             <Label x={200} y={32} color={trace.voltage} weight={500}>
               VDD
             </Label>
           </Schematic>
           <Plot
             height={220}
-            x={{ min: 0, max: 300, label: "时间 (ns)" }}
-            y={{ min: 2, max: 4.4, label: "芯片电源脚电压 (V)" }}
+            x={{ min: 0, max: 300, label: t.time }}
+            y={{ min: 2, max: 4.4, label: t.pinV }}
             series={[
-              { points, label: "电源脚电压", color: trace.voltage },
+              { points, label: t.pinSeries, color: trace.voltage },
               // the ±5% band as series, not labelled reference lines: a label would sit on the trace near 3.3 V
-              { fn: () => V0 * 0.95, label: "±5% 界限", color: trace.ref, dashed: true, width: 1.25 },
+              { fn: () => V0 * 0.95, label: t.band, color: trace.ref, dashed: true, width: 1.25 },
               { fn: () => V0 * 1.05, color: trace.ref, dashed: true, width: 1.25 },
             ]}
-            lines={[{ x: T0 * 1e9, label: "开始抽电流" }]}
+            lines={[{ x: T0 * 1e9, label: t.start }]}
             markers={[{ x: points.reduce((best, p) => (p[1] < best[1] ? p : best), points[0])[0], y: min, color: trace.voltage }]}
           />
         </div>
       </LabStage>
       <LabControls columns={3}>
-        <SliderField label="去耦电容" value={cap} onChange={setCap} min={NONE} max={10e-6} log format={(v) => (v < NONE * 1.1 ? "不装" : formatSI(v, "F"))} />
-        <SliderField label="走线电感" value={l} onChange={setL} min={1e-9} max={30e-9} log unit="H" />
-        <SliderField label="脉冲电流" value={amp} onChange={setAmp} min={0.01} max={0.3} step={0.01} unit="A" color={trace.current} />
+        <SliderField label={t.capSlider} value={cap} onChange={setCap} min={NONE} max={10e-6} log format={(v) => (v < NONE * 1.1 ? t.none : formatSI(v, "F"))} />
+        <SliderField label={t.traceSlider} value={l} onChange={setL} min={1e-9} max={30e-9} log unit="H" />
+        <SliderField label={t.pulse} value={amp} onChange={setAmp} min={0.01} max={0.3} step={0.01} unit="A" color={trace.current} />
       </LabControls>
       <LabReadouts>
-        <Readout label="最低电压" value={formatSI(min, "V")} color={trace.voltage} />
-        <Readout label="最大跌落" value={formatSI(drop, "V")} sub={`3.3 V 的 ${percent(share, 1)}`} />
-        <Readout label="一次抽走的电荷 Q" value={formatSI(charge, "C")} sub={<Tex>{String.raw`${tex.si(amp, "A")} \times 42\,\mathrm{ns}`}</Tex>} />
-        <Readout label={<>粗估 <Tex>{"Q/C"}</Tex></>} value={none ? "没有电容" : formatSI(charge / c, "V")} sub="只靠电容供电时的跌落" />
+        <Readout label={t.min} value={formatSI(min, "V")} color={trace.voltage} />
+        <Readout label={t.drop} value={formatSI(drop, "V")} sub={t.ofRail(percent(share, 1))} />
+        <Readout label={t.charge} value={formatSI(charge, "C")} sub={<Tex>{String.raw`${tex.si(amp, "A")} \times 42\,\mathrm{ns}`}</Tex>} />
+        <Readout label={<>{t.rough} <Tex>{"Q/C"}</Tex></>} value={none ? t.noCap : formatSI(charge / c, "V")} sub={t.capOnly} />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>

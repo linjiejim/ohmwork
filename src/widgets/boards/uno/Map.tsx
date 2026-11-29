@@ -18,6 +18,15 @@ const COPY = {
     headers: "排针",
     blocks: { power: "电源", serial: "USB 转串口", reset: "自动复位", mcu: "主芯片", led: "L 灯" },
   },
+  en: {
+    title: "The whole board: click a block to jump to it",
+    hint: "Taken apart, an Uno is just these few blocks. Each one gets a tick once you've read it.",
+    label: "Block diagram of the Arduino Uno: power from the DC jack and the USB port goes through the power switchover to the main chip; the serial lines and auto-reset run between the USB-to-serial chip and the main chip; the main chip drives the L LED and the headers",
+    dc: "DC jack",
+    usb: "USB port",
+    headers: "Headers",
+    blocks: { power: "Power", serial: "USB-to-serial", reset: "Auto-reset", mcu: "Main chip", led: "L LED" },
+  },
 }
 
 export function UnoMap() {

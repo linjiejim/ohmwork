@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useCopy } from "@/i18n/react"
 import {
   Chip,
   ControlField,
@@ -31,6 +32,81 @@ import {
 import { smoothNoise } from "./shared"
 
 type Mode = "up" | "down" | "float"
+
+const COPY = {
+  zh: {
+    up: "上拉",
+    down: "下拉",
+    float: "悬空",
+    floatPressed: "按住时，按键把引脚接到地，读到确定的 0。可是一松手，引脚又没人管了。",
+    floatReleased: "引脚悬空：没有任何东西决定它的电压，周围一点点干扰就能让读数在 0 和 1 之间乱跳。程序会以为有人在乱按按键。",
+    wasted: (i: string) => `读数没问题，但电阻太小：只要按住，就有 ${i} 白白从电源流到地。`,
+    pressed: (up: boolean, bit: number, i: string) => `按下时，按键把引脚直接接到${up ? "地" : " 3.3 V"}，读到 ${bit}。电阻上流过 ${i}，小到可以不管。`,
+    tooLarge: (r: string, wobble: string, up: boolean) => `电阻太大：假设附近的干扰往引脚上耦合约 2 μA 的电流，它在 ${r} 上就是 ${wobble} V 的波动，${up ? "高" : "低"}电平已经靠不住。`,
+    large: (bit: number, r: string, wobble: string) => `松开时读到 ${bit}，但 ${r} 已经偏大：同样的干扰在它上面有 ${wobble} V 的波动，再大就会读错。`,
+    released: (name: string, up: boolean, bit: number) => `松开时，${name}电阻把引脚拉到 ${up ? "3.3 V" : "0 V"}，读到 ${bit}。输入引脚几乎不取电流，电阻上没有压降。`,
+    title: "按键、上拉与下拉",
+    hint: "换三种接法，按下按键再松开，看引脚电压和单片机读到的值。再把电阻拖到两头试试。",
+    circuit: "按键接在单片机输入引脚上，配上拉或下拉电阻",
+    nothing: "什么都没接",
+    resistor: (name: string) => `${name}电阻`,
+    release: "松开按键",
+    press: "按下按键",
+    button: "按键",
+    reads: (bit: number) => `读到 ${bit}`,
+    mcu: "单片机",
+    time: "时间 (s)",
+    pinAxis: "引脚电压 (V)",
+    pin: "引脚电压",
+    vih: "高于 2.31 V 才算 1",
+    vil: "低于 0.99 V 才算 0",
+    wiring: "引脚外面怎么接",
+    hold: "按住按键",
+    holdHint: "也可以直接点图里的按键",
+    r: "电阻阻值",
+    read: "单片机读到",
+    stable: "稳定",
+    unreliable: "不可靠",
+    current: "电阻上的电流",
+    onlyHeld: "只在按住时流过",
+  },
+  en: {
+    up: "Pull-up",
+    down: "Pull-down",
+    float: "Floating",
+    floatPressed: "While you hold it, the button connects the pin to ground and it reads a solid 0. But as soon as you let go, nothing is in charge of the pin again.",
+    floatReleased: "The pin is floating: nothing sets its voltage, and the slightest interference makes the reading jump between 0 and 1. The program will think someone is pressing the button at random.",
+    wasted: (i: string) => `The reading is fine, but the resistor is too small: as long as the button is held, ${i} flows from the supply to ground for nothing.`,
+    pressed: (up: boolean, bit: number, i: string) => `When pressed, the button connects the pin straight to ${up ? "ground" : "3.3 V"} and it reads ${bit}. The resistor carries ${i}, small enough to ignore.`,
+    tooLarge: (r: string, wobble: string, up: boolean) => `The resistor is too large: suppose nearby interference couples about 2 μA into the pin. Across ${r} that's ${wobble} V of wobble, and the ${up ? "high" : "low"} level can no longer be trusted.`,
+    large: (bit: number, r: string, wobble: string) => `Released, it reads ${bit}, but ${r} is already on the large side: the same interference makes ${wobble} V of wobble across it. Any larger and it will misread.`,
+    released: (_name: string, up: boolean, bit: number) => `Released, the ${up ? "pull-up" : "pull-down"} resistor pulls the pin to ${up ? "3.3 V" : "0 V"} and it reads ${bit}. The input pin draws almost no current, so there's no drop across the resistor.`,
+    title: "Buttons, pull-ups and pull-downs",
+    hint: "Try the three wirings. Press the button and let go, and watch the pin voltage and what the microcontroller reads. Then drag the resistor to both ends.",
+    circuit: "A button on a microcontroller input pin, with a pull-up or pull-down resistor",
+    nothing: "Nothing connected",
+    resistor: (name: string) => name,
+    release: "Release the button",
+    press: "Press the button",
+    button: "Button",
+    reads: (bit: number) => `Reads ${bit}`,
+    mcu: "MCU",
+    time: "Time (s)",
+    pinAxis: "Pin voltage (V)",
+    pin: "Pin voltage",
+    vih: "Counts as 1 above 2.31 V",
+    vil: "Counts as 0 below 0.99 V",
+    wiring: "What the pin is wired to",
+    hold: "Hold the button",
+    holdHint: "You can also click the button in the circuit",
+    r: "Resistance",
+    read: "MCU reads",
+    stable: "Stable",
+    unreliable: "Unreliable",
+    current: "Current in the resistor",
+    onlyHeld: "Only while the button is held",
+  },
+}
 
 const VDD = 3.3
 /** CMOS input thresholds: above 0.7·VDD is surely 1, below 0.3·VDD surely 0. */
@@ -65,6 +141,7 @@ export function PullResistorLab() {
   const [r, setR] = React.useState(10000)
   const playback = usePlayback()
   const t = useTime(playback.playing)
+  const tt = useCopy(COPY)
 
   // the last second of pin voltage; x is "seconds ago"
   const points: [number, number][] = []
@@ -86,34 +163,35 @@ export function PullResistorLab() {
   const hasR = mode !== "float"
   const i = hasR && pressed ? VDD / r : 0
   const wobble = r * I_NOISE
-  const name = mode === "up" ? "上拉" : "下拉"
+  const name = mode === "up" ? tt.up : tt.down
+  const up = mode === "up"
 
   let tone: "neutral" | "good" | "warn" | "bad" = "neutral"
   let note: string
   if (mode === "float") {
     if (pressed) {
       tone = "warn"
-      note = "按住时，按键把引脚接到地，读到确定的 0。可是一松手，引脚又没人管了。"
+      note = tt.floatPressed
     } else {
       tone = "bad"
-      note = "引脚悬空：没有任何东西决定它的电压，周围一点点干扰就能让读数在 0 和 1 之间乱跳。程序会以为有人在乱按按键。"
+      note = tt.floatReleased
     }
   } else if (pressed) {
     if (i > 0.002) {
       tone = "warn"
-      note = `读数没问题，但电阻太小：只要按住，就有 ${formatSI(i, "A")} 白白从电源流到地。`
+      note = tt.wasted(formatSI(i, "A"))
     } else {
-      note = `按下时，按键把引脚直接接到${mode === "up" ? "地" : " 3.3 V"}，读到 ${bit}。电阻上流过 ${formatSI(i, "A")}，小到可以不管。`
+      note = tt.pressed(up, bit, formatSI(i, "A"))
     }
   } else if (wobble > VIL) {
     tone = "bad"
-    note = `电阻太大：假设附近的干扰往引脚上耦合约 2 μA 的电流，它在 ${formatSI(r, "Ω")} 上就是 ${fixed(wobble, 2)} V 的波动，${mode === "up" ? "高" : "低"}电平已经靠不住。`
+    note = tt.tooLarge(formatSI(r, "Ω"), fixed(wobble, 2), up)
   } else if (wobble > 0.3) {
     tone = "warn"
-    note = `松开时读到 ${bit}，但 ${formatSI(r, "Ω")} 已经偏大：同样的干扰在它上面有 ${fixed(wobble, 2)} V 的波动，再大就会读错。`
+    note = tt.large(bit, formatSI(r, "Ω"), fixed(wobble, 2))
   } else {
     tone = "good"
-    note = `松开时，${name}电阻把引脚拉到 ${mode === "up" ? "3.3 V" : "0 V"}，读到 ${bit}。输入引脚几乎不取电流，电阻上没有压降。`
+    note = tt.released(name, up, bit)
   }
 
   /*
@@ -129,8 +207,8 @@ export function PullResistorLab() {
 
   return (
     <Lab
-      title="按键、上拉与下拉"
-      hint="换三种接法，按下按键再松开，看引脚电压和单片机读到的值。再把电阻拖到两头试试。"
+      title={tt.title}
+      hint={tt.hint}
       actions={<PlayButton playback={playback} />}
       onReset={() => {
         setMode("up")
@@ -140,18 +218,18 @@ export function PullResistorLab() {
     >
       <LabStage>
         <div className="grid items-center gap-x-6 gap-y-4 @xl:grid-cols-[auto_minmax(0,1fr)]">
-          <Schematic width={250} height={180} label="按键接在单片机输入引脚上，配上拉或下拉电阻">
+          <Schematic width={250} height={180} label={tt.circuit}>
             {hasR ? (
               <Rail x={80} y={30} label="3.3 V" />
             ) : (
               <Label x={80} y={56} muted>
-                什么都没接
+                {tt.nothing}
               </Label>
             )}
-            {hasR && <Resistor x={80} y={resistorY} rot={90} label={`${name}电阻`} value={formatSI(r, "Ω")} labelSide="left" />}
-            <Switch x={80} y={buttonY} rot={90} closed={pressed} onClick={toggle} ariaLabel={pressed ? "松开按键" : "按下按键"} />
+            {hasR && <Resistor x={80} y={resistorY} rot={90} label={tt.resistor(name)} value={formatSI(r, "Ω")} labelSide="left" />}
+            <Switch x={80} y={buttonY} rot={90} closed={pressed} onClick={toggle} ariaLabel={pressed ? tt.release : tt.press} />
             <Label x={64} y={buttonY + 4.5} anchor="end">
-              按键
+              {tt.button}
             </Label>
             <Ground x={80} y={150} />
             <Wire points={[[80, 90], [151, 90]]} />
@@ -163,44 +241,44 @@ export function PullResistorLab() {
             </Label>
             <Chip x={200} y={90} w={70} h={70} left={["GPIO"]} />
             <Label x={200} y={77} weight={600}>
-              读到 {bit}
+              {tt.reads(bit)}
             </Label>
             <Label x={200} y={114} muted>
-              单片机
+              {tt.mcu}
             </Label>
           </Schematic>
           <Plot
             height={200}
-            x={{ min: -WINDOW, max: 0, label: "时间 (s)", ticks: [-1, -0.75, -0.5, -0.25, 0] }}
-            y={{ min: -0.3, max: 3.7, label: "引脚电压 (V)", ticks: [0, 1, 2, 3] }}
-            series={[{ points, label: "引脚电压", color: trace.voltage }]}
+            x={{ min: -WINDOW, max: 0, label: tt.time, ticks: [-1, -0.75, -0.5, -0.25, 0] }}
+            y={{ min: -0.3, max: 3.7, label: tt.pinAxis, ticks: [0, 1, 2, 3] }}
+            series={[{ points, label: tt.pin, color: trace.voltage }]}
             lines={[
-              { y: VIH, label: "高于 2.31 V 才算 1" },
-              { y: VIL, label: "低于 0.99 V 才算 0" },
+              { y: VIH, label: tt.vih },
+              { y: VIL, label: tt.vil },
             ]}
           />
         </div>
       </LabStage>
       <LabControls columns={3}>
-        <ControlField label="引脚外面怎么接">
+        <ControlField label={tt.wiring}>
           <Segmented
-            aria-label="引脚外面怎么接"
+            aria-label={tt.wiring}
             value={mode}
             onValueChange={setMode}
             options={[
-              { value: "up", label: "上拉" },
-              { value: "down", label: "下拉" },
-              { value: "float", label: "悬空" },
+              { value: "up", label: tt.up },
+              { value: "down", label: tt.down },
+              { value: "float", label: tt.float },
             ]}
           />
         </ControlField>
-        <SwitchField label="按住按键" checked={pressed} onChange={setPressed} hint="也可以直接点图里的按键" />
-        <SliderField label="电阻阻值" value={r} onChange={setR} min={100} max={1e6} log snap="E12" unit="Ω" disabled={!hasR} />
+        <SwitchField label={tt.hold} checked={pressed} onChange={setPressed} hint={tt.holdHint} />
+        <SliderField label={tt.r} value={r} onChange={setR} min={100} max={1e6} log snap="E12" unit="Ω" disabled={!hasR} />
       </LabControls>
       <LabReadouts>
-        <Readout label="引脚电压" value={`${fixed(vNow, 2)} V`} color={trace.voltage} />
-        <Readout label="单片机读到" value={bit} sub={reliable ? "稳定" : "不可靠"} />
-        <Readout label="电阻上的电流" value={formatSI(i, "A")} color={trace.current} sub="只在按住时流过" />
+        <Readout label={tt.pin} value={`${fixed(vNow, 2)} V`} color={trace.voltage} />
+        <Readout label={tt.read} value={bit} sub={reliable ? tt.stable : tt.unreliable} />
+        <Readout label={tt.current} value={formatSI(i, "A")} color={trace.current} sub={tt.onlyHeld} />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>

@@ -33,7 +33,7 @@ const all = process.argv.includes("--all")
 
 // the brand mark (src/site/Shell.tsx BrandMark, public/favicon.svg)
 const WAVE = "M3.5 12H7L8.5 7.5L11.5 16.5L14.5 7.5L16 12H20.5"
-const LEVEL_TONE = { 入门: "#1a7f37", 基础: "#0969da", 进阶: "#8a5c00" }
+const LEVEL_TONE = { 入门: "#1a7f37", 基础: "#0969da", 进阶: "#8a5c00", Beginner: "#1a7f37", Core: "#0969da", Advanced: "#8a5c00" }
 const inter = fs.readFileSync(join(root, "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")).toString("base64")
 
 /** The faint picture on the right: the chapter's icon for its lessons, the tool's for a tool. */
@@ -54,7 +54,7 @@ function cardHtml(page) {
   const chips = meta
     .map((m) => (LEVEL_TONE[m] ? `<span class="level" style="--tone:${LEVEL_TONE[m]}">${esc(m)}</span>` : `<span>${esc(m)}</span>`))
     .join('<span class="dot">·</span>')
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>
+  return `<!doctype html><html lang="${page.locale === "en" ? "en" : "zh-CN"}"><head><meta charset="utf-8"><style>
 @font-face { font-family: "Inter Variable"; font-weight: 100 900; src: url(data:font/woff2;base64,${inter}) format("woff2"); }
 * { box-sizing: border-box; margin: 0; }
 html, body { width: 1200px; height: 630px; }

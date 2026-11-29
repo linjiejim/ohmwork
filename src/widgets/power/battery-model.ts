@@ -38,13 +38,39 @@ export function openCircuitVoltage(soc: number): number {
   return V_FULL
 }
 
-/** "2 小时 17 分钟", "36 分钟": a duration given in hours, the way people say it. */
-export function formatHours(hours: number): string {
-  if (!Number.isFinite(hours) || hours <= 0) return "0 分钟"
+/** The words formatHours puts around the numbers, in each language. */
+export interface DurationWords {
+  zero: string
+  underMinute: string
+  minutes: (m: number) => string
+  hours: (h: number) => string
+  hoursMinutes: (h: number, m: number) => string
+}
+
+export const DURATION: { zh: DurationWords; en: DurationWords } = {
+  zh: {
+    zero: "0 分钟",
+    underMinute: "不到 1 分钟",
+    minutes: (m) => `${m} 分钟`,
+    hours: (h) => `${h} 小时`,
+    hoursMinutes: (h, m) => `${h} 小时 ${m} 分钟`,
+  },
+  en: {
+    zero: "0 min",
+    underMinute: "under 1 min",
+    minutes: (m) => `${m} min`,
+    hours: (h) => `${h} h`,
+    hoursMinutes: (h, m) => `${h} h ${m} min`,
+  },
+}
+
+/** "2 小时 17 分钟", "36 分钟" ("2 h 17 min", "36 min"): a duration given in hours, the way people say it. */
+export function formatHours(hours: number, words: DurationWords): string {
+  if (!Number.isFinite(hours) || hours <= 0) return words.zero
   const total = Math.round(hours * 60)
-  if (total < 1) return "不到 1 分钟"
+  if (total < 1) return words.underMinute
   const h = Math.floor(total / 60)
   const m = total % 60
-  if (h === 0) return `${m} 分钟`
-  return m === 0 ? `${h} 小时` : `${h} 小时 ${m} 分钟`
+  if (h === 0) return words.minutes(m)
+  return m === 0 ? words.hours(h) : words.hoursMinutes(h, m)
 }

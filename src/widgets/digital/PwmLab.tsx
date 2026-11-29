@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useCopy } from "@/i18n/react"
 import { Capacitor, Ground, Junction, Lab, LabControls, LabNote, LabReadouts, LabStage, Label, Led, Plot, Port, Readout, Resistor, Schematic, SliderField, SwitchField, Tex, Wire, fixed, formatSI, prefersReducedMotion, trace, useTime } from "@/lab"
 
 /** High level of the PWM pin. */
@@ -32,12 +33,69 @@ function PwmLed({ duty, f }: { duty: number; f: number }) {
   return <Led x={180} y={40} color="red" brightness={brightness} label="LED" labelSide="bottom" />
 }
 
+const COPY = {
+  zh: {
+    title: "PWM 示波器",
+    hint: "拖占空比，看平均电压和 LED 亮度；把频率降到几十赫兹以下，LED 会真的闪起来。再打开 RC 滤波，看方波被抹成一条带纹波的直流。",
+    circuit: "单片机的 PWM 引脚经限流电阻点亮 LED，另一路经过 RC 低通滤波器输出平均电压",
+    pin: "PWM 引脚",
+    output: "输出",
+    time: "时间（自动量程）",
+    voltage: "电压 (V)",
+    average: "平均电压",
+    filtered: "RC 滤波后",
+    aria: "PWM 方波、它的平均电压，以及经过 RC 滤波后的电压",
+    duty: "占空比",
+    f: "PWM 频率",
+    rc: "加 RC 低通滤波",
+    rcHint: "10 kΩ + 1 μF，时间常数 10 ms",
+    period: "周期",
+    tOn: "高电平时间",
+    ripple: "滤波后的纹波",
+    pp: "峰峰值",
+    flicker: (f: string, on: string, off: string) => `${f} 太慢了：每次亮 ${on}、灭 ${off}，人眼看得出 LED 在一亮一灭。调光至少要用几百赫兹。`,
+    zero: "占空比 0%：引脚一直是低电平，LED 不亮，平均电压 0 V。",
+    full: (vh: number) => `占空比 100%：引脚一直是高电平，相当于直接接在 ${vh} V 上。`,
+    rippleBig: (period: string, ripple: string) => `滤波器的时间常数是 10 ms，PWM 的周期有 ${period}：电容来不及把方波抹平，纹波还有 ${ripple}。把频率调高试试。`,
+    rippleOk: (avg: string, ripple: string) => `滤波之后稳在 ${avg} V 附近，纹波只剩 ${ripple}。频率越高纹波越小：PWM 加 RC，就是一个简易的 DAC。`,
+    dimming: (on: string, off: string, duty: number) => `每个周期亮 ${on}、灭 ${off}，切换得足够快，眼睛只看到 ${duty}% 的平均亮度。`,
+  },
+  en: {
+    title: "PWM oscilloscope",
+    hint: "Drag the duty cycle and watch the average voltage and the LED's brightness. Lower the frequency below a few tens of hertz and the LED really blinks. Then turn on the RC filter and see the square wave smoothed into DC with some ripple.",
+    circuit: "A microcontroller's PWM pin lights an LED through a current-limiting resistor; a second path through an RC low-pass filter outputs the average voltage",
+    pin: "PWM pin",
+    output: "Output",
+    time: "Time (auto range)",
+    voltage: "Voltage (V)",
+    average: "Average voltage",
+    filtered: "After the RC filter",
+    aria: "The PWM square wave, its average voltage, and the voltage after the RC filter",
+    duty: "Duty cycle",
+    f: "PWM frequency",
+    rc: "Add an RC low-pass filter",
+    rcHint: "10 kΩ + 1 μF, time constant 10 ms",
+    period: "Period",
+    tOn: "High time",
+    ripple: "Ripple after filtering",
+    pp: "peak-to-peak",
+    flicker: (f: string, on: string, off: string) => `${f} is too slow: on for ${on}, off for ${off} each time, and the eye can see the LED blinking. Dimming needs at least a few hundred hertz.`,
+    zero: "Duty cycle 0%: the pin stays low, the LED is off, and the average voltage is 0 V.",
+    full: (vh: number) => `Duty cycle 100%: the pin stays high, as if connected straight to ${vh} V.`,
+    rippleBig: (period: string, ripple: string) =>
+      `The filter's time constant is 10 ms and the PWM period is ${period}: the capacitor can't smooth out the square wave in time, and ${ripple} of ripple is left. Try a higher frequency.`,
+    rippleOk: (avg: string, ripple: string) => `After filtering it holds near ${avg} V, with only ${ripple} of ripple left. The higher the frequency, the smaller the ripple: PWM plus RC is a simple DAC.`,
+    dimming: (on: string, off: string, duty: number) => `On for ${on} and off for ${off} each period, switching fast enough that the eye sees only the average brightness, ${duty}%.`,
+  },
+}
+
 /**
  * PWM on a scope: duty cycle sets the average, frequency sets how fast it
  * repeats. An LED shows the average as brightness; an optional RC low-pass
  * turns it into a real (rippling) analog voltage.
  */
 export function PwmLab() {
+  const t = useCopy(COPY)
   const [dutyPct, setDutyPct] = React.useState(INITIAL.duty)
   const [f, setF] = React.useState(INITIAL.f)
   const [rc, setRc] = React.useState(INITIAL.rc)
@@ -87,8 +145,8 @@ export function PwmLab() {
 
   return (
     <Lab
-      title="PWM 示波器"
-      hint="拖占空比，看平均电压和 LED 亮度；把频率降到几十赫兹以下，LED 会真的闪起来。再打开 RC 滤波，看方波被抹成一条带纹波的直流。"
+      title={t.title}
+      hint={t.hint}
       onReset={() => {
         setDutyPct(INITIAL.duty)
         setF(INITIAL.f)
@@ -101,9 +159,9 @@ export function PwmLab() {
             PWM pin (20, 40) → 330 Ω (70…130, 40) → LED (150…210, 40) → ground at (236, 56).
             Filter branch from (44, 40): down to 10 kΩ (70…130, 110) → output node (160, 110) → 1 μF down to ground at (160, 170).
           */}
-          <Schematic width={260} height={192} label="单片机的 PWM 引脚经限流电阻点亮 LED，另一路经过 RC 低通滤波器输出平均电压">
+          <Schematic width={260} height={192} label={t.circuit}>
             <Label x={12} y={26} anchor="start" muted>
-              PWM 引脚
+              {t.pin}
             </Label>
             <Wire points={[[20, 40], [70, 40]]} current={iLed} scale={0.01} />
             <Wire points={[[130, 40], [150, 40]]} current={iLed} scale={0.01} />
@@ -119,54 +177,54 @@ export function PwmLab() {
               <Resistor x={100} y={110} value="10 kΩ" />
               <Capacitor x={160} y={140} rot={90} value="1 μF" />
               <Ground x={160} y={170} />
-              <Port x={200} y={110} label="输出" color={rc ? trace.second : undefined} />
+              <Port x={200} y={110} label={t.output} color={rc ? trace.second : undefined} />
             </g>
             <Port x={20} y={40} color={trace.voltage} />
           </Schematic>
           <Plot
             height={240}
-            x={{ min: 0, max: span, label: "时间（自动量程）", format: (v) => formatSI(v, "s") }}
-            y={{ min: 0, max: 5.5, label: "电压 (V)", ticks: [0, 1, 2, 3, 4, 5] }}
+            x={{ min: 0, max: span, label: t.time, format: (v) => formatSI(v, "s") }}
+            y={{ min: 0, max: 5.5, label: t.voltage, ticks: [0, 1, 2, 3, 4, 5] }}
             series={[
-              { points: waves.square, label: "PWM 引脚", color: trace.voltage, step: true },
+              { points: waves.square, label: t.pin, color: trace.voltage, step: true },
               {
                 points: [
                   [0, vAvg],
                   [span, vAvg],
                 ],
-                label: "平均电压",
+                label: t.average,
                 color: trace.good,
                 dashed: true,
               },
-              ...(rc ? [{ points: waves.filtered, label: "RC 滤波后", color: trace.second }] : []),
+              ...(rc ? [{ points: waves.filtered, label: t.filtered, color: trace.second }] : []),
             ]}
-            ariaLabel="PWM 方波、它的平均电压，以及经过 RC 滤波后的电压"
+            ariaLabel={t.aria}
           />
         </div>
       </LabStage>
       <LabControls columns={3}>
-        <SliderField label="占空比" value={dutyPct} onChange={setDutyPct} min={0} max={100} step={1} unit="%" color={trace.voltage} />
-        <SliderField label="PWM 频率" value={f} onChange={setF} min={1} max={50000} log unit="Hz" />
-        <SwitchField label="加 RC 低通滤波" checked={rc} onChange={setRc} hint="10 kΩ + 1 μF，时间常数 10 ms" />
+        <SliderField label={t.duty} value={dutyPct} onChange={setDutyPct} min={0} max={100} step={1} unit="%" color={trace.voltage} />
+        <SliderField label={t.f} value={f} onChange={setF} min={1} max={50000} log unit="Hz" />
+        <SwitchField label={t.rc} checked={rc} onChange={setRc} hint={t.rcHint} />
       </LabControls>
       <LabReadouts>
-        <Readout label="平均电压" value={`${fixed(vAvg, 2)} V`} sub={<Tex>{String.raw`${dutyPct}\% \times ${VH}\,\mathrm{V}`}</Tex>} color={trace.good} />
-        <Readout label="周期" value={formatSI(period, "s")} />
-        <Readout label="高电平时间" value={formatSI(tOn, "s")} color={trace.voltage} />
-        {rc && <Readout label="滤波后的纹波" value={formatSI(ripple, "V")} sub="峰峰值" color={trace.second} />}
+        <Readout label={t.average} value={`${fixed(vAvg, 2)} V`} sub={<Tex>{String.raw`${dutyPct}\% \times ${VH}\,\mathrm{V}`}</Tex>} color={trace.good} />
+        <Readout label={t.period} value={formatSI(period, "s")} />
+        <Readout label={t.tOn} value={formatSI(tOn, "s")} color={trace.voltage} />
+        {rc && <Readout label={t.ripple} value={formatSI(ripple, "V")} sub={t.pp} color={trace.second} />}
       </LabReadouts>
       <LabNote tone={flicker || (rc && ripple > 0.5) ? "warn" : rc && duty > 0 && duty < 1 ? "good" : "neutral"}>
         {flicker
-          ? `${formatSI(f, "Hz")} 太慢了：每次亮 ${formatSI(tOn, "s")}、灭 ${formatSI(period - tOn, "s")}，人眼看得出 LED 在一亮一灭。调光至少要用几百赫兹。`
+          ? t.flicker(formatSI(f, "Hz"), formatSI(tOn, "s"), formatSI(period - tOn, "s"))
           : duty <= 0
-            ? "占空比 0%：引脚一直是低电平，LED 不亮，平均电压 0 V。"
+            ? t.zero
             : duty >= 1
-              ? `占空比 100%：引脚一直是高电平，相当于直接接在 ${VH} V 上。`
+              ? t.full(VH)
               : rc
                 ? ripple > 0.5
-                  ? `滤波器的时间常数是 10 ms，PWM 的周期有 ${formatSI(period, "s")}：电容来不及把方波抹平，纹波还有 ${formatSI(ripple, "V")}。把频率调高试试。`
-                  : `滤波之后稳在 ${fixed(vAvg, 2)} V 附近，纹波只剩 ${formatSI(ripple, "V")}。频率越高纹波越小：PWM 加 RC，就是一个简易的 DAC。`
-                : `每个周期亮 ${formatSI(tOn, "s")}、灭 ${formatSI(period - tOn, "s")}，切换得足够快，眼睛只看到 ${dutyPct}% 的平均亮度。`}
+                  ? t.rippleBig(formatSI(period, "s"), formatSI(ripple, "V"))
+                  : t.rippleOk(fixed(vAvg, 2), formatSI(ripple, "V"))
+                : t.dimming(formatSI(tOn, "s"), formatSI(period - tOn, "s"), dutyPct)}
       </LabNote>
     </Lab>
   )

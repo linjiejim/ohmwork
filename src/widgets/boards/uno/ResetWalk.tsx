@@ -54,6 +54,46 @@ const COPY = {
       },
     ],
   },
+  en: {
+    title: "Auto-reset: one 100 nF capacitor",
+    hint: "Every time the computer opens the serial port, the 328P resets. Click “Next” to see how.",
+    label: "The Arduino Uno's auto-reset circuit: the 16U2's DTR goes through a 100 nF capacitor and the RESET-EN jumper to the 328P's RESET, which is pulled up to 5 V by 10 kΩ and has a clamp diode D2 and a reset button",
+    steps: [
+      { name: "Whole block", note: <>To upload a program to the 328P, you first have to reset it so it enters the short bootloader that runs at start-up. The Uno doesn't make you press the reset button: when the computer opens the serial port, the 16U2 pulls DTR low, and that edge passes through a capacitor to the 328P's RESET pin.</> },
+      {
+        name: "DTR falls",
+        note: (
+          <>
+            C5, 100 nF, blocks DC and lets only “changes” through. The moment DTR jumps from 5 V to 0, the voltage across the <Concept to="components/capacitors">capacitor</Concept> can't change that fast, so RESET is dragged down near 0 V along with it, and the 328P resets.
+          </>
+        ),
+      },
+      {
+        name: "It comes back on its own",
+        note: (
+          <>
+            RN1D, 10 kΩ, pulls RESET toward 5 V while charging C5, with a <Concept to="components/capacitors">time constant</Concept> of 10 kΩ × 100 nF = 1 ms. A few milliseconds later RESET is high again, and the 328P starts in the bootloader, waiting to receive a program. It doesn't matter if DTR stays low: the capacitor passes only changes.
+          </>
+        ),
+      },
+      {
+        name: "D2 clamps",
+        note: (
+          <>
+            When the serial port closes, DTR jumps from 0 back to 5 V, which by the same token pushes RESET above 5 V, up to nearly 10 V. D2 clamps it at 5 V plus one <Concept to="semiconductors/diodes">diode</Concept> drop, protecting the RESET pin.
+          </>
+        ),
+      },
+      {
+        name: "Reset button and RESET-EN",
+        note: (
+          <>
+            The reset button connects RESET straight to ground, in parallel with the capacitor path; whichever pulls it low first does the job. RESET-EN is a trace on the board that you can cut: once it's cut, opening the serial monitor no longer restarts the program, and to undo it later, solder the two pads together.
+          </>
+        ),
+      },
+    ],
+  },
 }
 
 const TAGS: string[][] = [[], ["dtr", "cap", "mcu"], ["pull", "cap", "mcu"], ["clamp"], ["button", "jumper"]]

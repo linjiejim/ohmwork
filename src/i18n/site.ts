@@ -23,6 +23,9 @@ const zh = {
     signIn: "登录同步进度",
     offline: "离线",
     language: "语言",
+    /** Shown once, in Chinese, to a reader on an English page whose browser prefers Chinese. */
+    alsoIn: "这门课有中文版",
+    switchTo: "切换到中文",
   },
   search: { placeholder: "搜索课程、工具和术语", label: "搜索", lessons: "课程", pages: "页面", tools: "工具", terms: "术语" },
   lesson: {
@@ -149,6 +152,8 @@ const en: SiteText = {
     signIn: "Sign in to sync progress",
     offline: "Offline",
     language: "Language",
+    alsoIn: "This course is also in English",
+    switchTo: "Switch to English",
   },
   search: { placeholder: "Search lessons, tools and terms", label: "Search", lessons: "Lessons", pages: "Pages", tools: "Tools", terms: "Terms" },
   lesson: {

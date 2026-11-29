@@ -1,7 +1,29 @@
+import { useCopy } from "@/i18n/react"
 import { Diode, Ground, Junction, Meter, Mosfet, Port, Rail, Resistor, Schematic, Wire } from "@/lab"
+
+const COPY = {
+  zh: {
+    circuit: "N 沟道 MOSFET 低边开关驱动电机：栅极串联电阻、下拉电阻和续流二极管",
+    motor: "电机",
+    diodeName: "续流",
+    diodeValue: "二极管",
+    pullDown: "下拉",
+    pin: "引脚",
+  },
+  en: {
+    circuit: "An N-channel MOSFET low-side switch driving a motor, with a gate series resistor, a pull-down resistor and a flyback diode",
+    motor: "Motor",
+    /* Only 43 px from the label to the right edge: "Flyback" (48 px) would be cut off, so the drawing just says "Diode"; the lesson text names it. */
+    diodeName: "Diode",
+    diodeValue: "",
+    pullDown: "Pull-down",
+    pin: "Pin",
+  },
+}
 
 /** Static picture: the usual N-MOS low-side switch for a motor, with gate resistor, pull-down and flyback diode. */
 export function MosfetGateFigure() {
+  const t = useCopy(COPY)
   /*
    * N-MOS (210,120): gate (180,120), drain (224,90), source (224,150).
    * Motor (224,60) vertical: terminals (224,30) / (224,90). Rail at (224,30).
@@ -10,7 +32,7 @@ export function MosfetGateFigure() {
    * Pull-down (165,160) vertical: terminals (165,130) / (165,190), from the gate node (165,120) to the ground wire y = 190.
    */
   return (
-    <Schematic width={330} height={216} label="N 沟道 MOSFET 低边开关驱动电机：栅极串联电阻、下拉电阻和续流二极管">
+    <Schematic width={330} height={216} label={t.circuit}>
       <Wire points={[[60, 120], [90, 120]]} />
       <Wire points={[[150, 120], [180, 120]]} />
       <Wire points={[[165, 120], [165, 130]]} />
@@ -23,13 +45,13 @@ export function MosfetGateFigure() {
       <Junction x={224} y={30} />
       <Junction x={224} y={90} />
       <Rail x={224} y={30} label="12 V" />
-      <Meter x={224} y={60} rot={90} letter="M" label="电机" labelSide="left" />
-      <Diode x={270} y={60} rot={270} label="续流" value="二极管" />
+      <Meter x={224} y={60} rot={90} letter="M" label={t.motor} labelSide="left" />
+      <Diode x={270} y={60} rot={270} label={t.diodeName} value={t.diodeValue} />
       <Mosfet x={210} y={120} label="N-MOS" />
       <Ground x={224} y={190} />
       <Resistor x={120} y={120} label="Rg" value="100 Ω" />
-      <Resistor x={165} y={160} rot={90} label="下拉" value="10 kΩ" labelSide="left" />
-      <Port x={60} y={120} label="引脚" side="left" />
+      <Resistor x={165} y={160} rot={90} label={t.pullDown} value="10 kΩ" labelSide="left" />
+      <Port x={60} y={120} label={t.pin} side="left" />
     </Schematic>
   )
 }

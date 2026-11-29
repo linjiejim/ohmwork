@@ -40,6 +40,34 @@ const COPY = {
       },
     ],
   },
+  en: {
+    title: "USB-to-serial: the second microcontroller on the board",
+    hint: "The 328P doesn't speak USB. Click “Next” to see how the computer's USB becomes serial it understands.",
+    label: "The Arduino Uno's USB-to-serial circuit: the USB data lines go through 22 Ω resistors to an ATmega16U2, which has its own 16 MHz crystal; its TX and RX go through 1 kΩ resistors to the 328P's D0 and D1, and DTR goes to the auto-reset circuit",
+    usb: ["D+", "D−"],
+    d0: "→ 328P D0",
+    d1: "← 328P D1",
+    dtr: "→ auto-reset",
+    steps: [
+      { name: "Whole block", note: <>The ATmega328P only speaks <Concept to="mcu/uart">serial</Concept>, not USB. The Uno adds a separate ATmega16U2 just to translate the computer's USB into serial. It's a microcontroller too, running firmware written by Arduino.</> },
+      {
+        name: "USB comes in",
+        note: <>USB's D+ and D− each pass a 22 Ω resistor before reaching the 16U2, to match the line impedance and reduce reflections; see <Concept to="rf/transmission-lines">Transmission lines and matching</Concept>. Next to the connector are two ESD protection parts (Z1, Z2) that drain the static from your fingers first.</>,
+      },
+      {
+        name: "Its own clock",
+        note: <>USB has strict timing, so the 16U2 uses a 16 MHz <Concept to="analog/oscillators-555">crystal</Concept> with a 22 pF load capacitor on each side (left out of the drawing). The 328P side uses a less accurate ceramic resonator, which is good enough for serial.</>,
+      },
+      {
+        name: "Two serial lines",
+        note: <>The 16U2's TX goes to the 328P's RX (D0), and its RX to TX (D1), each through a 1 kΩ resistor. That's why D0 and D1 are taken: an external module driving D0 hard overpowers the 16U2 behind its 1 kΩ, and uploads fail. The TX and RX LEDs on the board are driven by the 16U2 too, and blink only when there's data on the USB serial link.</>,
+      },
+      {
+        name: "DTR",
+        note: <>When the computer opens the serial port, the 16U2 pulls DTR low. This line goes to the auto-reset circuit in the next section: it's how the 328P gets reset before an upload.</>,
+      },
+    ],
+  },
 }
 
 const TAGS: string[][] = [[], ["usb", "chip"], ["xtal", "chip"], ["serial", "chip"], ["dtr", "chip"]]

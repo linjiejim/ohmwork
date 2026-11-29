@@ -1,0 +1,102 @@
+import { DiodeCurveLab } from "@/widgets/semiconductors/DiodeCurveLab"
+
+Resistors, capacitors and inductors don't care which way round they go: flip one and the circuit works the same. A **diode** is different: it lets current through in only one direction. The “Ohm's law” lesson said it “isn't a linear component”; this lesson pins it down: when it conducts, how much voltage it drops once it does, and how many volts it can take the other way.
+
+## A one-way valve for current
+
+A diode is made of two kinds of semiconductor joined together, and the boundary between them is called the **PN junction**. Leave the physics aside for now; thinking of it as a one-way valve in a water pipe is enough: push the right way hard enough and the valve opens; push the wrong way and the harder you push, the tighter it shuts.
+
+It has two pins: the **anode** (A) and the **cathode** (K). Current can flow only from the anode to the cathode.
+
+- The triangle in the symbol is an arrow pointing the way current can flow; the bar at the arrow's tip is the cathode.
+- On the part itself, the end with a printed band or white line is the cathode.
+- With the anode at a higher voltage than the cathode, the diode is **forward-biased** and conducts; the other way round, it's **reverse-biased** and off.
+
+## The I–V curve: an exponential
+
+<DiodeCurveLab />
+
+You can read three things from the graph:
+
+- **There's a threshold.** Below about 0.5 V forward, a silicon diode's current is too small to see on the graph.
+- **Past the threshold it's very steep.** About every extra 0.1 V multiplies the current by roughly 10. So whether 1 mA or 100 mA flows, the voltage across it stays between 0.6 and 0.8 V. This voltage is called the **forward voltage** $V_f$: estimate 0.7 V for silicon and 0.3 V for a **Schottky diode**.
+- **Almost nothing flows in reverse.** Only a tiny **leakage current** gets through (nA for silicon), and the entire supply voltage sits across the diode.
+
+The dashed line on the graph is called the **load line**: the voltages and currents that “supply plus resistor” can deliver. Where it crosses the diode's curve is the operating point the circuit actually sits at.
+
+## Working out the current when it conducts
+
+A diode doesn't obey Ohm's law, but the resistor in series with it does. Subtract $V_f$ from the supply voltage first, and the rest all goes to the resistor:
+
+$$
+I = \frac{V_S - V_f}{R}
+$$
+
+**Example:** a 5 V supply, a 330 Ω resistor and a silicon diode:
+
+$$
+I = \frac{5\ \text{V} - 0.7\ \text{V}}{330\ \Omega} \approx 13\ \text{mA}
+$$
+
+That matches the bench's starting reading. The diode's own heating is $P = V_f \times I$. At higher currents this loss adds up: a 1N4007 drops about 1 V at 1 A and dissipates 1 W; a Schottky with a 0.5 V drop halves the heat.
+
+<Quiz
+  question="A 3.3 V supply feeds a silicon diode (forward-biased) through a 1 kΩ resistor. Roughly what is the loop current?"
+  options={["3.3 mA", "2.6 mA", "0.7 mA"]}
+  answer={1}
+  explain="Subtract the diode's 0.7 V first: 2.6 V is left across the resistor, so the current is 2.6 V ÷ 1 kΩ = 2.6 mA."
+/>
+
+<Warn title="Never put a diode straight across a supply in the forward direction">
+With no resistor to limit it, the current once it conducts is limited only by what the supply can deliver, and the diode burns out instantly. There must always be a load or a resistor in the loop.
+</Warn>
+
+## Reverse: blocking and breakdown
+
+You can't keep raising the reverse voltage forever. Past the diode's **reverse voltage rating**, the PN junction **breaks down** and the current suddenly becomes very large. If nothing limits it, an ordinary diode overheats and burns out at once. When choosing a part, take a reverse voltage rating at least 1.5–2 times the highest reverse voltage in the circuit.
+
+One kind of diode is designed to work in the breakdown region: the Zener diode in the next lesson.
+
+## Key parameters and common parts
+
+| Parameter | Meaning | What to look for |
+| --- | --- | --- |
+| Forward voltage $V_f$ | The voltage across it when conducting | Lower means less heat; for low voltage and high current, pick a Schottky |
+| Maximum forward current $I_F$ | The average current it can carry continuously | Leave 2× margin over the actual current |
+| Reverse voltage rating $V_{RRM}$ | The highest voltage it can block | Leave 1.5–2× margin |
+| Reverse recovery time $t_{rr}$ | How long it takes to switch from conducting to off | For high-frequency uses like switching supplies, use a fast-recovery or Schottky diode |
+
+| Part | Type | Reverse voltage | Forward current | Traits |
+| --- | --- | --- | --- | --- |
+| 1N4148 | Silicon, small-signal switching | 100 V | About 0.15 A | Fast (about 4 ns); found all over signal circuits |
+| 1N4007 | Silicon, rectifier | 1000 V | 1 A | Cheap with a high voltage rating, but slow; only for mains-frequency rectifying and reverse protection |
+| SS14 | Schottky, SMD | 40 V | 1 A | About 0.5 V drop at 1 A, fast, fairly high leakage |
+
+<Tip title="Identifying a diode with a multimeter">
+Set the meter to diode mode, put the red probe on the anode and the black probe on the cathode: a silicon diode reads 0.5–0.7 (in volts), and a Schottky around 0.2. Swap the probes and the meter shows overload. If it conducts both ways or neither way, the diode is dead.
+</Tip>
+
+## Common uses
+
+| Use | How | Key point |
+| --- | --- | --- |
+| Rectifying | Let only one direction of AC through | Covered in detail in the “Rectifiers and filtering” lesson |
+| Reverse protection | In series at the power input | If the battery goes in backward, the diode blocks; the cost is losing one $V_f$, so a Schottky is common |
+| Flyback | Reverse-connected across a relay coil or motor | Gives the inductor's current somewhere to go at turn-off, as in the inductors lesson |
+| Clamping | From the signal line to the supply and to ground | Holds the signal between “ground − 0.7 V” and “supply + 0.7 V” to protect a chip pin |
+| Choosing between two supplies | A diode in series with each supply, cathodes joined | Whichever supply is higher powers the circuit; the other diode is reverse-biased, so neither feeds back into the other |
+
+<Quiz
+  question="USB's 5 V and a 3.7 V lithium cell each go through a Schottky diode (about 0.3 V drop), with the cathodes joined to power a circuit. What voltage does the circuit get, and which source powers it?"
+  options={["About 4.7 V, from USB", "About 3.4 V, from the battery", "About 8.1 V, the two added together"]}
+  answer={0}
+  explain="The USB side lifts the shared node to 5 − 0.3 = 4.7 V, higher than the battery's 3.7 V, so the battery's diode is reverse-biased and off. Unplug USB and the battery takes over automatically, giving about 3.4 V."
+/>
+
+## Summary
+
+- A diode is a one-way valve for current: current flows only from the anode to the cathode.
+- Its I–V curve is exponential, and once it conducts the drop is nearly fixed: about 0.7 V for silicon, about 0.3 V for a Schottky.
+- When it conducts, the series resistor sets the current: $I = (V_S - V_f) / R$.
+- In reverse only a tiny leakage current flows; past the reverse voltage rating it breaks down.
+- Choose by $V_f$, maximum forward current, reverse voltage rating and reverse recovery time.

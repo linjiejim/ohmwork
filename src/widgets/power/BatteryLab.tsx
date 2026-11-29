@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Lab, LabControls, LabNote, LabReadouts, LabStage, Plot, Readout, SliderField, fixed, formatSI, percent, sig, trace } from "@/lab"
-import { V_CUTOFF, formatHours, openCircuitVoltage } from "./battery-model"
+import { useCopy } from "@/i18n/react"
+import { DURATION, V_CUTOFF, formatHours, openCircuitVoltage } from "./battery-model"
 
 const STEPS = 400
 const CAPACITY_MAX = 5000
@@ -56,8 +57,63 @@ function discharge(capacity: number, current: number, r: number): Discharge {
   return { open, loaded, delivered, energy }
 }
 
+const COPY = {
+  zh: {
+    duration: DURATION.zh,
+    dead: (i: string, r: string, sag: string, cutoff: string) => `${i} 流过 ${r} 的内阻，压降就有 ${sag}。一接上负载，端电压立刻低于 ${cutoff} V 的截止电压，保护板会马上切断，一点电也放不出来。`,
+    early: (sag: string, share: string) => `内阻上的压降 ${sag} 让端电压提前碰到截止线，只放出了标称容量的 ${share}。剩下的电还在电池里，只是这么大的电流取不出来。`,
+    fast: (c: string, heat: string) => `${c}C 放电，超过了容量型电芯常见的 1C–2C 上限，要用动力型电芯才行。内阻发热 ${heat}，电池会明显发烫。`,
+    normal: (sag: string, heat: string, cutoff: string, share: string) => `带上负载后，端电压整体比空载低 ${sag}（内阻发热 ${heat}）。到 ${cutoff} V 截止时放出了标称容量的 ${share}。`,
+    title: "锂电池放电曲线",
+    hint: "加大负载电流或内阻，看端电压曲线怎么整体下沉，又在哪里提前碰到 3.0 V 截止线。",
+    xLabel: "已放出的容量 (mAh)",
+    yLabel: "电压 (V)",
+    open: "空载电压（开路）",
+    loaded: "带负载的端电压",
+    cutoff: (v: string) => `截止电压 ${v} V`,
+    current: "负载电流",
+    currentValue: (i: string, c: string) => `${i}（${c}C）`,
+    capacity: "电池容量",
+    r: "电池内阻",
+    runtime: "续航时间",
+    delivered: "放出的容量",
+    share: (p: string) => `标称容量的 ${p}`,
+    average: "平均电压",
+    energy: "放出的能量",
+    energySub: "平均电压 × 容量",
+  },
+  en: {
+    duration: DURATION.en,
+    dead: (i: string, r: string, sag: string, cutoff: string) =>
+      `${i} through the ${r} internal resistance drops ${sag}. As soon as the load is connected, the terminal voltage falls below the ${cutoff} V cut-off, the protection board disconnects at once, and no charge comes out at all.`,
+    early: (sag: string, share: string) =>
+      `The ${sag} drop across the internal resistance makes the terminal voltage hit the cut-off line early, so only ${share} of the rated capacity comes out. The rest is still in the battery; it just can't be drawn at this current.`,
+    fast: (c: string, heat: string) => `A ${c}C discharge is beyond the 1C–2C limit typical of high-capacity cells; you'd need a high-drain (power) cell. The internal resistance dissipates ${heat}, and the battery gets noticeably hot.`,
+    normal: (sag: string, heat: string, cutoff: string, share: string) =>
+      `Under load, the whole terminal voltage curve sits ${sag} below the no-load curve (the internal resistance dissipates ${heat}). By the ${cutoff} V cut-off, ${share} of the rated capacity has come out.`,
+    title: "Lithium cell discharge curve",
+    hint: "Increase the load current or the internal resistance and watch the terminal voltage curve sink, and where it hits the 3.0 V cut-off line early.",
+    xLabel: "Capacity drawn (mAh)",
+    yLabel: "Voltage (V)",
+    open: "No-load voltage (open circuit)",
+    loaded: "Terminal voltage under load",
+    cutoff: (v: string) => `Cut-off ${v} V`,
+    current: "Load current",
+    currentValue: (i: string, c: string) => `${i} (${c}C)`,
+    capacity: "Battery capacity",
+    r: "Internal resistance",
+    runtime: "Runtime",
+    delivered: "Capacity delivered",
+    share: (p: string) => `${p} of rated capacity`,
+    average: "Average voltage",
+    energy: "Energy delivered",
+    energySub: "average voltage × capacity",
+  },
+}
+
 /** A lithium-ion cell discharging into a constant-current load: terminal voltage against capacity drawn. */
 export function BatteryLab() {
+  const t = useCopy(COPY)
   const [current, setCurrent] = React.useState(1)
   const [capacity, setCapacity] = React.useState(2500)
   const [r, setR] = React.useState(0.08)
@@ -75,21 +131,21 @@ export function BatteryLab() {
   let note: string
   if (dead) {
     tone = "bad"
-    note = `${formatSI(current, "A")} 流过 ${formatSI(r, "Ω")} 的内阻，压降就有 ${formatSI(sag, "V")}。一接上负载，端电压立刻低于 ${fixed(V_CUTOFF, 1)} V 的截止电压，保护板会马上切断，一点电也放不出来。`
+    note = t.dead(formatSI(current, "A"), formatSI(r, "Ω"), formatSI(sag, "V"), fixed(V_CUTOFF, 1))
   } else if (fraction < 0.9) {
     tone = "warn"
-    note = `内阻上的压降 ${formatSI(sag, "V")} 让端电压提前碰到截止线，只放出了标称容量的 ${percent(fraction)}。剩下的电还在电池里，只是这么大的电流取不出来。`
+    note = t.early(formatSI(sag, "V"), percent(fraction))
   } else if (cRate > 2) {
     tone = "warn"
-    note = `${sig(cRate, 2)}C 放电，超过了容量型电芯常见的 1C–2C 上限，要用动力型电芯才行。内阻发热 ${formatSI(heat, "W")}，电池会明显发烫。`
+    note = t.fast(sig(cRate, 2), formatSI(heat, "W"))
   } else {
-    note = `带上负载后，端电压整体比空载低 ${formatSI(sag, "V")}（内阻发热 ${formatSI(heat, "W")}）。到 ${fixed(V_CUTOFF, 1)} V 截止时放出了标称容量的 ${percent(fraction)}。`
+    note = t.normal(formatSI(sag, "V"), formatSI(heat, "W"), fixed(V_CUTOFF, 1), percent(fraction))
   }
 
   return (
     <Lab
-      title="锂电池放电曲线"
-      hint="加大负载电流或内阻，看端电压曲线怎么整体下沉，又在哪里提前碰到 3.0 V 截止线。"
+      title={t.title}
+      hint={t.hint}
       onReset={() => {
         setCurrent(1)
         setCapacity(2500)
@@ -99,35 +155,35 @@ export function BatteryLab() {
       <LabStage>
         <Plot
           height={250}
-          x={{ min: 0, max: CAPACITY_MAX, label: "已放出的容量 (mAh)", ticks: [0, 1000, 2000, 3000, 4000, 5000], format: (v) => String(Math.round(v)) }}
-          y={{ min: 2.8, max: 4.4, label: "电压 (V)", format: (v) => fixed(v, 2) }}
+          x={{ min: 0, max: CAPACITY_MAX, label: t.xLabel, ticks: [0, 1000, 2000, 3000, 4000, 5000], format: (v) => String(Math.round(v)) }}
+          y={{ min: 2.8, max: 4.4, label: t.yLabel, format: (v) => fixed(v, 2) }}
           series={[
-            { points: sim.open, label: "空载电压（开路）", color: trace.ref, dashed: true, width: 1.5 },
-            { points: sim.loaded, label: "带负载的端电压", color: trace.voltage },
+            { points: sim.open, label: t.open, color: trace.ref, dashed: true, width: 1.5 },
+            { points: sim.loaded, label: t.loaded, color: trace.voltage },
           ]}
-          lines={[{ y: V_CUTOFF, label: `截止电压 ${fixed(V_CUTOFF, 1)} V`, color: trace.power }]}
+          lines={[{ y: V_CUTOFF, label: t.cutoff(fixed(V_CUTOFF, 1)), color: trace.power }]}
           markers={dead ? [] : [{ x: sim.delivered, y: V_CUTOFF, label: `${Math.round(sim.delivered)} mAh`, color: trace.voltage }]}
         />
       </LabStage>
       <LabControls columns={3}>
         <SliderField
-          label="负载电流"
+          label={t.current}
           value={current}
           onChange={setCurrent}
           min={0.05}
           max={10}
           log
           color={trace.current}
-          format={(v) => `${formatSI(v, "A")}（${sig(v / (capacity / 1000), 2)}C）`}
+          format={(v) => t.currentValue(formatSI(v, "A"), sig(v / (capacity / 1000), 2))}
         />
-        <SliderField label="电池容量" value={capacity} onChange={setCapacity} min={500} max={CAPACITY_MAX} step={100} format={(v) => `${Math.round(v)} mAh`} />
-        <SliderField label="电池内阻" value={r} onChange={setR} min={0.02} max={0.5} log unit="Ω" />
+        <SliderField label={t.capacity} value={capacity} onChange={setCapacity} min={500} max={CAPACITY_MAX} step={100} format={(v) => `${Math.round(v)} mAh`} />
+        <SliderField label={t.r} value={r} onChange={setR} min={0.02} max={0.5} log unit="Ω" />
       </LabControls>
       <LabReadouts>
-        <Readout label="续航时间" value={formatHours(hours)} />
-        <Readout label="放出的容量" value={`${Math.round(sim.delivered)} mAh`} sub={`标称容量的 ${percent(fraction)}`} />
-        <Readout label="平均电压" value={dead ? "—" : `${fixed(average, 2)} V`} color={trace.voltage} />
-        <Readout label="放出的能量" value={formatSI(sim.energy, "Wh")} sub="平均电压 × 容量" />
+        <Readout label={t.runtime} value={formatHours(hours, t.duration)} />
+        <Readout label={t.delivered} value={`${Math.round(sim.delivered)} mAh`} sub={t.share(percent(fraction))} />
+        <Readout label={t.average} value={dead ? "—" : `${fixed(average, 2)} V`} color={trace.voltage} />
+        <Readout label={t.energy} value={formatSI(sim.energy, "Wh")} sub={t.energySub} />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>

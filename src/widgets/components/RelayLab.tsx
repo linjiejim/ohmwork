@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useCopy } from "@/i18n/react"
 import {
   Battery,
   ControlField,
@@ -33,12 +34,78 @@ const TRAVEL = 0.12
 
 type Contact = "no" | "nc"
 
+const COPY = {
+  zh: {
+    title: "继电器：小电流控制大负载",
+    hint: "按住按键给线圈通电，看衔铁怎么动。再把灯改接到常闭触点试试。",
+    circuit: "左边是 5 V 电源、按键和继电器线圈组成的控制回路，右边是 12 V 电源、灯和继电器触点组成的被控回路，两个回路之间没有导线相连",
+    relay: "继电器",
+    release: "松开按键",
+    press: "按下按键",
+    button: "按键",
+    coil: "线圈",
+    lamp: "灯",
+    no: "常开",
+    nc: "常闭",
+    hold: "按住按键",
+    holdHint: "给线圈通电",
+    lampOn: "灯接在",
+    lampOnAria: "灯接在哪个触点",
+    noContact: "常开触点",
+    ncContact: "常闭触点",
+    coilCurrent: "线圈电流（控制侧）",
+    armature: "衔铁",
+    pulledIn: "吸合",
+    released: "释放",
+    lampCurrent: "灯的电流（负载侧）",
+    lit: "灯亮",
+    dark: "灯灭",
+    noPressed: (iCoil: string, vLoad: number, iLoad: string) =>
+      `按下按键：线圈流过约 ${iCoil}，磁力把衔铁吸过来，常开触点闭合，${vLoad} V 回路接通，灯里流过 ${iLoad}。两个回路之间没有一根导线相连。`,
+    noReleased: "按键松开：线圈没电，弹簧把衔铁拉回常闭一侧，常开触点断开，灯灭。",
+    ncPressed: "按下按键：衔铁被吸走，离开了常闭触点，灯灭。常闭的意思就是「平时接通，线圈通电才断开」。",
+    ncReleased: "线圈没电时，衔铁靠在常闭触点上，灯一直亮。需要「控制电路断电时负载也保持接通」的场合用它。",
+  },
+  en: {
+    title: "Relay: small current, big load",
+    hint: "Hold the button to energize the coil and watch the armature move. Then try wiring the lamp to the normally closed contact.",
+    circuit: "On the left, a control loop of a 5 V supply, a button and the relay coil; on the right, a switched loop of a 12 V supply, a lamp and the relay contacts. No wire connects the two loops",
+    relay: "Relay",
+    release: "Release the button",
+    press: "Press the button",
+    button: "Button",
+    coil: "Coil",
+    lamp: "Lamp",
+    no: "NO",
+    nc: "NC",
+    hold: "Hold the button",
+    holdHint: "Energizes the coil",
+    lampOn: "Lamp wired to",
+    lampOnAria: "Which contact the lamp is wired to",
+    noContact: "NO contact",
+    ncContact: "NC contact",
+    coilCurrent: "Coil current (control side)",
+    armature: "Armature",
+    pulledIn: "Pulled in",
+    released: "Released",
+    lampCurrent: "Lamp current (load side)",
+    lit: "Lamp on",
+    dark: "Lamp off",
+    noPressed: (iCoil: string, vLoad: number, iLoad: string) =>
+      `Button pressed: about ${iCoil} flows through the coil, the magnetic pull draws the armature over, the normally open contact closes, and the ${vLoad} V loop is complete, with ${iLoad} through the lamp. Not a single wire connects the two loops.`,
+    noReleased: "Button released: the coil has no current, a spring pulls the armature back to the normally closed side, the normally open contact opens, and the lamp goes out.",
+    ncPressed: "Button pressed: the armature is pulled away from the normally closed contact, and the lamp goes out. That's what normally closed means: “closed until the coil is energized”.",
+    ncReleased: "With the coil off, the armature rests on the normally closed contact and the lamp stays on. Use it where the load must stay on when the control circuit loses power.",
+  },
+}
+
 /**
  * A relay as two separate circuits: a 5 V loop that energises the coil, and a
  * 12 V loop switched by the contacts. Nothing but the magnetic pull on the
  * armature links them.
  */
 export function RelayLab() {
+  const t = useCopy(COPY)
   const [pressed, setPressed] = React.useState(false)
   const [contact, setContact] = React.useState<Contact>("no")
   /** Armature position: 0 resting on the normally-closed contact, 1 pulled onto the normally-open one. */
@@ -61,8 +128,8 @@ export function RelayLab() {
 
   return (
     <Lab
-      title="继电器：小电流控制大负载"
-      hint="按住按键给线圈通电，看衔铁怎么动。再把灯改接到常闭触点试试。"
+      title={t.title}
+      hint={t.hint}
       onReset={() => {
         setPressed(false)
         setContact("no")
@@ -77,10 +144,10 @@ export function RelayLab() {
           lamp (225,40) from (195,40) to (255,40); battery (270,110) + (270,80) − (270,140).
           The two loops share no wire: the left one ends at x = 115, the right one starts at x = 154.
         */}
-        <Schematic width={300} height={185} label="左边是 5 V 电源、按键和继电器线圈组成的控制回路，右边是 12 V 电源、灯和继电器触点组成的被控回路，两个回路之间没有导线相连">
+        <Schematic width={300} height={185} label={t.circuit}>
           <rect x={100} y={50} width={120} height={96} rx={4} stroke="var(--muted-foreground)" strokeWidth={1.25} strokeDasharray="4 4" />
           <Label x={140} y={161} muted>
-            继电器
+            {t.relay}
           </Label>
 
           {/* control loop */}
@@ -88,13 +155,13 @@ export function RelayLab() {
           <Wire points={[[100, 40], [115, 40], [115, 70]]} current={iCoil} />
           <Wire points={[[115, 130], [115, 170], [30, 170], [30, 140]]} current={iCoil} />
           <Battery x={30} y={110} rot={90} label={`${V_COIL} V`} />
-          <Switch x={70} y={40} closed={pressed} onClick={() => press(!pressed)} ariaLabel={pressed ? "松开按键" : "按下按键"} />
+          <Switch x={70} y={40} closed={pressed} onClick={() => press(!pressed)} ariaLabel={pressed ? t.release : t.press} />
           <Label x={70} y={18}>
-            按键
+            {t.button}
           </Label>
           <Inductor x={115} y={100} rot={90} core color={pressed ? trace.current : undefined} />
           <Label x={131} y={127} anchor="start" muted>
-            线圈
+            {t.coil}
           </Label>
           {/* the pull on the armature: the only link between the two sides */}
           <path d={`M130 100H${(linkX - 4).toFixed(1)}`} stroke={pressed ? trace.current : "var(--muted-foreground)"} strokeWidth={1.25} strokeDasharray="3 4" />
@@ -108,43 +175,43 @@ export function RelayLab() {
           <circle cx={154} cy={73} r={2.5} opacity={contact === "no" ? 1 : 0.4} />
           <circle cx={186} cy={73} r={2.5} opacity={contact === "nc" ? 1 : 0.4} />
           <circle cx={170} cy={130} r={2.5} />
-          <Lamp x={225} y={40} brightness={made ? 1 : 0} label="灯" />
+          <Lamp x={225} y={40} brightness={made ? 1 : 0} label={t.lamp} />
           <Battery x={270} y={110} rot={90} label={`${V_LOAD} V`} labelSide="left" />
           <Label x={149} y={66} anchor="end" muted={contact !== "no"}>
-            常开
+            {t.no}
           </Label>
           <Label x={191} y={66} anchor="start" muted={contact !== "nc"}>
-            常闭
+            {t.nc}
           </Label>
         </Schematic>
       </LabStage>
       <LabControls>
-        <SwitchField label="按住按键" hint="给线圈通电" checked={pressed} onChange={press} />
-        <ControlField label="灯接在">
+        <SwitchField label={t.hold} hint={t.holdHint} checked={pressed} onChange={press} />
+        <ControlField label={t.lampOn}>
           <Segmented
-            aria-label="灯接在哪个触点"
+            aria-label={t.lampOnAria}
             value={contact}
             onValueChange={setContact}
             options={[
-              { value: "no", label: "常开触点" },
-              { value: "nc", label: "常闭触点" },
+              { value: "no", label: t.noContact },
+              { value: "nc", label: t.ncContact },
             ]}
           />
         </ControlField>
       </LabControls>
       <LabReadouts>
-        <Readout label="线圈电流（控制侧）" value={formatSI(iCoil, "A")} color={trace.current} />
-        <Readout label="衔铁" value={pressed ? "吸合" : "释放"} />
-        <Readout label="灯的电流（负载侧）" value={formatSI(iLoad, "A")} color={trace.current} sub={made ? "灯亮" : "灯灭"} />
+        <Readout label={t.coilCurrent} value={formatSI(iCoil, "A")} color={trace.current} />
+        <Readout label={t.armature} value={pressed ? t.pulledIn : t.released} />
+        <Readout label={t.lampCurrent} value={formatSI(iLoad, "A")} color={trace.current} sub={made ? t.lit : t.dark} />
       </LabReadouts>
       <LabNote tone={made ? "good" : "neutral"}>
         {contact === "no"
           ? pressed
-            ? `按下按键：线圈流过约 ${formatSI(V_COIL / R_COIL, "A", 2)}，磁力把衔铁吸过来，常开触点闭合，${V_LOAD} V 回路接通，灯里流过 ${formatSI(V_LOAD / R_LAMP, "A")}。两个回路之间没有一根导线相连。`
-            : "按键松开：线圈没电，弹簧把衔铁拉回常闭一侧，常开触点断开，灯灭。"
+            ? t.noPressed(formatSI(V_COIL / R_COIL, "A", 2), V_LOAD, formatSI(V_LOAD / R_LAMP, "A"))
+            : t.noReleased
           : pressed
-            ? "按下按键：衔铁被吸走，离开了常闭触点，灯灭。常闭的意思就是「平时接通，线圈通电才断开」。"
-            : "线圈没电时，衔铁靠在常闭触点上，灯一直亮。需要「控制电路断电时负载也保持接通」的场合用它。"}
+            ? t.ncPressed
+            : t.ncReleased}
       </LabNote>
     </Lab>
   )

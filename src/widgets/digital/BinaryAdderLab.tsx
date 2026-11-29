@@ -1,10 +1,46 @@
 import * as React from "react"
+import { useCopy } from "@/i18n/react"
 import { cn } from "@/lib/utils"
 import { Gate, Junction, Lab, LabNote, LabReadouts, LabStage, Label, Port, Readout, Schematic, Tex, Wire, trace } from "@/lab"
 
 const bitOf = (n: number, i: number) => (n >> i) & 1
 const bin = (n: number, width: number) => n.toString(2).padStart(width, "0")
 const hex = (n: number) => `0x${n.toString(16).toUpperCase()}`
+
+const COPY = {
+  zh: {
+    adder: "一位全加器：两个异或门算出和，两个与门加一个或门算出进位",
+    cout: "进位 Cout",
+    sumS: "和 S",
+    bitAria: (name: string, i: number, weight: number, on: number) => `${name} 的位 ${i}（位权 ${weight}），现在是 ${on}，点击翻转`,
+    columnAria: (weight: number) => `查看位权 ${weight} 这一位的全加器`,
+    title: "4 位二进制加法器",
+    hint: "点 A、B 的任意一位把它翻转，看进位怎么一级一级往高位传。点最上面一行的位权，换一位看它的全加器。",
+    weight: "位权",
+    carry: "进位",
+    sum: "和",
+    caption: (weight: number, a: number, b: number, c: number, total: number, binary: string, s: number, out: number) =>
+      `位权 ${weight} 这一位：${a} + ${b} + 进位 ${c} = ${total}，二进制写作 ${binary}，本位得 ${s}，向高位进 ${out}`,
+    overflow: (low: string, n: number) => `，超过了 4 位能表示的最大值 15。最高位的进位如果没有地方放，只剩下低 4 位 ${low}（${n}），这就是溢出。`,
+    normal: "。每一位都是一个全加器：把本位的两个数和低位送来的进位加起来，得到本位的和，再把进位交给高一位。",
+  },
+  en: {
+    adder: "One-bit full adder: two XOR gates make the sum, two AND gates and an OR gate make the carry",
+    cout: "Carry Cout",
+    sumS: "Sum S",
+    bitAria: (name: string, i: number, weight: number, on: number) => `Bit ${i} of ${name} (weight ${weight}), now ${on}; click to flip`,
+    columnAria: (weight: number) => `Show the full adder for the bit with weight ${weight}`,
+    title: "4-bit binary adder",
+    hint: "Click any bit of A or B to flip it and watch the carry pass up from bit to bit. Click a weight in the top row to see that bit's full adder.",
+    weight: "Weight",
+    carry: "Carry",
+    sum: "Sum",
+    caption: (weight: number, a: number, b: number, c: number, total: number, binary: string, s: number, out: number) =>
+      `Bit with weight ${weight}: ${a} + ${b} + carry ${c} = ${total}, ${binary} in binary, so this bit gets ${s} and carries ${out} up`,
+    overflow: (low: string, n: number) => `: more than 15, the largest number 4 bits can hold. With nowhere to put the top carry, only the low 4 bits ${low} (${n}) are left. That's overflow.`,
+    normal: ". Each bit is a full adder: it adds its own two bits and the carry from the bit below, gives the sum for this bit, and passes its carry to the bit above.",
+  },
+}
 
 /** Columns of the sum as written on paper, left to right: the carry-out column, then bits 3…0. */
 const COLUMNS = [4, 3, 2, 1, 0]
@@ -37,8 +73,9 @@ function FullAdder({ a, b, cin }: { a: boolean; b: boolean; cin: boolean }) {
   const s = p !== cin
   const cout = g || h
   const dot = (on: boolean) => (on ? trace.voltage : undefined)
+  const t = useCopy(COPY)
   return (
-    <Schematic width={300} height={186} label="一位全加器：两个异或门算出和，两个与门加一个或门算出进位">
+    <Schematic width={300} height={186} label={t.adder}>
       {/* A → AND.a (58, 32), branch at x = 46 down to XOR.a (58, 92) */}
       <Net on={a} points={[[14, 32], [58, 32]]} />
       <Net on={a} points={[[46, 32], [46, 92], [58, 92]]} />
@@ -71,10 +108,10 @@ function FullAdder({ a, b, cin }: { a: boolean; b: boolean; cin: boolean }) {
       <Port x={288} y={100} color={dot(cout)} />
       <Port x={288} y={160} color={dot(s)} />
       <Label x={294} y={130} anchor="end" color={dot(cout)}>
-        进位 Cout
+        {t.cout}
       </Label>
       <Label x={294} y={150} anchor="end" color={dot(s)}>
-        和 S
+        {t.sumS}
       </Label>
     </Schematic>
   )
@@ -85,6 +122,7 @@ function FullAdder({ a, b, cin }: { a: boolean; b: boolean; cin: boolean }) {
  * the gate-level full adder of whichever column is selected.
  */
 export function BinaryAdderLab() {
+  const t = useCopy(COPY)
   const [a, setA] = React.useState(0b0110)
   const [b, setB] = React.useState(0b0111)
   const [col, setCol] = React.useState(2)
@@ -111,7 +149,7 @@ export function BinaryAdderLab() {
       <button
         type="button"
         aria-pressed={on}
-        aria-label={`${name} 的位 ${i}（位权 ${2 ** i}），现在是 ${on ? 1 : 0}，点击翻转`}
+        aria-label={t.bitAria(name, i, 2 ** i, on ? 1 : 0)}
         onClick={() => set((n) => n ^ (1 << i))}
         className={cn(
           "tabular size-8 rounded-md border text-body font-semibold transition-colors duration-(--duration-fast)",
@@ -125,8 +163,8 @@ export function BinaryAdderLab() {
 
   return (
     <Lab
-      title="4 位二进制加法器"
-      hint="点 A、B 的任意一位把它翻转，看进位怎么一级一级往高位传。点最上面一行的位权，换一位看它的全加器。"
+      title={t.title}
+      hint={t.hint}
       onReset={() => {
         setA(0b0110)
         setB(0b0111)
@@ -136,7 +174,7 @@ export function BinaryAdderLab() {
       <LabStage>
         <div className="grid items-center justify-items-center gap-x-8 gap-y-5 @2xl:grid-cols-[auto_minmax(0,1fr)]">
           <div className="tabular grid w-fit grid-cols-[auto_repeat(5,2.25rem)] gap-x-1 text-center text-body">
-            <RowLabel>位权</RowLabel>
+            <RowLabel>{t.weight}</RowLabel>
             {COLUMNS.map((i) =>
               i === 4 ? (
                 <Cell key={i}>
@@ -147,7 +185,7 @@ export function BinaryAdderLab() {
                   <button
                     type="button"
                     aria-pressed={i === col}
-                    aria-label={`查看位权 ${2 ** i} 这一位的全加器`}
+                    aria-label={t.columnAria(2 ** i)}
                     onClick={() => setCol(i)}
                     className={cn(
                       "h-7 w-8 rounded-md text-small transition-colors duration-(--duration-fast) hover:bg-accent",
@@ -159,7 +197,7 @@ export function BinaryAdderLab() {
                 </Cell>
               ),
             )}
-            <RowLabel>进位</RowLabel>
+            <RowLabel>{t.carry}</RowLabel>
             {COLUMNS.map((i) => (
               <Cell key={i} selected={i === col}>
                 <span className={carry[i] ? "font-semibold" : "text-faint-foreground"} style={carry[i] ? { color: trace.voltage } : undefined}>
@@ -180,7 +218,7 @@ export function BinaryAdderLab() {
               </Cell>
             ))}
             <div className="col-span-full h-px bg-foreground" />
-            <RowLabel>和</RowLabel>
+            <RowLabel>{t.sum}</RowLabel>
             {COLUMNS.map((i) => (
               <Cell key={i} selected={i === col} edge="bottom">
                 <span className={cn("text-heading font-semibold", i === 4 && !overflow && "text-faint-foreground")}>{sumBits[i]}</span>
@@ -190,7 +228,7 @@ export function BinaryAdderLab() {
           <figure className="w-full min-w-0">
             <FullAdder a={ai === 1} b={bi === 1} cin={ci === 1} />
             <figcaption className="tabular mt-1 text-center text-caption text-muted-foreground">
-              位权 {2 ** col} 这一位：{ai} + {bi} + 进位 {ci} = {column}，二进制写作 {bin(column, 2)}，本位得 {sumBits[col]}，向高位进 {carry[col + 1]}
+              {t.caption(2 ** col, ai, bi, ci, column, bin(column, 2), sumBits[col], carry[col + 1])}
             </figcaption>
           </figure>
         </div>
@@ -202,9 +240,7 @@ export function BinaryAdderLab() {
       </LabReadouts>
       <LabNote tone={overflow ? "warn" : "neutral"}>
         <Tex>{`${a} + ${b} = ${sum}`}</Tex>
-        {overflow
-          ? `，超过了 4 位能表示的最大值 15。最高位的进位如果没有地方放，只剩下低 4 位 ${bin(sum & 15, 4)}（${sum & 15}），这就是溢出。`
-          : "。每一位都是一个全加器：把本位的两个数和低位送来的进位加起来，得到本位的和，再把进位交给高一位。"}
+        {overflow ? t.overflow(bin(sum & 15, 4), sum & 15) : t.normal}
       </LabNote>
     </Lab>
   )

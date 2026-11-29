@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useCopy } from "@/i18n/react"
 import { ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Label, Readout, Schematic, Segmented, SliderField, percent, trace } from "@/lab"
 import { seeded } from "./kit"
 
@@ -77,8 +78,52 @@ const MID = 135
 const UNIT = 72
 const EDGE = 120
 
+const COPY = {
+  zh: {
+    good: (name: string) => `${name}：每团点云都离判决边界（虚线）很远，接收机几乎不会认错。信噪比还有富余，可以换点更密的调制来提速。`,
+    edge: (name: string) => `${name}：点云的边缘碰到了判决边界，偶尔有点落进邻居的格子，接收机就把它认成别的符号（红叉）。零星的错误还能靠纠错编码救回来。`,
+    overlap: (name: string) => `${name}：相邻的点云已经重叠，接收机分不清发的是哪个点，成片判错。要么提高信噪比，要么退回点更少的调制方式。`,
+    title: "星座图与噪声",
+    hint: "把信噪比往下拖，看点云什么时候糊成一片；再换一种调制方式比一比。",
+    diagram: (name: string, points: number, snr: number, count: number) => `${name} 星座图：${points} 个理想点，以及信噪比 ${snr} dB 时接收到的 ${count} 个带噪声的点`,
+    ideal: "理想位置和它代表的比特",
+    received: "收到的点",
+    wrong: "判错的点",
+    scheme: "调制方式",
+    snr: "信噪比",
+    perSymbol: "每个符号携带",
+    bits: (n: number) => `${n} 比特`,
+    points: (n: number) => `${n} 个点`,
+    errorsIn: (count: number) => `这 ${count} 个符号里判错`,
+    errors: (n: number) => `${n} 个`,
+    ser: "理论误符号率",
+    below: "低于 0.01%",
+  },
+  en: {
+    good: (name: string) => `${name}: every cloud of points is far from the decision boundaries (dashed lines), so the receiver almost never misreads a symbol. There's signal-to-noise ratio to spare, so you could switch to a denser constellation to go faster.`,
+    edge: (name: string) => `${name}: the edges of the clouds touch the decision boundaries. Now and then a point lands in a neighbor's square, and the receiver takes it for a different symbol (red crosses). Scattered errors like these can still be repaired by error-correcting codes.`,
+    overlap: (name: string) => `${name}: neighboring clouds overlap, the receiver can't tell which point was sent, and errors come in swaths. Either raise the signal-to-noise ratio or fall back to a scheme with fewer points.`,
+    title: "Constellations and noise",
+    hint: "Drag the signal-to-noise ratio down and see when the clouds blur together; then switch schemes and compare.",
+    diagram: (name: string, points: number, snr: number, count: number) => `${name} constellation diagram: ${points} ideal points, and ${count} noisy points received at a signal-to-noise ratio of ${snr} dB`,
+    ideal: "Ideal position and the bits it stands for",
+    received: "Received points",
+    wrong: "Misread points",
+    scheme: "Modulation",
+    snr: "Signal-to-noise ratio",
+    perSymbol: "Each symbol carries",
+    bits: (n: number) => `${n} ${n === 1 ? "bit" : "bits"}`,
+    points: (n: number) => `${n} points`,
+    errorsIn: (count: number) => `Misread out of these ${count} symbols`,
+    errors: (n: number) => `${n}`,
+    ser: "Theoretical symbol error rate",
+    below: "below 0.01%",
+  },
+}
+
 /** A constellation diagram with noise: ideal points, what the receiver actually sees, and which symbols it gets wrong. */
 export function ConstellationLab() {
+  const t = useCopy(COPY)
   const [scheme, setScheme] = React.useState<Scheme>("qam16")
   const [snrDb, setSnrDb] = React.useState(18)
   const clipId = React.useId()
@@ -108,22 +153,22 @@ export function ConstellationLab() {
 
   const note: { tone: "good" | "warn" | "bad"; text: string } =
     errors === 0 && ser < 1e-3
-      ? { tone: "good", text: `${NAMES[scheme]}：每团点云都离判决边界（虚线）很远，接收机几乎不会认错。信噪比还有富余，可以换点更密的调制来提速。` }
+      ? { tone: "good", text: t.good(NAMES[scheme]) }
       : ser < 0.02
-        ? { tone: "warn", text: `${NAMES[scheme]}：点云的边缘碰到了判决边界，偶尔有点落进邻居的格子，接收机就把它认成别的符号（红叉）。零星的错误还能靠纠错编码救回来。` }
-        : { tone: "bad", text: `${NAMES[scheme]}：相邻的点云已经重叠，接收机分不清发的是哪个点，成片判错。要么提高信噪比，要么退回点更少的调制方式。` }
+        ? { tone: "warn", text: t.edge(NAMES[scheme]) }
+        : { tone: "bad", text: t.overlap(NAMES[scheme]) }
 
   return (
     <Lab
-      title="星座图与噪声"
-      hint="把信噪比往下拖，看点云什么时候糊成一片；再换一种调制方式比一比。"
+      title={t.title}
+      hint={t.hint}
       onReset={() => {
         setScheme("qam16")
         setSnrDb(18)
       }}
     >
       <LabStage>
-        <Schematic width={SIZE} height={SIZE} label={`${NAMES[scheme]} 星座图：${ideal.length} 个理想点，以及信噪比 ${snrDb} dB 时接收到的 ${COUNT} 个带噪声的点`}>
+        <Schematic width={SIZE} height={SIZE} label={t.diagram(NAMES[scheme], ideal.length, snrDb, COUNT)}>
           <defs>
             <clipPath id={clipId}>
               <rect x={MID - EDGE} y={MID - EDGE} width={EDGE * 2} height={EDGE * 2} />
@@ -167,30 +212,30 @@ export function ConstellationLab() {
         <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-caption text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden className="size-2 shrink-0 rounded-full bg-foreground" />
-            理想位置和它代表的比特
+            {t.ideal}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden className="size-1.5 shrink-0 rounded-full" style={{ background: trace.current }} />
-            收到的点
+            {t.received}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <svg aria-hidden width="8" height="8" className="shrink-0">
               <path d="M1 1l6 6m0 -6l-6 6" stroke={trace.power} strokeWidth="1.5" fill="none" />
             </svg>
-            判错的点
+            {t.wrong}
           </span>
         </div>
       </LabStage>
       <LabControls>
-        <ControlField label="调制方式">
-          <Segmented size="sm" value={scheme} onValueChange={setScheme} options={SCHEMES} aria-label="调制方式" />
+        <ControlField label={t.scheme}>
+          <Segmented size="sm" value={scheme} onValueChange={setScheme} options={SCHEMES} aria-label={t.scheme} />
         </ControlField>
-        <SliderField label="信噪比" value={snrDb} onChange={setSnrDb} min={0} max={30} step={0.5} unit="dB" />
+        <SliderField label={t.snr} value={snrDb} onChange={setSnrDb} min={0} max={30} step={0.5} unit="dB" />
       </LabControls>
       <LabReadouts>
-        <Readout label="每个符号携带" value={`${bitsPerSymbol} 比特`} sub={`${ideal.length} 个点`} />
-        <Readout label={`这 ${COUNT} 个符号里判错`} value={`${errors} 个`} color={trace.power} />
-        <Readout label="理论误符号率" value={ser >= 1e-4 ? percent(ser, ser < 0.01 ? 2 : 1) : "低于 0.01%"} />
+        <Readout label={t.perSymbol} value={t.bits(bitsPerSymbol)} sub={t.points(ideal.length)} />
+        <Readout label={t.errorsIn(COUNT)} value={t.errors(errors)} color={trace.power} />
+        <Readout label={t.ser} value={ser >= 1e-4 ? percent(ser, ser < 0.01 ? 2 : 1) : t.below} />
       </LabReadouts>
       <LabNote tone={note.tone}>{note.text}</LabNote>
     </Lab>

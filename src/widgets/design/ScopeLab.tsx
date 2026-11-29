@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useCopy } from "@/i18n/react"
 import { ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, PlayButton, Readout, Segmented, SliderField, SwitchField, TAU, clamp, formatSI, sig, trace, usePlayback, useTime, useWidth } from "@/lab"
 
 /*
@@ -19,10 +20,82 @@ const DIV_UP = 6
 const DIV_DOWN = 2
 
 type Kind = "square" | "sine" | "pwm"
-const SIGNALS: Record<Kind, { name: string; lo: number; hi: number; duty: number }> = {
-  square: { name: "方波", lo: 0, hi: 3.3, duty: 0.5 },
-  sine: { name: "正弦波", lo: -1.5, hi: 1.5, duty: 0 },
-  pwm: { name: "PWM", lo: 0, hi: 5, duty: 0.25 },
+const SIGNALS: Record<Kind, { lo: number; hi: number; duty: number }> = {
+  square: { lo: 0, hi: 3.3, duty: 0.5 },
+  sine: { lo: -1.5, hi: 1.5, duty: 0 },
+  pwm: { lo: 0, hi: 5, duty: 0.25 },
+}
+
+const COPY = {
+  zh: {
+    names: { square: "方波", sine: "正弦波", pwm: "PWM" } satisfies Record<Kind, string>,
+    square: "方波",
+    sine: "正弦波",
+    clipped: "波形超出了屏幕，被边缘削掉了一截：把垂直档位调大。",
+    small: "波形还占不到 1 格，读不准：把垂直档位调小。",
+    crowded: (n: string) => `一屏挤了 ${n} 个周期，看不清细节：把时基调小。`,
+    partial: "一屏装不下一个完整的周期：把时基调大。",
+    off: "触发关着。示波器每扫一屏，都从随便哪个时刻开始画，每一屏的起点都不一样，看上去波形就在屏幕上跑。",
+    outside: (level: string, lo: string, hi: string) => `触发电平 ${level} 在信号的范围（${lo} 到 ${hi}）之外。信号永远碰不到这条线，示波器等不来触发，只好自己随便扫，波形照样跑。`,
+    locked: (level: string) => `每一屏都从「信号上升着穿过 ${level}」的那一刻对齐，画的总是同一段，所以波形站住了。`,
+    title: "示波器",
+    hint: "先打开触发，把触发电平拖进、拖出信号的范围；再调时基和垂直档位，把波形摆到合适的大小。",
+    screen: (name: string, stable: boolean) => `示波器屏幕：1 kHz ${name}，${stable ? "已触发，波形稳定" : "未触发，波形在滚动"}`,
+    perDiv: (v: string) => `${v}/格`,
+    triggered: "已触发",
+    untriggered: "未触发",
+    stripOn: "已触发",
+    stripOff: "未触发",
+    signal: "被测信号（都是 1 kHz）",
+    signalAria: "被测信号",
+    trigger: "触发（上升沿）",
+    triggerHint: "对齐每一屏的起点",
+    timebase: "时基（横向每格）",
+    vertical: "垂直档位（纵向每格）",
+    level: "触发电平",
+    freq: "频率",
+    period: (divs: string, tdiv: string) => `一个周期 ${divs} 格 × ${tdiv}`,
+    vpp: "峰峰值",
+    vppSub: (divs: string, vdiv: string) => `${divs} 格 × ${vdiv}`,
+    trig: "触发",
+    stable: "波形稳定",
+    freeRun: "自由运行",
+  },
+  en: {
+    names: { square: "square wave", sine: "sine wave", pwm: "PWM" },
+    square: "Square",
+    sine: "Sine",
+    clipped: "The waveform runs off the screen and its edges are cut off: increase the volts per division.",
+    small: "The waveform takes up less than 1 division and can't be read accurately: decrease the volts per division.",
+    crowded: (n: string) => `${n} cycles are crammed onto one screen, too many to see detail: decrease the time base.`,
+    partial: "One screen can't hold a whole cycle: increase the time base.",
+    off: "The trigger is off. Each sweep starts drawing at whatever moment it happens to start, so every screen begins somewhere different and the waveform seems to run across the screen.",
+    outside: (level: string, lo: string, hi: string) =>
+      `The ${level} trigger level is outside the signal's range (${lo} to ${hi}). The signal never reaches the line, so the scope never gets a trigger and sweeps at random, and the waveform keeps running.`,
+    locked: (level: string) => `Every screen is lined up on the moment the signal rises through ${level}, so it always draws the same stretch and the waveform stands still.`,
+    title: "Oscilloscope",
+    hint: "First turn on the trigger and drag the trigger level into and out of the signal's range; then set the time base and the volts per division to get the waveform to a good size.",
+    screen: (name: string, stable: boolean) => `Oscilloscope screen: 1 kHz ${name}, ${stable ? "triggered and stable" : "not triggered, scrolling"}`,
+    perDiv: (v: string) => `${v}/div`,
+    triggered: "Triggered",
+    untriggered: "Not triggered",
+    stripOn: "Triggered",
+    stripOff: "Free run",
+    signal: "Signal (all 1 kHz)",
+    signalAria: "Signal",
+    trigger: "Trigger (rising edge)",
+    triggerHint: "Lines up where each screen starts",
+    timebase: "Time base (per horizontal division)",
+    vertical: "Volts per division (vertical)",
+    level: "Trigger level",
+    freq: "Frequency",
+    period: (divs: string, tdiv: string) => `One cycle: ${divs} div × ${tdiv}`,
+    vpp: "Peak-to-peak",
+    vppSub: (divs: string, vdiv: string) => `${divs} div × ${vdiv}`,
+    trig: "Trigger",
+    stable: "Waveform stable",
+    freeRun: "Free-running",
+  },
 }
 
 const pick = (list: number[], index: number) => list[clamp(Math.round(index), 0, list.length - 1)]
@@ -56,6 +129,7 @@ function tracePath(kind: Kind, t0: number, span: number, x: (t: number) => numbe
 
 /** Time base, vertical scale and trigger on a 1 kHz signal: why a waveform stands still or runs away. */
 export function ScopeLab() {
+  const t = useCopy(COPY)
   const [kind, setKind] = React.useState<Kind>("square")
   const [ti, setTi] = React.useState(2)
   const [vi, setVi] = React.useState(2)
@@ -102,20 +176,20 @@ export function ScopeLab() {
   const cycles = span / PERIOD
   const clipped = sigDef.hi / vdiv > DIV_UP || -sigDef.lo / vdiv > DIV_DOWN
   let scale = ""
-  if (clipped) scale = "波形超出了屏幕，被边缘削掉了一截：把垂直档位调大。"
-  else if (vpp / vdiv < 1) scale = "波形还占不到 1 格，读不准：把垂直档位调小。"
-  else if (cycles > 20) scale = `一屏挤了 ${sig(cycles, 2)} 个周期，看不清细节：把时基调小。`
-  else if (cycles < 1) scale = "一屏装不下一个完整的周期：把时基调大。"
+  if (clipped) scale = t.clipped
+  else if (vpp / vdiv < 1) scale = t.small
+  else if (cycles > 20) scale = t.crowded(sig(cycles, 2))
+  else if (cycles < 1) scale = t.partial
 
   let note: string
-  if (!trig) note = "触发关着。示波器每扫一屏，都从随便哪个时刻开始画，每一屏的起点都不一样，看上去波形就在屏幕上跑。"
-  else if (!inRange) note = `触发电平 ${formatSI(level, "V")} 在信号的范围（${formatSI(sigDef.lo, "V")} 到 ${formatSI(sigDef.hi, "V")}）之外。信号永远碰不到这条线，示波器等不来触发，只好自己随便扫，波形照样跑。`
-  else note = `每一屏都从「信号上升着穿过 ${formatSI(level, "V")}」的那一刻对齐，画的总是同一段，所以波形站住了。`
+  if (!trig) note = t.off
+  else if (!inRange) note = t.outside(formatSI(level, "V"), formatSI(sigDef.lo, "V"), formatSI(sigDef.hi, "V"))
+  else note = t.locked(formatSI(level, "V"))
 
   return (
     <Lab
-      title="示波器"
-      hint="先打开触发，把触发电平拖进、拖出信号的范围；再调时基和垂直档位，把波形摆到合适的大小。"
+      title={t.title}
+      hint={t.hint}
       actions={<PlayButton playback={playback} />}
       onReset={() => {
         setKind("square")
@@ -127,7 +201,7 @@ export function ScopeLab() {
     >
       <LabStage>
         <div ref={ref} className="mx-auto w-full max-w-md min-w-0">
-          <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`示波器屏幕：1 kHz ${sigDef.name}，${stable ? "已触发，波形稳定" : "未触发，波形在滚动"}`} className="block max-w-full select-none">
+          <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={t.screen(t.names[kind], stable)} className="block max-w-full select-none">
             <rect x={gx} y={gy} width={gw} height={gh} fill="var(--background)" stroke="none" />
             <g stroke="var(--border)" strokeWidth={1}>
               {Array.from({ length: 11 }, (_, i) => (
@@ -158,31 +232,31 @@ export function ScopeLab() {
             {/* scale read-outs, like the strip along the bottom of a real screen */}
             <g className="tabular text-caption">
               <text x={gx} y={gy + gh + 18} className="fill-muted-foreground">
-                {formatSI(vdiv, "V")}/格
+                {t.perDiv(formatSI(vdiv, "V"))}
               </text>
               <text x={gx + gw / 2} y={gy + gh + 18} textAnchor="middle" className="fill-muted-foreground">
-                {formatSI(tdiv, "s")}/格
+                {t.perDiv(formatSI(tdiv, "s"))}
               </text>
               <text x={gx + gw} y={gy + gh + 18} textAnchor="end" fill={levelColor} className="font-medium">
-                {stable ? "已触发" : "未触发"}
+                {stable ? t.stripOn : t.stripOff}
               </text>
             </g>
           </svg>
         </div>
       </LabStage>
       <LabControls>
-        <ControlField label="被测信号（都是 1 kHz）">
-          <Segmented aria-label="被测信号" value={kind} onValueChange={setKind} options={[{ value: "square", label: "方波" }, { value: "sine", label: "正弦波" }, { value: "pwm", label: "PWM" }]} />
+        <ControlField label={t.signal}>
+          <Segmented aria-label={t.signalAria} value={kind} onValueChange={setKind} options={[{ value: "square", label: t.square }, { value: "sine", label: t.sine }, { value: "pwm", label: "PWM" }]} />
         </ControlField>
-        <SwitchField label="触发（上升沿）" hint="对齐每一屏的起点" checked={trig} onChange={setTrig} />
-        <SliderField label="时基（横向每格）" value={ti} onChange={setTi} min={0} max={TIME_DIVS.length - 1} step={1} format={(i) => `${formatSI(pick(TIME_DIVS, i), "s")}/格`} />
-        <SliderField label="垂直档位（纵向每格）" value={vi} onChange={setVi} min={0} max={VOLT_DIVS.length - 1} step={1} format={(i) => `${formatSI(pick(VOLT_DIVS, i), "V")}/格`} color={trace.voltage} />
-        <SliderField label="触发电平" value={level} onChange={setLevel} min={-3} max={6} step={0.1} unit="V" disabled={!trig} />
+        <SwitchField label={t.trigger} hint={t.triggerHint} checked={trig} onChange={setTrig} />
+        <SliderField label={t.timebase} value={ti} onChange={setTi} min={0} max={TIME_DIVS.length - 1} step={1} format={(i) => t.perDiv(formatSI(pick(TIME_DIVS, i), "s"))} />
+        <SliderField label={t.vertical} value={vi} onChange={setVi} min={0} max={VOLT_DIVS.length - 1} step={1} format={(i) => t.perDiv(formatSI(pick(VOLT_DIVS, i), "V"))} color={trace.voltage} />
+        <SliderField label={t.level} value={level} onChange={setLevel} min={-3} max={6} step={0.1} unit="V" disabled={!trig} />
       </LabControls>
       <LabReadouts>
-        <Readout label="频率" value="1 kHz" sub={`一个周期 ${sig(PERIOD / tdiv, 3)} 格 × ${formatSI(tdiv, "s")}`} />
-        <Readout label="峰峰值" value={formatSI(vpp, "V")} color={trace.voltage} sub={`${sig(vpp / vdiv, 3)} 格 × ${formatSI(vdiv, "V")}`} />
-        <Readout label="触发" value={stable ? "已触发" : "未触发"} sub={stable ? "波形稳定" : "自由运行"} />
+        <Readout label={t.freq} value="1 kHz" sub={t.period(sig(PERIOD / tdiv, 3), formatSI(tdiv, "s"))} />
+        <Readout label={t.vpp} value={formatSI(vpp, "V")} color={trace.voltage} sub={t.vppSub(sig(vpp / vdiv, 3), formatSI(vdiv, "V"))} />
+        <Readout label={t.trig} value={stable ? t.triggered : t.untriggered} sub={stable ? t.stable : t.freeRun} />
       </LabReadouts>
       <LabNote tone={!stable || scale ? "warn" : "good"}>
         {note}
