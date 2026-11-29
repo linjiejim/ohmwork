@@ -117,3 +117,25 @@ export function useInView<T extends Element>(): [React.RefObject<T | null>, bool
   }, [])
   return [ref, inView]
 }
+
+/**
+ * Keep what is lit in view. When a picture is wider than its stage (a schematic on a phone), the stage
+ * scrolls sideways; after each change of `key` (a step, a selected net) this pans it so the elements
+ * marked `data-lit` are centred. Does nothing when everything fits.
+ */
+export function useRevealLit<T extends Element>(key: unknown) {
+  const ref = React.useRef<T>(null)
+  React.useEffect(() => {
+    const el = ref.current
+    const stage = el?.closest<HTMLElement>(".overflow-x-auto")
+    if (!el || !stage || stage.scrollWidth <= stage.clientWidth + 1) return
+    const lit = [...el.querySelectorAll("[data-lit]")].map((n) => n.getBoundingClientRect()).filter((r) => r.width > 0)
+    if (!lit.length) return
+    const box = stage.getBoundingClientRect()
+    const left = Math.min(...lit.map((r) => r.left)) - box.left + stage.scrollLeft
+    const right = Math.max(...lit.map((r) => r.right)) - box.left + stage.scrollLeft
+    // centred: when the lit part is wider than the stage, its middle (where the parts meet) is what matters
+    stage.scrollTo({ left: Math.max(0, (left + right) / 2 - stage.clientWidth / 2), behavior: prefersReducedMotion() ? "auto" : "smooth" })
+  }, [key])
+  return ref
+}

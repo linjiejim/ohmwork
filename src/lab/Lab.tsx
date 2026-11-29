@@ -35,7 +35,8 @@ export function Lab({
   const ctx = React.useMemo(() => ({ inView }), [inView])
   return (
     <LabContext.Provider value={ctx}>
-      <figure ref={ref} data-lab className={cn("@container not-prose my-6 overflow-hidden rounded-lg border bg-background text-body", className)}>
+      {/* overflow-clip, not -hidden: it rounds the corners without becoming a scroll box, so docked controls can stick */}
+      <figure ref={ref} data-lab className={cn("@container not-prose my-6 overflow-clip rounded-lg border bg-background text-body", className)}>
         <header className="flex min-h-10 items-center gap-2 border-b px-4 py-1">
           <FlaskConical aria-hidden className="size-4 shrink-0 text-faint-foreground" />
           <figcaption className="min-w-0 flex-1 truncate text-small font-medium">{title}</figcaption>
@@ -58,10 +59,62 @@ export function LabStage({ className, children, plain }: { className?: string; c
   return <div className={cn("overflow-x-auto px-4 py-4", !plain && "bg-sunken", className)}>{children}</div>
 }
 
-/** Sliders and switches. Columns follow the widget's own width (container queries), not the window's. */
+/** Below this window width a card taller than the screen docks its controls (phones, small tablets). */
+const DOCK_QUERY = "(max-width: 1023px)"
+/** Controls taller than this share of the screen stay in place: docked, they would hide the picture. */
+const DOCK_MAX_SHARE = 0.45
+
+/**
+ * Whether a controls block should stick to the bottom of the screen: on a narrow window, when its card is
+ * taller than the screen (so the picture and the sliders can't both be seen) and the block itself is short
+ * enough to leave the picture visible above it.
+ */
+function useDock(ref: React.RefObject<HTMLElement | null>) {
+  const [dock, setDock] = React.useState(false)
+  React.useEffect(() => {
+    const el = ref.current
+    const card = el?.closest<HTMLElement>("[data-lab]")
+    if (!el || !card || typeof window.matchMedia !== "function" || typeof ResizeObserver === "undefined") return
+    const narrow = window.matchMedia(DOCK_QUERY)
+    const update = () => {
+      const screen = window.innerHeight
+      setDock(narrow.matches && card.offsetHeight > screen - 56 && el.offsetHeight <= screen * DOCK_MAX_SHARE)
+    }
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    ro.observe(card)
+    narrow.addEventListener("change", update)
+    window.addEventListener("resize", update)
+    return () => {
+      ro.disconnect()
+      narrow.removeEventListener("change", update)
+      window.removeEventListener("resize", update)
+    }
+  }, [ref])
+  return dock
+}
+
+/**
+ * Sliders and switches. Columns follow the widget's own width (container queries), not the window's.
+ * On a phone, while its card is on screen, the block docks to the bottom edge (useDock), so dragging
+ * a slider and watching the picture react happen on one screen.
+ */
 export function LabControls({ className, children, columns = 2 }: { className?: string; children: React.ReactNode; columns?: 1 | 2 | 3 }) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const dock = useDock(ref)
   return (
-    <div className={cn("grid gap-x-8 gap-y-3 px-4 py-3", columns === 2 && "@md:grid-cols-2", columns === 3 && "@md:grid-cols-2 @2xl:grid-cols-3", className)}>
+    <div
+      ref={ref}
+      data-dock={dock || undefined}
+      className={cn(
+        "grid gap-x-8 gap-y-3 px-4 py-3",
+        columns === 2 && "@md:grid-cols-2",
+        columns === 3 && "@md:grid-cols-2 @2xl:grid-cols-3",
+        dock && "sticky bottom-0 z-(--z-sticky) gap-y-2 bg-background pb-[max(0.75rem,env(safe-area-inset-bottom))]",
+        className,
+      )}
+    >
       {children}
     </div>
   )

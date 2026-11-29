@@ -1,10 +1,11 @@
 import * as React from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { MDXProvider } from "@mdx-js/react"
-import { ArrowLeft, ArrowRight, Check, Clock, User } from "lucide-react"
+import { ArrowLeft, ArrowRight, Check, Clock, ListTree, User } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Page } from "@/components/ui/page"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { StateView } from "@/components/ui/state"
 import { startLogin, useAuth } from "@/auth/store"
 import { LESSONS, chapterPath, findLesson, lessonPath, type Level } from "@/curriculum/curriculum"
@@ -13,6 +14,7 @@ import { TocContext, mdxComponents } from "@/mdx/components"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useDelayedFlag } from "@/hooks/use-delayed-flag"
 import { cn } from "@/lib/utils"
+import { watchEdgeFades } from "@/lib/edge-fade"
 import { lessonFilm } from "@/films"
 import { lessonComponent, preloadWhenIdle } from "./lesson-modules"
 import { ShareButton } from "./ShareButton"
@@ -54,6 +56,29 @@ class LessonBoundary extends React.Component<{ children: React.ReactNode; resetK
 
 type TocItem = { id: string; text: string }
 
+/** The lesson's sections as jump links: the column beside the text on wide screens, a popover on narrow ones. */
+function TocList({ items, onPick }: { items: TocItem[]; onPick?: () => void }) {
+  return (
+    <ul className="flex flex-col gap-0.5 border-l">
+      {items.map((item) => (
+        <li key={item.id}>
+          <a
+            href={`#${item.id}`}
+            onClick={(e) => {
+              e.preventDefault()
+              onPick?.()
+              document.getElementById(item.id)?.scrollIntoView({ behavior: "smooth", block: "start" })
+            }}
+            className={cn("-ml-px block border-l border-transparent py-1 pl-3 text-small text-muted-foreground", "transition-colors duration-(--duration-fast) hover:border-input hover:text-foreground")}
+          >
+            {item.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function LessonPage() {
   const { chapterId, lessonSlug } = useParams()
   const navigate = useNavigate()
@@ -61,6 +86,8 @@ export function LessonPage() {
   const auth = useAuth()
   const ref = findLesson(chapterId, lessonSlug)
   const [toc, setToc] = React.useState<TocItem[]>([])
+  const [tocOpen, setTocOpen] = React.useState(false)
+  const tocPicked = React.useRef(false)
   const tocApi = React.useMemo(
     () => ({
       register: (id: string, text: string) => {
@@ -70,6 +97,11 @@ export function LessonPage() {
     }),
     [],
   )
+
+  // tables, formulas and schematics wider than a phone scroll sideways: fade the edge that hides more
+  const body = React.useRef<HTMLDivElement>(null)
+  const found = ref != null
+  React.useEffect(() => (found && body.current ? watchEdgeFades(body.current) : undefined), [found])
 
   // the lessons either side are the likely next clicks: fetch them while the reader reads
   const at = ref?.index
@@ -118,33 +150,64 @@ export function LessonPage() {
               已学完
             </span>
           )}
+          {/* narrower than xl there is no contents column: the same list behind one quiet button */}
+          {toc.length > 1 && (
+            <Popover open={tocOpen} onOpenChange={setTocOpen}>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" size="sm" className="-mr-2.5 ml-auto text-muted-foreground xl:hidden">
+                  <ListTree />
+                  本页内容
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                collisionPadding={12}
+                className="w-64 p-2 pl-3"
+                // after a pick, focus going back to the button would scroll the page back up to it
+                onCloseAutoFocus={(e) => {
+                  if (tocPicked.current) e.preventDefault()
+                  tocPicked.current = false
+                }}
+              >
+                <TocList
+                  items={toc}
+                  onPick={() => {
+                    tocPicked.current = true
+                    setTocOpen(false)
+                  }}
+                />
+              </PopoverContent>
+            </Popover>
+          )}
         </div>
 
-        {Film && (
-          <div className="mb-10">
-            <LessonBoundary resetKey={key} title="动画讲解没能加载出来">
-              <React.Suspense fallback={<div aria-busy="true" aria-label="正在加载动画讲解" className="aspect-video rounded-lg border bg-sunken" />}>
-                <Film key={key} />
+        <div ref={body}>
+          {Film && (
+            <div className="mb-10">
+              <LessonBoundary resetKey={key} title="动画讲解没能加载出来">
+                <React.Suspense fallback={<div aria-busy="true" aria-label="正在加载动画讲解" className="aspect-video rounded-lg border bg-sunken" />}>
+                  <Film key={key} />
+                </React.Suspense>
+              </LessonBoundary>
+            </div>
+          )}
+
+          {Content ? (
+            <LessonBoundary resetKey={key}>
+              <React.Suspense fallback={<LessonSkeleton />}>
+                <TocContext.Provider value={tocApi}>
+                  <MDXProvider components={mdxComponents}>
+                    <article key={key} className="lesson">
+                      <Content />
+                    </article>
+                  </MDXProvider>
+                </TocContext.Provider>
               </React.Suspense>
             </LessonBoundary>
-          </div>
-        )}
-
-        {Content ? (
-          <LessonBoundary resetKey={key}>
-            <React.Suspense fallback={<LessonSkeleton />}>
-              <TocContext.Provider value={tocApi}>
-                <MDXProvider components={mdxComponents}>
-                  <article key={key} className="lesson">
-                    <Content />
-                  </article>
-                </MDXProvider>
-              </TocContext.Provider>
-            </React.Suspense>
-          </LessonBoundary>
-        ) : (
-          <StateView kind="empty" title="这节课还在编写中" description={lesson.summary} />
-        )}
+          ) : (
+            <StateView kind="empty" title="这节课还在编写中" description={lesson.summary} />
+          )}
+        </div>
 
         {/*
           Two rows on every width, each pushed to both edges:
@@ -202,22 +265,7 @@ export function LessonPage() {
       {toc.length > 1 && (
         <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 overflow-y-auto px-4 pt-24 xl:block">
           <div className="mb-2 text-caption font-medium text-faint-foreground">本页内容</div>
-          <ul className="flex flex-col gap-0.5 border-l">
-            {toc.map((item) => (
-              <li key={item.id}>
-                <a
-                  href={`#${item.id}`}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    document.getElementById(item.id)?.scrollIntoView({ behavior: "smooth", block: "start" })
-                  }}
-                  className={cn("-ml-px block border-l border-transparent py-1 pl-3 text-small text-muted-foreground", "transition-colors duration-(--duration-fast) hover:border-input hover:text-foreground")}
-                >
-                  {item.text}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <TocList items={toc} />
         </aside>
       )}
     </div>

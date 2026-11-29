@@ -97,6 +97,13 @@
 .lesson .lesson-aside ul, .lesson .lesson-aside ol { margin: 6px 0 0; padding-left: 20px; }
 .lesson .lesson-aside li { margin: 2px 0; }
 
+/* ---------- boxes that scroll sideways say so (src/lib/edge-fade.ts sets data-fade) ---------- */
+/* a mask only reads alpha: #000 below means "fully shown", not a colour on screen */
+[data-fade] { --fade: 28px; }
+[data-fade="right"] { mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent); } /* design-allow: mask alpha, not a colour */
+[data-fade="left"] { mask-image: linear-gradient(to left, #000 calc(100% - var(--fade)), transparent); } /* design-allow: mask alpha, not a colour */
+[data-fade="left right"] { mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); } /* design-allow: mask alpha, not a colour */
+
 /* ---------- the slider every widget uses ---------- */
 .lab-range {
   display: block;

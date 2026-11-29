@@ -1,6 +1,6 @@
 import * as React from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { Button, Capacitor, Chip, ControlField, Ground, Junction, Lab, LabControls, LabNote, LabStage, Label, Led, Rail, Resistor, Schematic, Segmented, Switch, Tex, Wire, chipPins, trace, type ChipSpec } from "@/lab"
+import { Button, Capacitor, Chip, ControlField, Ground, Junction, Lab, LabControls, LabNote, LabStage, Label, Led, Rail, Resistor, Schematic, Segmented, Switch, Tex, Wire, chipPins, trace, useRevealLit, type ChipSpec } from "@/lab"
 import { NetFlag, NoConnect } from "./kit"
 
 /*
@@ -93,9 +93,17 @@ const NET_NOTES: Record<Net, string> = {
 
 const HL = trace.second
 
-/** A piece of the drawing: full strength when it belongs to the focus, faded otherwise. */
+/** Whether a step or a net is singling something out (not the whole drawing). */
+const Focused = React.createContext(false)
+
+/** A piece of the drawing: full strength when it belongs to the focus, faded otherwise. Marked data-lit so a phone pans to it. */
 function Layer({ on, children }: { on: boolean; children: React.ReactNode }) {
-  return <g opacity={on ? 1 : 0.22}>{children}</g>
+  const focused = React.useContext(Focused)
+  return (
+    <g opacity={on ? 1 : 0.22} data-lit={focused && on ? "" : undefined}>
+      {children}
+    </g>
+  )
 }
 
 const J1: ChipSpec = { x: 40, y: 80, w: 48, h: 80, right: ["VBUS", "D−", "D+", "GND"] }
@@ -118,6 +126,9 @@ export function SchematicWalkLab() {
   /** Highlight colour for pieces of the selected net. */
   const c = (n: Net) => (net === n ? HL : undefined)
 
+  // on a phone the drawing is wider than the card: bring what this step is about into view
+  const reveal = useRevealLit<SVGGElement>(`${step}:${net}`)
+
   const go = (to: number) => {
     setNet(null)
     setStep(Math.max(0, Math.min(STEPS.length - 1, to)))
@@ -133,143 +144,147 @@ export function SchematicWalkLab() {
       }}
     >
       <LabStage>
-        <Schematic width={520} height={390} label="最小系统板原理图：Micro USB 输入 5 V，AMS1117-3.3 稳压，CH32V003 单片机带按键、LED，并通过 I²C 连接 AHT20 温湿度传感器">
-          {/* ---------- power ---------- */}
-          <Layer on={lit(["power"])}>
-            <Chip {...J1} />
-            <Label x={40} y={18} weight={600}>
-              J1
-            </Label>
-            <Label x={40} y={33} size={12} muted>
-              Micro USB
-            </Label>
-            <NoConnect x={j1["D−"][0]} y={j1["D−"][1]} />
-            <NoConnect x={j1["D+"][0]} y={j1["D+"][1]} />
-            <Wire points={[j1.VBUS, u1.VIN]} />
-            <Junction x={104} y={50} />
-            <Label x={91} y={44} size={12} muted>
-              5V
-            </Label>
-            <Capacitor x={104} y={80} rot={90} label="C1" value="10 μF" />
-            <Chip {...U1} />
-            <Label x={150} y={17} anchor="start" weight={600}>
-              U1
-            </Label>
-            <Label x={172} y={17} anchor="start" size={12} muted>
-              AMS1117-3.3
-            </Label>
-            <Capacitor x={264} y={80} rot={90} polarized label="C2" value="22 μF" />
-          </Layer>
-          <Layer on={lit(["power", "3V3"])}>
-            <Wire points={[u1.VOUT, [310, 50]]} color={c("3V3")} />
-            <Junction x={264} y={50} color={c("3V3")} />
-            <Rail x={310} y={50} label="3V3" color={c("3V3")} />
-          </Layer>
-          <Layer on={lit(["power", "GND"])}>
-            <Ground x={j1.GND[0]} y={j1.GND[1]} color={c("GND")} />
-            <Ground x={104} y={110} color={c("GND")} />
-            <Ground x={u1.GND[0]} y={u1.GND[1]} color={c("GND")} />
-            <Ground x={264} y={110} color={c("GND")} />
-          </Layer>
+        <Focused.Provider value={focus != null}>
+          <Schematic width={520} height={390} label="最小系统板原理图：Micro USB 输入 5 V，AMS1117-3.3 稳压，CH32V003 单片机带按键、LED，并通过 I²C 连接 AHT20 温湿度传感器">
+            <g ref={reveal}>
+              {/* ---------- power ---------- */}
+              <Layer on={lit(["power"])}>
+                <Chip {...J1} />
+                <Label x={40} y={18} weight={600}>
+                  J1
+                </Label>
+                <Label x={40} y={33} size={12} muted>
+                  Micro USB
+                </Label>
+                <NoConnect x={j1["D−"][0]} y={j1["D−"][1]} />
+                <NoConnect x={j1["D+"][0]} y={j1["D+"][1]} />
+                <Wire points={[j1.VBUS, u1.VIN]} />
+                <Junction x={104} y={50} />
+                <Label x={91} y={44} size={12} muted>
+                  5V
+                </Label>
+                <Capacitor x={104} y={80} rot={90} label="C1" value="10 μF" />
+                <Chip {...U1} />
+                <Label x={150} y={17} anchor="start" weight={600}>
+                  U1
+                </Label>
+                <Label x={172} y={17} anchor="start" size={12} muted>
+                  AMS1117-3.3
+                </Label>
+                <Capacitor x={264} y={80} rot={90} polarized label="C2" value="22 μF" />
+              </Layer>
+              <Layer on={lit(["power", "3V3"])}>
+                <Wire points={[u1.VOUT, [310, 50]]} color={c("3V3")} />
+                <Junction x={264} y={50} color={c("3V3")} />
+                <Rail x={310} y={50} label="3V3" color={c("3V3")} />
+              </Layer>
+              <Layer on={lit(["power", "GND"])}>
+                <Ground x={j1.GND[0]} y={j1.GND[1]} color={c("GND")} />
+                <Ground x={104} y={110} color={c("GND")} />
+                <Ground x={u1.GND[0]} y={u1.GND[1]} color={c("GND")} />
+                <Ground x={264} y={110} color={c("GND")} />
+              </Layer>
 
-          {/* ---------- LED ---------- */}
-          <Layer on={lit(["output"])}>
-            <NetFlag x={380} y={50} name="LED" side="left" />
-            <Wire points={[[380, 50], [390, 50]]} />
-            <Resistor x={420} y={50} label="R4" value="1 kΩ" />
-            <Wire points={[[450, 50], [470, 50]]} />
-            <Led x={470} y={80} rot={90} label="D1" value="红色" labelSide="left" />
-          </Layer>
-          <Layer on={lit(["output", "GND"])}>
-            <Ground x={470} y={110} color={c("GND")} />
-          </Layer>
+              {/* ---------- LED ---------- */}
+              <Layer on={lit(["output"])}>
+                <NetFlag x={380} y={50} name="LED" side="left" />
+                <Wire points={[[380, 50], [390, 50]]} />
+                <Resistor x={420} y={50} label="R4" value="1 kΩ" />
+                <Wire points={[[450, 50], [470, 50]]} />
+                <Led x={470} y={80} rot={90} label="D1" value="红色" labelSide="left" />
+              </Layer>
+              <Layer on={lit(["output", "GND"])}>
+                <Ground x={470} y={110} color={c("GND")} />
+              </Layer>
 
-          {/* ---------- button ---------- */}
-          <Layer on={lit(["input", "3V3"])}>
-            <Rail x={30} y={190} label="3V3" color={c("3V3")} />
-          </Layer>
-          <Layer on={lit(["input"])}>
-            <Resistor x={30} y={220} rot={90} label="R3" value="10 kΩ" />
-            <Junction x={30} y={250} />
-            <Switch x={30} y={280} rot={90} label="SW1" />
-            <Wire points={[[30, 250], u2.PC3]} />
-          </Layer>
-          <Layer on={lit(["input", "GND"])}>
-            <Ground x={30} y={310} color={c("GND")} />
-          </Layer>
+              {/* ---------- button ---------- */}
+              <Layer on={lit(["input", "3V3"])}>
+                <Rail x={30} y={190} label="3V3" color={c("3V3")} />
+              </Layer>
+              <Layer on={lit(["input"])}>
+                <Resistor x={30} y={220} rot={90} label="R3" value="10 kΩ" />
+                <Junction x={30} y={250} />
+                <Switch x={30} y={280} rot={90} label="SW1" />
+                <Wire points={[[30, 250], u2.PC3]} />
+              </Layer>
+              <Layer on={lit(["input", "GND"])}>
+                <Ground x={30} y={310} color={c("GND")} />
+              </Layer>
 
-          {/* ---------- MCU ---------- */}
-          <Layer on={lit(["mcu", "input", "output", "comm"])}>
-            <Chip {...U2} />
-            <Label x={170} y={245} weight={600}>
-              U2
-            </Label>
-            <Label x={170} y={261} size={12} muted>
-              CH32V003
-            </Label>
-          </Layer>
-          <Layer on={lit(["mcu", "3V3"])}>
-            <Wire points={[u2.VDD, [170, 156]]} color={c("3V3")} />
-            <Rail x={170} y={156} label="3V3" color={c("3V3")} />
-            <Junction x={170} y={170} color={c("3V3")} />
-            <Wire points={[[170, 170], [180, 170]]} color={c("3V3")} />
-          </Layer>
-          <Layer on={lit(["mcu"])}>
-            <Capacitor x={210} y={170} label="C3" value="100 nF" />
-          </Layer>
-          <Layer on={lit(["mcu", "GND"])}>
-            <Ground x={240} y={170} color={c("GND")} />
-            <Ground x={u2.VSS[0]} y={u2.VSS[1]} color={c("GND")} />
-          </Layer>
-          <Layer on={lit(["output"])}>
-            <Wire points={[u2.PC4, [264, 230]]} />
-            <NetFlag x={264} y={230} name="LED" />
-          </Layer>
-          <Layer on={lit(["comm", "SCL"])}>
-            <Wire points={[u2.PC2, [264, 250]]} color={c("SCL")} />
-            <NetFlag x={264} y={250} name="SCL" color={c("SCL")} />
-          </Layer>
-          <Layer on={lit(["comm", "SDA"])}>
-            <Wire points={[u2.PC1, [264, 270]]} color={c("SDA")} />
-            <NetFlag x={264} y={270} name="SDA" color={c("SDA")} />
-          </Layer>
+              {/* ---------- MCU ---------- */}
+              <Layer on={lit(["mcu", "input", "output", "comm"])}>
+                <Chip {...U2} />
+                <Label x={170} y={245} weight={600}>
+                  U2
+                </Label>
+                <Label x={170} y={261} size={12} muted>
+                  CH32V003
+                </Label>
+              </Layer>
+              <Layer on={lit(["mcu", "3V3"])}>
+                <Wire points={[u2.VDD, [170, 156]]} color={c("3V3")} />
+                <Rail x={170} y={156} label="3V3" color={c("3V3")} />
+                <Junction x={170} y={170} color={c("3V3")} />
+                <Wire points={[[170, 170], [180, 170]]} color={c("3V3")} />
+              </Layer>
+              <Layer on={lit(["mcu"])}>
+                <Capacitor x={210} y={170} label="C3" value="100 nF" />
+              </Layer>
+              <Layer on={lit(["mcu", "GND"])}>
+                <Ground x={240} y={170} color={c("GND")} />
+                <Ground x={u2.VSS[0]} y={u2.VSS[1]} color={c("GND")} />
+              </Layer>
+              <Layer on={lit(["output"])}>
+                <Wire points={[u2.PC4, [264, 230]]} />
+                <NetFlag x={264} y={230} name="LED" />
+              </Layer>
+              <Layer on={lit(["comm", "SCL"])}>
+                <Wire points={[u2.PC2, [264, 250]]} color={c("SCL")} />
+                <NetFlag x={264} y={250} name="SCL" color={c("SCL")} />
+              </Layer>
+              <Layer on={lit(["comm", "SDA"])}>
+                <Wire points={[u2.PC1, [264, 270]]} color={c("SDA")} />
+                <NetFlag x={264} y={270} name="SDA" color={c("SDA")} />
+              </Layer>
 
-          {/* ---------- sensor ---------- */}
-          <Layer on={lit(["comm", "3V3"])}>
-            <Wire points={[[360, 220], [400, 220]]} color={c("3V3")} />
-            <Rail x={380} y={220} label="3V3" color={c("3V3")} />
-            <Rail x={505} y={180} label="3V3" color={c("3V3")} />
-            <Rail x={u3.VDD[0]} y={u3.VDD[1]} label="3V3" color={c("3V3")} />
-          </Layer>
-          <Layer on={lit(["comm"])}>
-            <Resistor x={360} y={250} rot={90} label="R2" value="4k7" labelSide="left" />
-            <Resistor x={400} y={250} rot={90} label="R1" value="4k7" />
-            <Capacitor x={505} y={210} rot={90} label="C4" value="100 nF" labelSide="left" />
-            <Chip {...U3} />
-            <Label x={488} y={309} weight={600}>
-              U3
-            </Label>
-            <Label x={488} y={325} size={12} muted>
-              AHT20
-            </Label>
-          </Layer>
-          <Layer on={lit(["comm", "SDA"])}>
-            <NetFlag x={350} y={300} name="SDA" side="left" color={c("SDA")} />
-            <Wire points={[[350, 300], u3.SDA]} color={c("SDA")} />
-            <Wire points={[[400, 280], [400, 300]]} color={c("SDA")} />
-            <Junction x={400} y={300} color={c("SDA")} />
-          </Layer>
-          <Layer on={lit(["comm", "SCL"])}>
-            <NetFlag x={350} y={320} name="SCL" side="left" color={c("SCL")} />
-            <Wire points={[[350, 320], u3.SCL]} color={c("SCL")} />
-            <Wire points={[[360, 280], [360, 320]]} color={c("SCL")} />
-            <Junction x={360} y={320} color={c("SCL")} />
-          </Layer>
-          <Layer on={lit(["comm", "GND"])}>
-            <Ground x={505} y={240} color={c("GND")} />
-            <Ground x={u3.GND[0]} y={u3.GND[1]} color={c("GND")} />
-          </Layer>
-        </Schematic>
+              {/* ---------- sensor ---------- */}
+              <Layer on={lit(["comm", "3V3"])}>
+                <Wire points={[[360, 220], [400, 220]]} color={c("3V3")} />
+                <Rail x={380} y={220} label="3V3" color={c("3V3")} />
+                <Rail x={505} y={180} label="3V3" color={c("3V3")} />
+                <Rail x={u3.VDD[0]} y={u3.VDD[1]} label="3V3" color={c("3V3")} />
+              </Layer>
+              <Layer on={lit(["comm"])}>
+                <Resistor x={360} y={250} rot={90} label="R2" value="4k7" labelSide="left" />
+                <Resistor x={400} y={250} rot={90} label="R1" value="4k7" />
+                <Capacitor x={505} y={210} rot={90} label="C4" value="100 nF" labelSide="left" />
+                <Chip {...U3} />
+                <Label x={488} y={309} weight={600}>
+                  U3
+                </Label>
+                <Label x={488} y={325} size={12} muted>
+                  AHT20
+                </Label>
+              </Layer>
+              <Layer on={lit(["comm", "SDA"])}>
+                <NetFlag x={350} y={300} name="SDA" side="left" color={c("SDA")} />
+                <Wire points={[[350, 300], u3.SDA]} color={c("SDA")} />
+                <Wire points={[[400, 280], [400, 300]]} color={c("SDA")} />
+                <Junction x={400} y={300} color={c("SDA")} />
+              </Layer>
+              <Layer on={lit(["comm", "SCL"])}>
+                <NetFlag x={350} y={320} name="SCL" side="left" color={c("SCL")} />
+                <Wire points={[[350, 320], u3.SCL]} color={c("SCL")} />
+                <Wire points={[[360, 280], [360, 320]]} color={c("SCL")} />
+                <Junction x={360} y={320} color={c("SCL")} />
+              </Layer>
+              <Layer on={lit(["comm", "GND"])}>
+                <Ground x={505} y={240} color={c("GND")} />
+                <Ground x={u3.GND[0]} y={u3.GND[1]} color={c("GND")} />
+              </Layer>
+            </g>
+          </Schematic>
+        </Focused.Provider>
       </LabStage>
       <LabControls>
         <ControlField label={`读图步骤 ${step + 1} / ${STEPS.length}：${STEPS[step].name}`}>
