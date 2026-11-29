@@ -92,5 +92,6 @@ export const LESSONS_EN: Record<string, Words & { keywords?: string[] }> = {
   "design/layout-emc": { title: "Layout, grounding and EMC", summary: "Current always comes back: return paths, decoupling loops and interference." },
   "boards/arduino-uno": { title: "Taking apart an Arduino Uno", summary: "How it picks its power source, how sketches get uploaded, and why opening the serial monitor resets it." },
   "boards/raspberry-pi-pico": { title: "Taking apart a Raspberry Pi Pico", summary: "How one buck-boost chip makes 3.3 V from anything between 1.8 and 5.5 V, where the program lives, and why holding BOOTSEL turns the board into a USB drive." },
+  "boards/esp32-devkitc": { title: "Taking apart an ESP32-DevKitC", summary: "What the module hides, how two transistors put the chip into download mode by themselves, and which pins you can't tie up at boot." },
   "design/measurement": { title: "Instruments and debugging", summary: "Using a multimeter, an oscilloscope and a logic analyzer, and what to check first when a board won't work." },
 }

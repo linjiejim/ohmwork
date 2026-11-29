@@ -1,0 +1,30 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "lines": [
+    { "id": "intro", "text": "这一课拆一块乐鑫官方的 ESP32 开发板。顶上那块带铁壳的模组，才是 ESP32 本体。", "beats": { "board": "开发板", "module": "模组" }, "gapAfter": 0.6 },
+    { "id": "blocks", "text": "底板上就几样东西：USB 转串口、自动下载电路、两个按键，还有电源。", "beats": { "bUsb": "转串口", "bAuto": "自动下载", "bBtn": "按键", "bPwr": "电源" }, "gapAfter": 0.8 },
+    { "id": "inside", "text": "模组里面是芯片、晶振、flash 和天线。天线那一截伸出板边，下面不能有铜。", "beats": { "chip": "芯片", "xtal": "晶振", "flash": "flash", "ant": "天线", "edge": "伸出板边", "copper": "不能有铜" }, "gapAfter": 0.8 },
+    { "id": "rule", "text": "下载程序时，芯片要在离开复位的那一刻，看到 IO 零是低电平。", "caption": "下载程序时，芯片要在离开复位的那一刻，看到 IO0 是低电平。", "beats": { "leave": "离开复位", "io": "IO", "low": "低电平" }, "gapAfter": 0.8 },
+    { "id": "auto", "text": "电脑用 DTR 和 RTS 两根线，经过两只交叉连接的三极管，先拉低 EN，再拉低 IO 零。", "caption": "电脑用 DTR 和 RTS 两根线，经过两只交叉连接的三极管，先拉低 EN，再拉低 IO0。", "beats": { "dtr": "DTR", "q": "三极管", "en": "EN", "io2": "IO" }, "gapAfter": 0.5 },
+    { "id": "both", "text": "两根线一起拉低时，两只三极管都不导通，板子不会被意外复位。", "beats": { "together": "一起", "none": "不导通", "safe": "不会" }, "gapAfter": 1.0 },
+    { "id": "rc", "text": "EN 上的电阻和电容让它慢慢升起来，大约两点八毫秒，给 IO 零留出时间。电容太小，就会连不上。", "caption": "EN 上的电阻和电容让它慢慢升起来，大约 2.8 ms，给 IO0 留出时间。电容太小，就会连不上。", "beats": { "rcPart": "电阻和电容", "ms": "两点八", "room": "留出时间", "small": "电容太小", "fail": "连不上" }, "gapAfter": 0.8 },
+    { "id": "strap", "text": "开机那一刻被读的不止 IO 零。IO 十二要是被拉高，flash 的电压就不对，板子起不来。", "caption": "开机那一刻被读的不止 IO0。IO12 要是被拉高，flash 的电压就不对，板子起不来。", "beats": { "more": "不止", "io12": "十二", "volt": "电压", "dead": "起不来" }, "gapAfter": 1.0 },
+    { "id": "power", "text": "电源很简单：USB 的五伏先过一只肖特基二极管，再由 AMS 一一一七降到三点三伏。", "caption": "电源很简单：USB 的 5 V 先过一只肖特基二极管，再由 AMS1117 降到 3.3 V。", "beats": { "v5": "五伏", "schottky": "肖特基", "ldo": "AMS", "v33": "三点三伏" }, "gapAfter": 0.8 },
+    { "id": "outro", "text": "下面，一块一块拆开读。每一块，先猜一猜，再按下一步。", "beats": { "each": "一块一块", "guess": "猜一猜", "step": "下一步" } }
+  ],
+  "sfx": [
+    { "at": "intro", "offset": -0.55, "kind": "thump", "gain": 0.0467, "send": 0.3 },
+    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "gain": 0.0206, "send": 0.6 },
+    { "at": "inside", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "gain": 0.0253, "send": 0.5 },
+    { "at": "auto", "offset": -0.45, "kind": "air", "dur": 0.6, "f0": 2400, "f1": 300, "gain": 0.0272, "send": 0.5 },
+    { "at": "io2", "kind": "glass", "f": 784, "gain": 0.0358, "send": 0.55 },
+    { "at": "rc", "offset": -0.45, "kind": "air", "dur": 0.6, "f0": 2400, "f1": 320, "gain": 0.0249, "send": 0.5 },
+    { "at": "room", "kind": "glass", "f": 659, "gain": 0.0359, "send": 0.55 },
+    { "at": "power", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "gain": 0.0276, "send": 0.5 },
+    { "at": "step", "kind": "glass", "f": 880, "dur": 1.1, "bright": 0.5, "gain": 0.0294, "send": 0.65 }
+  ]
+}
