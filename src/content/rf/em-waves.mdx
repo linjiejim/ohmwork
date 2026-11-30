@@ -1,3 +1,4 @@
+import { EmWaveLab } from "@/widgets/rf/EmWaveLab"
 import { WavelengthLab } from "@/widgets/rf/WavelengthLab"
 
 到上一章为止，信号都老老实实待在导线里。这一章让它离开导线：Wi-Fi、蓝牙、遥控器、GPS，靠的都是电磁波。先弄清它是什么，频率和波长怎么换算，天上的频率又是怎么分的。
@@ -15,6 +16,10 @@ c \approx 3 \times 10^{8}\ \text{m/s}
 $$
 
 无线电、微波、红外线、可见光是同一种东西，只是频率不同。电路里说的**射频**（RF），大致指 100 kHz 到 100 GHz 这一段。
+
+<EmWaveLab />
+
+电场和磁场同起同落，方向却互相垂直，又都和前进方向垂直。频率调高，同样一米里挤进更多个波，每个波更短，这就是下一节要算的波长。
 
 ## 波长：频率的另一种说法
 
