@@ -366,10 +366,11 @@ node scripts/films/frames.mjs basics/ohms-law --dark
 | 文件 | 内容 |
 | --- | --- |
 | `board3d.json` | 板子的数据：外形、安装孔、每个元件的位号、封装、坐标、角度，焊盘、走线、过孔、铺铜、丝印，毫米，板子坐标。由 `scripts/boards/` 里的脚本从厂家的设计文件生成，不手写 |
-| `Solid.tsx` | 懒加载的场景：`BoardLook`（板子的颜色 `FINISH`、每种封装长什么样 `PartLook`、哪几颗灯怎么亮），默认导出 `<BoardScene>` |
-| `solid-copy.ts` | 随课程下载的那部分：每一块要显示的元件、要点亮的网络（以及电从哪个元件进来）、标注；每一块的说明、每个元件的名字和作用，中英文 |
-| `Map.tsx` | 把上面这些作为 `solid` 交给 `<BoardMap>` |
+| `Solid.tsx` | 懒加载的一整块：`BoardLook`（板子的颜色 `FINISH`、每种封装长什么样 `PartLook`、哪几颗灯怎么亮），默认导出渲染 `<BoardTour>`（场景、下面的按钮和说明） |
+| `solid-copy.ts` | 只被 `Solid.tsx` 引用，跟着它一起按需下载：每一块要显示的元件、要点亮的网络（以及电从哪个元件进来）、标注；每一块的说明、每个元件的名字和作用，中英文 |
+| `Map.tsx` | `lazySolid(() => import("./Solid"))` 作为 `solid` 交给 `<BoardMap>`：课程本身只多一个切换，导览的文字也不跟着课程下载 |
 
+- 鼠标停在元件上会显示位号和名字，点了下面说它的作用；LED 的光晕点不中，点到的是灯本身或它下面的东西。
 - 封装的样子（`src/widgets/boards/three/parts.ts`）按数据手册的尺寸搭：芯片、阻容、LED、电解电容、排针排母、USB、DC 插座、按键、晶振……不够用就在自己板子的目录里写 `custom` 零件，用同一个文件导出的 `plastic`、`metal`、`box`、`marked`。
 - 有网络名的板图（EAGLE、KiCad）用 `nets` 点亮真实铜线，`from` 写这条网络由哪个元件供电或驱动；拿不到铜线的板子用 `links`，画成板子上方的弧线，一看就不是铜线本身。
 - 板子和元件用实物的颜色（`palette.ts`，每行带 `design-allow`），这是被教的内容本身；高亮的铜线、标注照旧用主题色。
