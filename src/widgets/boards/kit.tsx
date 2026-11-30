@@ -6,7 +6,8 @@ import { Callout } from "@/components/ui/callout"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { LESSONS, chapterText, lessonPath, lessonText } from "@/curriculum/curriculum"
 import { useCopy, useLocale, useLocalePath } from "@/i18n/react"
-import { ControlField, Lab, LabControls, LabNote, LabStage, Label, Schematic, trace, useRevealLit, type Pt } from "@/lab"
+import { ControlField, Lab, LabControls, LabNote, LabStage, Label, Schematic, Solid, ViewToggle, trace, useRevealLit, type LabView, type LazySolid, type Pt } from "@/lab"
+import type { BoardFocus, BoardSceneProps } from "./three/BoardScene"
 import { Quiz } from "@/lab/Quiz"
 import { cn } from "@/lib/utils"
 
@@ -119,6 +120,7 @@ export function BoardMap({
   height,
   label,
   blocks,
+  solid,
   children,
 }: {
   board: string
@@ -128,14 +130,15 @@ export function BoardMap({
   height: number
   label: string
   blocks: MapBlock[]
+  /** The board in 3D, offered by a 平面 / 立体 switch in the title bar. */
+  solid?: BoardSolid
   children?: React.ReactNode
 }) {
   const t = useCopy(COPY)
   const seen = useSeenBlocks(board)
+  const [view, setView] = React.useState<LabView>("flat")
   const go = (id: string) => document.getElementById(anchor(id))?.scrollIntoView?.({ behavior: "smooth", block: "start" })
-  return (
-    <Lab title={title} hint={hint}>
-      <LabStage>
+  const diagram = (
         <Schematic width={width} height={height} label={label}>
           {children}
           {blocks.map((b) => {
@@ -169,11 +172,117 @@ export function BoardMap({
             )
           })}
         </Schematic>
+  )
+  return (
+    <Lab title={title} hint={hint} actions={solid && <ViewToggle value={view} onChange={setView} preload={solid.scene.preload} />}>
+      <LabStage>
+        {solid && view === "solid" ? (
+          <Solid flat={diagram}>
+            <BoardSolidView solid={solid} blocks={blocks} go={go} />
+          </Solid>
+        ) : (
+          diagram
+        )}
       </LabStage>
       <LabNote tone={seen.length === blocks.length ? "good" : "neutral"}>
         <span className="tabular">{t.seen(blocks.filter((b) => seen.includes(b.id)).length, blocks.length)}</span>
       </LabNote>
     </Lab>
+  )
+}
+
+/**
+ * What a board map needs to offer its board in 3D. The scene and the board data are a lazily loaded chunk
+ * (three.js and all); everything here is small and ships with the lesson.
+ */
+export interface BoardSolid {
+  scene: LazySolid<BoardSceneProps>
+  /** For each block of the map (by id): which parts it is, which nets to light, where the current comes in. */
+  focus: Record<string, BoardFocus>
+  /** One or two sentences per block, in the reader's language: what to look at on the board. */
+  about: Record<string, React.ReactNode>
+  /** What a click on a part says: its name and what it does. Parts not listed show their reference and value. */
+  parts: Record<string, { name: string; role: React.ReactNode }>
+  /** Shown before a block or part is picked. */
+  overview: React.ReactNode
+  /** Accessible description of the 3D view. */
+  label: string
+}
+
+const SOLID_COPY = {
+  zh: {
+    whole: "整块",
+    blocks: "功能块",
+    /** Between a name and what follows it. */
+    colon: "：",
+    read: "读这一节",
+    clear: "取消选中",
+  },
+  en: {
+    whole: "Whole board",
+    blocks: "Blocks",
+    colon: ": ",
+    read: "Read this section",
+    clear: "Clear selection",
+  },
+}
+
+/** The 3D board under a board map: block buttons, the scene, and a line about the block or part picked. */
+function BoardSolidView({ solid, blocks, go }: { solid: BoardSolid; blocks: MapBlock[]; go: (id: string) => void }) {
+  const t = useCopy(SOLID_COPY)
+  const [block, setBlock] = React.useState<string | null>(null)
+  const [part, setPart] = React.useState<string | null>(null)
+  const Scene = solid.scene
+  const focus = block ? (solid.focus[block] ?? null) : null
+  const picked = part ? solid.parts[part] : undefined
+  const choose = (id: string | null) => {
+    setBlock(id)
+    setPart(null)
+  }
+  const name = (id: string) => blocks.find((b) => b.id === id)?.name ?? id
+  return (
+    <figure className="flex flex-col">
+      <Scene focus={focus} selected={part} onPick={setPart} label={solid.label} />
+      <div role="group" aria-label={t.blocks} className="mt-3 flex flex-wrap justify-center gap-2">
+        <Button size="sm" aria-pressed={block === null} className={cn(block === null && "border-foreground")} onClick={() => choose(null)}>
+          {t.whole}
+        </Button>
+        {blocks
+          .filter((b) => solid.focus[b.id])
+          .map((b) => (
+            <Button key={b.id} size="sm" aria-pressed={block === b.id} className={cn(block === b.id && "border-foreground")} onClick={() => choose(b.id)}>
+              {b.name}
+            </Button>
+          ))}
+      </div>
+      <figcaption aria-live="polite" className="mx-auto mt-3 min-h-10 max-w-[560px] text-small text-muted-foreground">
+        {part ? (
+          <span>
+            <span className="font-medium text-foreground">
+              {part}
+              {picked ? ` · ${picked.name}` : ""}
+            </span>
+            {picked ? (
+              <>
+                {t.colon}
+                {picked.role}
+              </>
+            ) : null}
+          </span>
+        ) : block ? (
+          <span>
+            <span className="font-medium text-foreground">{name(block)}</span>
+            {t.colon}
+            {solid.about[block]}{" "}
+            <Button variant="link" size="sm" className="h-auto align-baseline text-small" onClick={() => go(block)}>
+              {t.read}
+            </Button>
+          </span>
+        ) : (
+          solid.overview
+        )}
+      </figcaption>
+    </figure>
   )
 }
 

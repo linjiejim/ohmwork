@@ -1,5 +1,7 @@
-import { BoardMap, MapArrow, MapConnector } from "../kit"
+import * as React from "react"
+import { BoardMap, MapArrow, MapConnector, type BoardSolid } from "../kit"
 import { useCopy } from "@/i18n/react"
+import { UNO_SOLID_COPY, unoFocus, unoScene } from "./solid-copy"
 
 /*
  * The UNO as five blocks plus its connectors. Canvas 600 × 300; every arrow runs straight or turns at a right angle.
@@ -32,6 +34,11 @@ const COPY = {
 export function UnoMap() {
   const t = useCopy(COPY)
   const b = t.blocks
+  const s = useCopy(UNO_SOLID_COPY)
+  const solid: BoardSolid = React.useMemo(
+    () => ({ scene: unoScene, focus: unoFocus(s.labels), about: s.about, parts: s.parts, overview: s.overview, label: s.label }),
+    [s],
+  )
   return (
     <BoardMap
       board="arduino-uno"
@@ -40,6 +47,7 @@ export function UnoMap() {
       width={600}
       height={300}
       label={t.label}
+      solid={solid}
       blocks={[
         { id: "power", name: b.power, part: "U1 · U5A · T1", x: 168, y: 14, w: 136, h: 100 },
         { id: "serial", name: b.serial, part: "U3 16U2", x: 168, y: 162, w: 136, h: 56 },
