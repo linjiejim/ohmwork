@@ -4,7 +4,7 @@ An interactive electronics course. Every idea comes with a small experiment you 
 
 ![The Ohmwork home page: drag the voltage slider and the current, Ohm's law and the I–V line change together](docs/images/home-desktop-en.png)
 
-**Try it: <https://ohmwork.linjiejim.com/en>** · [中文说明](README.md)
+**Try it: <https://ohmwork.linjiejim.com/en>** · [Releases](https://github.com/linjiejim/ohmwork/releases) · [中文说明](README.md)
 
 ## Why
 
@@ -24,11 +24,11 @@ The gap between them is where you want to nudge something and see what happens, 
 - **Works on a phone**: the controls dock under the picture so you can drag and watch on one screen.
 - Each lesson also opens with a short narrated animation. The narration is in Chinese for now, so it's hidden on the English pages.
 
-No account needed; progress is kept in your browser.
+No account needed: progress stays in your browser. Signing in is optional and syncs it across devices, through the account center shared by Jim's courses ([jim-learn](https://github.com/linjiejim/jim-learn)).
 
 ## Contents
 
-Five parts, 13 chapters, listed in `src/curriculum/curriculum.ts`:
+Five parts, 13 chapters and 57 lessons, listed in `src/curriculum/curriculum.ts`:
 
 1. **Circuit basics**: electricity basics, basic components, AC and signals
 2. **Semiconductors and analog**: semiconductor devices, analog circuits, power supplies
@@ -42,9 +42,11 @@ Plus three reference pages: a toolbox of everyday calculators, a schematic symbo
 
 ```bash
 npm install
-npm run dev        # http://localhost:5273 (English under /en)
+npm run dev           # http://localhost:5273 (English under /en), local only
 npm run dev:account   # the same, plus a local account center to try sign-in and progress sync
 ```
+
+`dev:account` runs `jim-learn-account` from [jim-learn](https://github.com/linjiejim/jim-learn) on Node 22's built-in SQLite; its data lives in `.account.sqlite`.
 
 ```bash
 npm run build      # type check + bundle to dist/

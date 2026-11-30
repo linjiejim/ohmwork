@@ -4,7 +4,7 @@
 
 ![Ohmwork 首页：拖动电压滑块，电路里的电流数值、欧姆定律算式和伏安特性曲线同时变化](docs/images/home-desktop.png)
 
-**在线体验：<https://ohmwork.linjiejim.com>** · [课程内容](#内容) · [自己加一节课](#加一节课) · [English](README.en.md)
+**在线体验：<https://ohmwork.linjiejim.com>** · [课程内容](#内容) · [自己加一节课](#加一节课) · [更新记录](https://github.com/linjiejim/ohmwork/releases) · [English](README.en.md)
 
 ## 为什么做这个
 
@@ -22,9 +22,9 @@ Ohmwork 就是填这块的。每个概念配一个能动手的模型：拖电压
 - **能拖的仿真**：滑块、开关、波形，改一个参数全页联动，不是截图也不是嵌视频。
 - **一分多钟的配音动画讲解**：每节课开头一段，配文字稿，也可以只看文字。
 - **算出来的，不是编的**：数值由组件里的公式实时计算，图上标的就是算出来的值。
-- **一节十分钟**：难度（入门 / 进阶）和预估时长标在目录里，按章节顺序学或跳着查都行。
-
-手机端同样能拖：
+- **一节十分钟**：难度（入门 / 基础 / 进阶）和预估时长标在目录里，按章节顺序学或跳着查都行。
+- **拆真板子**：「拆板子」一栏拿 Arduino Uno、Raspberry Pi Pico、ESP32-DevKitC 的公开原理图，一块一块读懂一整块板子。
+- **手机上也能拖**：实验的滑块停靠在图下面，拖的时候图和控件在同一屏。
 
 <img src="docs/images/home-mobile.png" alt="手机上的 Ohmwork" width="320">
 
