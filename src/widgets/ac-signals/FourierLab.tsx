@@ -1,6 +1,10 @@
 import * as React from "react"
 import { useCopy } from "@/i18n/react"
-import { ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Plot, Readout, Segmented, SliderField, TAU, Tex, dbV, formatSI, percent, sig, trace, useWidth } from "@/lab"
+import { Button, ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Plot, Readout, Segmented, SliderField, Solid, TAU, Tex, ViewToggle, dbV, formatSI, lazySolid, percent, sig, trace, useWidth, type LabView } from "@/lab"
+import type { FourierView } from "./Fourier3D"
+
+/** The harmonics laid out along a frequency axis, as a 3D view: its own chunk with three.js, fetched only when asked for. */
+const Fourier3D = lazySolid(() => import("./Fourier3D"))
 
 type Shape = "square" | "saw" | "triangle"
 type Scale = "linear" | "db"
@@ -104,6 +108,11 @@ const COPY = {
     highestSub: "基波按 1 kHz 算",
     error: "和理想波形的差距",
     errorSub: "均方根误差",
+    views: "视角",
+    timeView: "时域",
+    angleView: "斜看",
+    frequencyView: "频域",
+    solidCaption: "正面看是叠加出的波形。转到侧面，每个正弦波缩成一根竖线，高度就是它的幅度：这就是频谱。",
   },
   en: {
     added: "Harmonics added",
@@ -158,6 +167,11 @@ const COPY = {
     highestSub: "For a 1 kHz fundamental",
     error: "Difference from the ideal",
     errorSub: "RMS error",
+    views: "Viewpoint",
+    timeView: "Time",
+    angleView: "Angle",
+    frequencyView: "Frequency",
+    solidCaption: "From the front you see the waveform they add up to. Turn to the side and each sine wave shrinks to a vertical line as tall as its amplitude: that's the spectrum.",
   },
 }
 
@@ -248,6 +262,8 @@ export function FourierLab() {
   const [shape, setShape] = React.useState<Shape>("square")
   const [upTo, setUpTo] = React.useState(5)
   const [scale, setScale] = React.useState<Scale>("linear")
+  const [view, setView] = React.useState<LabView>("flat")
+  const [look, setLook] = React.useState<{ view: FourierView; at: number }>()
 
   const amps = React.useMemo(() => Array.from({ length: MAX_N }, (_, k) => Math.abs(coeff(shape, k + 1))), [shape])
   const synth = React.useMemo(() => {
@@ -266,6 +282,12 @@ export function FourierLab() {
 
   // which harmonics are actually in the sum (a square wave has no even ones)
   const included = amps.map((a, k) => (a > 0 && k < upTo ? k + 1 : 0)).filter((n) => n > 0)
+  // the same harmonics with their signs, for the 3D view
+  const terms = React.useMemo(
+    () =>
+      Array.from({ length: upTo }, (_, k): [number, number] => [k + 1, coeff(shape, k + 1)]).filter(([, b]) => b !== 0),
+    [shape, upTo],
+  )
   const last = included[included.length - 1]
   const power = included.reduce((sum, n) => sum + amps[n - 1] ** 2 / 2, 0)
   const error = Math.sqrt(Math.max(0, MEAN_SQUARE[shape] - power) / MEAN_SQUARE[shape])
@@ -288,10 +310,28 @@ export function FourierLab() {
     else note = t.triangleMore(last, percent(error, 1))
   }
 
+  const flat = (
+    <div>
+      <Plot
+        height={230}
+        x={{ min: 0, max: 2, label: t.xLabel, ticks: [0, 0.5, 1, 1.5, 2] }}
+        y={{ min: -1.5, max: 1.5, label: t.yLabel, ticks: [-1, 0, 1] }}
+        series={[
+          { points: IDEAL[shape], label: t.ideal(t.names[shape]), color: trace.ref, dashed: true },
+          { points: synth, label: t.sum(included.length), color: trace.voltage },
+        ]}
+      />
+      <div className="mt-4">
+        <SpectrumBars amps={amps} upTo={upTo} scale={scale} />
+      </div>
+    </div>
+  )
+
   return (
     <Lab
       title={t.title}
       hint={t.hint}
+      actions={<ViewToggle value={view} onChange={(v) => (setView(v), setLook(undefined))} preload={Fourier3D.preload} />}
       onReset={() => {
         setShape("square")
         setUpTo(5)
@@ -299,18 +339,23 @@ export function FourierLab() {
       }}
     >
       <LabStage>
-        <Plot
-          height={230}
-          x={{ min: 0, max: 2, label: t.xLabel, ticks: [0, 0.5, 1, 1.5, 2] }}
-          y={{ min: -1.5, max: 1.5, label: t.yLabel, ticks: [-1, 0, 1] }}
-          series={[
-            { points: IDEAL[shape], label: t.ideal(t.names[shape]), color: trace.ref, dashed: true },
-            { points: synth, label: t.sum(included.length), color: trace.voltage },
-          ]}
-        />
-        <div className="mt-4">
-          <SpectrumBars amps={amps} upTo={upTo} scale={scale} />
-        </div>
+        {view === "solid" ? (
+          <Solid flat={flat}>
+            <figure>
+              <Fourier3D terms={terms} ideal={IDEAL[shape]} look={look} />
+              <div role="group" aria-label={t.views} className="mt-2 flex justify-center gap-2">
+                {(["time", "angle", "frequency"] as const).map((v) => (
+                  <Button key={v} size="sm" onClick={() => setLook({ view: v, at: Date.now() })}>
+                    {{ time: t.timeView, angle: t.angleView, frequency: t.frequencyView }[v]}
+                  </Button>
+                ))}
+              </div>
+              <figcaption className="mx-auto mt-2 max-w-[520px] text-center text-caption text-muted-foreground">{t.solidCaption}</figcaption>
+            </figure>
+          </Solid>
+        ) : (
+          flat
+        )}
       </LabStage>
       <LabControls columns={3}>
         <ControlField label={t.target}>
