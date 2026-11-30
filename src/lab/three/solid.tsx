@@ -90,6 +90,8 @@ export interface SceneKit {
   root: Group
   /** stage.pin, undone with the scene. */
   pin: OrbitStage["pin"]
+  /** stage.pinAll, undone with the scene. */
+  pinAll: OrbitStage["pinAll"]
   /** stage.onTheme, undone with the scene. */
   onTheme: (cb: () => void) => void
 }
@@ -113,6 +115,11 @@ export function useScene<T>(stage: OrbitStage | null, build: (kit: SceneKit) => 
       root,
       pin: (el, where) => {
         const unpin = stage.pin(el, where)
+        undo.push(unpin)
+        return unpin
+      },
+      pinAll: (items) => {
+        const unpin = stage.pinAll(items)
         undo.push(unpin)
         return unpin
       },
@@ -152,13 +159,16 @@ export function SolidView({ solid, label, className, children }: { solid: Solid;
   )
 }
 
-/** A text label over the canvas, placed by `kit.pin`. Hidden until the first frame puts it somewhere. */
-export function SolidLabel({ ref, color, muted, children }: { ref: React.Ref<HTMLSpanElement>; color?: string; muted?: boolean; children: React.ReactNode }) {
+/**
+ * A text label over the canvas, placed by `kit.pin`. Hidden until the first frame puts it somewhere.
+ * `boxed` gives it the page background, for labels that sit over a busy, coloured model.
+ */
+export function SolidLabel({ ref, color, muted, boxed, children }: { ref: React.Ref<HTMLSpanElement>; color?: string; muted?: boolean; boxed?: boolean; children: React.ReactNode }) {
   return (
     <span
       ref={ref}
       aria-hidden
-      className={`pointer-events-none absolute top-0 left-0 text-caption whitespace-nowrap opacity-0 ${muted ? "text-muted-foreground" : "text-foreground"}`}
+      className={`pointer-events-none absolute top-0 left-0 text-caption whitespace-nowrap opacity-0 ${muted ? "text-muted-foreground" : "text-foreground"} ${boxed ? "rounded-sm bg-background px-1" : ""}`}
       style={color ? { color } : undefined}
     >
       {children}

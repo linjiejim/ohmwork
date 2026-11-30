@@ -1,4 +1,4 @@
-import { Color, DirectionalLight, HemisphereLight, OrthographicCamera, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer, type Material, type Object3D } from "three"
+import { Color, DirectionalLight, HemisphereLight, OrthographicCamera, PerspectiveCamera, Raycaster, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, type Material, type Object3D } from "three"
 import { prefersReducedMotion } from "../hooks"
 
 /*
@@ -98,26 +98,78 @@ export class OrbitStage {
 
   /** Move the camera; `swing` eases it there unless the reader asked for less motion. */
   setOrbit(to: Orbit, swing = false) {
+    this.setView({ orbit: to }, swing)
+  }
+
+  /** Where the camera looks from, what it looks at and how far away it is. */
+  get view() {
+    return { orbit: { ...this.orbit }, target: this.target.clone(), distance: this.distance }
+  }
+
+  /**
+   * Move the camera to a new viewpoint, point to look at and distance (any of the three; the rest stay),
+   * eased over SWING_MS when `swing` is set and the reader hasn't asked for less motion.
+   */
+  setView(to: { orbit?: Orbit; target?: Vector3; distance?: number }, swing = false) {
     cancelAnimationFrame(this.swing)
     this.swing = 0
-    const target = { azimuth: to.azimuth, elevation: clampElevation(to.elevation) }
+    const orbit = to.orbit ? { azimuth: to.orbit.azimuth, elevation: clampElevation(to.orbit.elevation) } : { ...this.orbit }
+    const target = to.target?.clone() ?? this.target.clone()
+    const distance = to.distance ?? this.distance
     if (!swing || prefersReducedMotion()) {
-      this.orbit = target
+      this.orbit = orbit
+      this.target.copy(target)
+      this.distance = distance
       this.place()
       return
     }
     // the short way round: from 350° to 10° is a 20° turn, not 340°
-    const from = { azimuth: this.orbit.azimuth, elevation: this.orbit.elevation }
-    const turn = ((((target.azimuth - from.azimuth) % 360) + 540) % 360) - 180
+    const from = { orbit: { ...this.orbit }, target: this.target.clone(), distance: this.distance }
+    const turn = ((((orbit.azimuth - from.orbit.azimuth) % 360) + 540) % 360) - 180
     const start = performance.now()
     const step = (now: number) => {
       const k = easeInOut(Math.min(1, (now - start) / SWING_MS))
-      this.orbit = { azimuth: from.azimuth + turn * k, elevation: from.elevation + (target.elevation - from.elevation) * k }
+      this.orbit = { azimuth: from.orbit.azimuth + turn * k, elevation: from.orbit.elevation + (orbit.elevation - from.orbit.elevation) * k }
+      this.target.lerpVectors(from.target, target, k)
+      this.distance = from.distance + (distance - from.distance) * k
       this.place()
       this.swing = k < 1 ? requestAnimationFrame(step) : 0
     }
     this.swing = requestAnimationFrame(step)
   }
+
+  /**
+   * Call `cb` with the pixel position of a click on `el` (a press and release that barely moved: not the end
+   * of a drag). Returns the unsubscribe.
+   */
+  onTap(el: HTMLElement, cb: (x: number, y: number) => void) {
+    let down: { x: number; y: number } | undefined
+    const press = (e: PointerEvent) => {
+      down = { x: e.clientX, y: e.clientY }
+    }
+    const release = (e: PointerEvent) => {
+      if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) return
+      const box = el.getBoundingClientRect()
+      cb(e.clientX - box.left, e.clientY - box.top)
+      down = undefined
+    }
+    el.addEventListener("pointerdown", press)
+    el.addEventListener("pointerup", release)
+    const stop = () => {
+      el.removeEventListener("pointerdown", press)
+      el.removeEventListener("pointerup", release)
+    }
+    this.undo.push(stop)
+    return stop
+  }
+
+  /** The nearest of `objects` under a pixel of the canvas, with the object hit. */
+  pick(x: number, y: number, objects: Object3D[]) {
+    this.raycaster.setFromCamera(new Vector2((x / this.width) * 2 - 1, -(y / this.height) * 2 + 1), this.camera)
+    return this.raycaster.intersectObjects(objects, true)[0]?.object ?? null
+  }
+
+  private raycaster = new Raycaster()
 
   private place() {
     const d = this.distance
@@ -158,6 +210,40 @@ export class OrbitStage {
       const left = Math.max(0, Math.min(this.width - w, at.x - w / 2))
       const top = Math.max(0, Math.min(this.height - h, at.y - h / 2))
       el.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`
+    }
+    this.pins.add(place)
+    this.requestRender()
+    return () => {
+      this.pins.delete(place)
+    }
+  }
+
+  /**
+   * Like `pin`, for a set of labels that mustn't cover each other (parts packed close together): every frame
+   * they are placed from the bottom of the canvas up, and one that would overlap a label already placed moves
+   * up out of its way. Returns the unpin.
+   */
+  pinAll(items: { el: HTMLElement; where: () => { x: number; y: number } | null }[]) {
+    const place = () => {
+      const wanted = items.map(({ el, where }) => ({ el, at: where() }))
+      wanted.sort((a, b) => (b.at?.y ?? 0) - (a.at?.y ?? 0))
+      const placed: { l: number; t: number; r: number; b: number }[] = []
+      for (const { el, at } of wanted) {
+        el.style.opacity = at ? "1" : "0"
+        if (!at) continue
+        const w = el.offsetWidth
+        const h = el.offsetHeight
+        const left = Math.max(0, Math.min(this.width - w, at.x - w / 2))
+        let top = at.y - h / 2
+        for (let tries = 0; tries < placed.length; tries++) {
+          const hit = placed.find((p) => left < p.r && left + w > p.l && top < p.b && top + h > p.t)
+          if (!hit) break
+          top = hit.t - h - 2
+        }
+        top = Math.max(0, Math.min(this.height - h, top))
+        placed.push({ l: left, t: top, r: left + w, b: top + h })
+        el.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`
+      }
     }
     this.pins.add(place)
     this.requestRender()
