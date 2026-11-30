@@ -6,7 +6,7 @@ import { Callout } from "@/components/ui/callout"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { LESSONS, chapterText, lessonPath, lessonText } from "@/curriculum/curriculum"
 import { useCopy, useLocale, useLocalePath } from "@/i18n/react"
-import { ControlField, Lab, LabControls, LabNote, LabStage, Schematic, trace, useRevealLit } from "@/lab"
+import { ControlField, Lab, LabControls, LabNote, LabStage, Label, Schematic, trace, useRevealLit, type Pt } from "@/lab"
 import { Quiz } from "@/lab/Quiz"
 import { cn } from "@/lib/utils"
 
@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils"
  * The pieces every board teardown is built from (拆板子, src/content/boards/):
  *
  *   <BoardMap>    the whole board as a block diagram; a block jumps to its section and ticks once read
+ *   <MapConnector>, <MapArrow>   the rest of that diagram: connectors, and arrows that only turn at right angles
  *   <BlockWalk>   one block's simplified schematic, read step by step: each step lights its parts
  *   <Layer>       a piece of that drawing, lit when the current step names one of its tags
  *   <Predict>     a question to answer before reading the block (a <Quiz> that says so)
@@ -173,6 +174,43 @@ export function BoardMap({
         <span className="tabular">{t.seen(blocks.filter((b) => seen.includes(b.id)).length, blocks.length)}</span>
       </LabNote>
     </Lab>
+  )
+}
+
+/** Something on a <BoardMap> that isn't a block to read (a connector, the headers): dashed, not clickable. */
+export function MapConnector({ x, y, w, h, name }: { x: number; y: number; w: number; h: number; name: string }) {
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} rx={6} fill="var(--sunken)" stroke="var(--input)" strokeDasharray="4 3" />
+      <text x={x + w / 2} y={y + h / 2 + 4.5} textAnchor="middle" fontSize={13} stroke="none" fill="var(--muted-foreground)">
+        {name}
+      </text>
+    </g>
+  )
+}
+
+/**
+ * A connection on a <BoardMap>: straight runs through `points` that only turn at right angles, with the
+ * arrowhead on the last one. Its name sits at `at`, beside the line, never on it.
+ */
+export function MapArrow({ points, label, at, anchor = "middle" }: { points: Pt[]; label?: string; at?: Pt; anchor?: "start" | "middle" | "end" }) {
+  const [px, py] = points[points.length - 2]
+  const [tx, ty] = points[points.length - 1]
+  const len = Math.hypot(tx - px, ty - py) || 1
+  const ux = (tx - px) / len
+  const uy = (ty - py) / len
+  const hx = tx - ux * 7
+  const hy = ty - uy * 7
+  return (
+    <g stroke="var(--muted-foreground)" strokeWidth={1.4} fill="none" strokeLinejoin="round">
+      <path d={points.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join("")} />
+      <path d={`M${hx - uy * 3.5} ${hy + ux * 3.5}L${tx} ${ty}L${hx + uy * 3.5} ${hy - ux * 3.5}`} />
+      {label && at && (
+        <Label x={at[0]} y={at[1]} anchor={anchor} size={12} muted>
+          {label}
+        </Label>
+      )}
+    </g>
   )
 }
 

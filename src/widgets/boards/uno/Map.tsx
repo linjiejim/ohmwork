@@ -1,12 +1,12 @@
-import { BoardMap } from "../kit"
-import { Arrow } from "@/lab"
+import { BoardMap, MapArrow, MapConnector } from "../kit"
 import { useCopy } from "@/i18n/react"
 
 /*
- * The UNO as five blocks plus its connectors. Canvas 600 × 260.
- *   connectors (plain): DC 20…120 × 20…64, USB 20…120 × 176…220, headers 520…590 × 190…230
- *   blocks: power 160…300 × 14…70, serial 160…300 × 170…226, mcu 380…490 × 70…170,
- *           reset 390…490 × 200…248, led 520…590 × 20…68
+ * The UNO as five blocks plus its connectors. Canvas 600 × 300; every arrow runs straight or turns at a right angle.
+ *   connectors (dashed): DC 20…116 × 20…64, USB 20…116 × 168…212, headers 514…592 × 150…190
+ *   blocks: power 168…304 × 14…114, serial 168…304 × 162…218, mcu 376…480 × 14…202,
+ *           reset 376…480 × 228…284, led 514…592 × 14…70 (blocks 56 high keep a name clear of the tick)
+ *   USB → serial → mcu is one straight line (y 190); so is power → mcu (+5V, y 64)
  */
 const COPY = {
   zh: {
@@ -20,17 +20,6 @@ const COPY = {
   },
 }
 
-function Plain({ x, y, w, h, name }: { x: number; y: number; w: number; h: number; name: string }) {
-  return (
-    <g>
-      <rect x={x} y={y} width={w} height={h} rx={6} fill="var(--sunken)" stroke="var(--input)" strokeDasharray="4 3" />
-      <text x={x + w / 2} y={y + h / 2 + 4.5} textAnchor="middle" fontSize={13} stroke="none" fill="var(--muted-foreground)">
-        {name}
-      </text>
-    </g>
-  )
-}
-
 export function UnoMap() {
   const t = useCopy(COPY)
   const b = t.blocks
@@ -40,28 +29,28 @@ export function UnoMap() {
       title={t.title}
       hint={t.hint}
       width={600}
-      height={260}
+      height={300}
       label={t.label}
       blocks={[
-        { id: "power", name: b.power, part: "U1 · U5A · T1", x: 160, y: 14, w: 140, h: 56 },
-        { id: "serial", name: b.serial, part: "U3 16U2", x: 160, y: 170, w: 140, h: 56 },
-        { id: "mcu", name: b.mcu, part: "ATmega328P", x: 380, y: 70, w: 110, h: 100 },
-        { id: "reset", name: b.reset, part: "C5 · RN1D", x: 390, y: 200, w: 100, h: 48 },
-        { id: "led", name: b.led, part: "U5B", x: 520, y: 20, w: 70, h: 48 },
+        { id: "power", name: b.power, part: "U1 · U5A · T1", x: 168, y: 14, w: 136, h: 100 },
+        { id: "serial", name: b.serial, part: "U3 16U2", x: 168, y: 162, w: 136, h: 56 },
+        { id: "mcu", name: b.mcu, part: "ATmega328P", x: 376, y: 14, w: 104, h: 188 },
+        { id: "reset", name: b.reset, part: "C5 · RN1D", x: 376, y: 228, w: 104, h: 56 },
+        { id: "led", name: b.led, part: "U5B", x: 514, y: 14, w: 78, h: 56 },
       ]}
     >
-      <Plain x={20} y={20} w={100} h={44} name={t.dc} />
-      <Plain x={20} y={176} w={100} h={44} name={t.usb} />
-      <Plain x={520} y={190} w={70} h={40} name={t.headers} />
-      <Arrow from={[120, 42]} to={[160, 42]} />
-      <Arrow from={[120, 198]} to={[160, 198]} label="D+ D−" />
-      <Arrow from={[90, 176]} to={[200, 70]} label="VBUS" labelSide={-1} />
-      <Arrow from={[300, 42]} to={[380, 96]} label="+5V" />
-      <Arrow from={[300, 184]} to={[380, 140]} label="TX RX" />
-      <Arrow from={[300, 214]} to={[390, 224]} label="DTR" labelSide={-1} />
-      <Arrow from={[440, 200]} to={[440, 170]} label="RESET" />
-      <Arrow from={[490, 96]} to={[520, 56]} label="D13" />
-      <Arrow from={[490, 150]} to={[520, 200]} />
+      <MapConnector x={20} y={20} w={96} h={44} name={t.dc} />
+      <MapConnector x={20} y={168} w={96} h={44} name={t.usb} />
+      <MapConnector x={514} y={150} w={78} h={40} name={t.headers} />
+      <MapArrow points={[[116, 42], [168, 42]]} />
+      <MapArrow points={[[68, 168], [68, 92], [168, 92]]} label="VBUS" at={[118, 84]} />
+      <MapArrow points={[[116, 190], [168, 190]]} label="D+ D−" at={[142, 182]} />
+      <MapArrow points={[[304, 64], [376, 64]]} label="+5V" at={[340, 56]} />
+      <MapArrow points={[[304, 190], [376, 190]]} label="TX RX" at={[340, 182]} />
+      <MapArrow points={[[236, 218], [236, 256], [376, 256]]} label="DTR" at={[306, 248]} />
+      <MapArrow points={[[428, 228], [428, 202]]} label="RESET" at={[436, 219]} anchor="start" />
+      <MapArrow points={[[480, 42], [514, 42]]} label="D13" at={[497, 34]} />
+      <MapArrow points={[[480, 170], [514, 170]]} />
     </BoardMap>
   )
 }
