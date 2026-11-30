@@ -268,14 +268,28 @@ export function OhmsLawLab() {
 
 ### 立体视图（试点）
 
-少数实验在标题栏有「平面 / 立体」切换，目前只有天线一课的 `DipolePatternLab`。只在第三维本身就是要教的东西时才做（方向图、电磁波、板子的叠层），不做装饰；拖滑块看曲线、时序、原理图都用平面。
+少数实验在标题栏有「平面 / 立体」切换。只在第三维本身就是要教的东西时才做，不做装饰；拖滑块看曲线、时序、原理图都用平面。现在有五个：
 
-- 平面图永远是默认，课程的加载不变。立体图是单独的模块，用 `lazySolid(() => import("./XxxSolid"))` 包一层，读者指向切换或选「立体」时才下载（three.js 在这一块里，压缩后约 140 KB）。
+| 实验 | 立体图 | 课 |
+| --- | --- | --- |
+| `DipolePatternLab` | 切掉四分之一的方向图实体，切面就是平面极坐标图 | 天线 |
+| `FourierLab` | 各次谐波沿频率轴排开，正面看是时域，侧面看是频谱 | 频谱与分贝 |
+| `EmWaveLab` | 电场、磁场两组箭头互相垂直，沿前进方向传播 | 电磁波与无线电频谱 |
+| `TiltLab` | 绕 Y 轴倾斜的板子，重力分到 X、Z 轴 | 运动与位置传感器 |
+| `ReturnPathLab` | 顶层和地平面拉开，回流贴在信号线正下方、绕开槽 | 布局、接地与 EMC |
+
+- **平面图永远是默认，课程的加载不变。** 立体图是单独的模块，用 `lazySolid(() => import("./XxxSolid"))` 包一层，读者指向切换或选「立体」时才下载。three.js 和下面的工具包是所有立体图共用的一块（压缩后约 146 KB），每个场景自己再有 2–3 KB。
 - 实验里这样接：`<Lab actions={<ViewToggle value={view} onChange={setView} preload={Xxx.preload} />}>`，舞台里 `view === "solid" ? <Solid flat={平面图}><Xxx … /></Solid> : 平面图`。没有 WebGL 2 的浏览器不显示切换；画不出来时 `<Solid>` 换回平面图并说一句。
-- 立体模块用 `src/lab/three/stage.ts` 的 `OrbitStage`：有变化才画一帧，闲着不耗电；鼠标拖动、方向键都能转，手指只横向转（上下滑照样滚动页面，给容器 `touch-action: pan-y`）；颜色用 `themeColor("var(--…)")` 从主题读，跟着浅色、深色走。`@/lab` 的索引不导出它，免得 three.js 进了课程的包。
-- 模型（数学）放在不依赖 three.js 的文件里（如 `src/widgets/rf/dipole.ts`），平面图和立体图共用，测试直接测它。
-- 文字标注用 HTML 叠在画布上，不画进 3D；读数照旧放在 `LabReadouts`。
-- jsdom 没有 WebGL，课程冒烟测试看不到切换；立体图的测试另写，见 `src/tests/view3d.test.tsx`。
+- **立体模块**（默认导出一个组件）用 `src/lab/three/` 的工具包，照 `src/widgets/rf/DipolePattern3D.tsx` 写：
+  - `useSolid({ orbit, from, distance })`：画布、相机、拖动、失败时交给 `<Solid>`。`from` 是开场的视角，选和平面图一样的那个（正面、俯视），停半秒再转到 `orbit`；「减少动态效果」时直接停在 `orbit`。要没有透视的平行投影（正面看就是平面图表）给 `ortho`。
+  - `useScene(solid.stage, (kit) => build(kit, …))`：物体放进 `kit.root`，颜色写在 `kit.onTheme` 里（`themeColor("var(--…)")`、`mix(a, b, k)`，跟着浅色、深色走），标注用 `kit.pin`。`build` 返回更新函数，再用 `useEffect` 跟着 props 调，改完调 `stage.requestRender()`：有变化才画一帧，闲着不耗电。
+  - `<SolidView solid label>` 里放 `<SolidLabel ref>`：文字是 HTML，叠在画布上，不画进 3D。`stage.beyond(a, b, el)` 把标注放在线段末端的外侧，不压线。
+  - `parts.ts`：`tube`（看得清的粗线，WebGL 的线永远只有一个像素）、`Arrows`（一组箭头，每帧能动）、`shaded` + `paint`（有明暗的材质）。
+  - 鼠标拖动、方向键都能转；手指只横向转，上下滑照样滚动页面。
+  - 只从 `@/lab/three/*` 和 `@/lab/colors` 这类具体文件导入，不从 `@/lab` 索引导入、不引设计系统组件：按钮、说明文字放在实验里（见 `FourierLab` 的三个视角按钮），立体模块只管画布。
+- 模型（数学）放在不依赖 three.js 的文件里（如 `src/widgets/rf/dipole.ts`、`em-wave.ts`、`design/return-path.ts`），平面图和立体图共用，测试直接测它。
+- 读数照旧放在 `LabReadouts`，两种视图共用。
+- 测试：jsdom 没有 WebGL，课程冒烟测试看不到切换。新的立体实验登记到 `src/tests/solid-labs.ts`，`view3d.test.tsx`（画不出来时回到平面图）和 `solid-scenes.test.tsx`（换上假的渲染器，把每个滑块拖到两端、每个按钮点一遍，检查顶点里没有 NaN）就会覆盖它。
 
 ## 课前动画讲解
 
