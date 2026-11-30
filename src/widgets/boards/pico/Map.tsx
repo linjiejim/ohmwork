@@ -1,5 +1,9 @@
 import { BoardMap, MapArrow, MapConnector } from "../kit"
 import { useCopy } from "@/i18n/react"
+import { lazySolid } from "@/lab"
+
+/** The board in 3D with its tour: its own chunk with three.js, fetched only when the reader asks for it. */
+const PicoSolid = lazySolid(() => import("./Solid"))
 
 /*
  * The Pico as six blocks plus its connectors, on three rows (y 44, 140, 236). Canvas 600 × 280; every arrow runs
@@ -42,6 +46,7 @@ export function PicoMap() {
       width={600}
       height={280}
       label={t.label}
+      solid={PicoSolid}
       blocks={[
         { id: "power", name: b.power, part: "U2 RT6150", x: 130, y: 16, w: 130, h: 56 },
         { id: "sense", name: b.sense, part: "R5 · R6 · Q1", x: 130, y: 112, w: 130, h: 56 },
