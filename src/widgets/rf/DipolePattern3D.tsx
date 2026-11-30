@@ -100,8 +100,9 @@ function build({ stage, root, pin, onTheme }: SceneKit, labels: { wire: HTMLElem
   const cutFaces = new Vector3(0, 0, 1)
   // the antenna's name just past the end of the rod, so it never covers it
   pin(labels.wire, () => stage.beyond(origin, wireEnd, labels.wire))
-  // the cut's name on the vertical cut face; from behind, it would float over the back of the solid
-  pin(labels.cut, () => (stage.facing(cutAt, cutFaces) ? stage.project(cutAt) : null))
+  // the cut's name just past the tip of the vertical cut face's main lobe (a narrow lobe has no room for it
+  // inside); from behind, it would float over the back of the solid
+  pin(labels.cut, () => (stage.facing(cutAt, cutFaces) ? stage.beyond(origin, cutAt, labels.cut) : null))
 
   return {
     update(length: number) {
@@ -116,9 +117,9 @@ function build({ stage, root, pin, onTheme }: SceneKit, labels: { wire: HTMLElem
         const points = sliceOutline(radii, phi).map(([x, y, z]) => new Vector3(x, y, z))
         if (points.length > 1) outlines.add(new Mesh(tube(points, 0.014), edge))
       }
-      // halfway out along the strongest direction
+      // the tip of the main lobe on the vertical cut: its outline along the strongest direction
       const r = radii[Math.round((peak / Math.PI) * THETA_STEPS)]
-      cutAt.set(0.5 * r * Math.cos(peak), 0.5 * r * Math.sin(peak), 0)
+      cutAt.set(r * Math.cos(peak), r * Math.sin(peak), 0)
       stage.requestRender()
     },
   }

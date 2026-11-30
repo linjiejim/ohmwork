@@ -2,7 +2,8 @@ import { Color, DirectionalLight, HemisphereLight, OrthographicCamera, Perspecti
 import { prefersReducedMotion } from "../hooks"
 
 /*
- * A small three.js stage for the labs' 3D views: one scene and a camera that orbits the origin. It draws
+ * A small three.js stage for the labs' 3D views: one scene and a camera that orbits a point (the origin unless
+ * a `target` is given). It draws
  * only when something changed (a drag, a slider, the theme), so an idle 3D view costs nothing.
  * Colours are the theme's CSS variables, read at runtime, so the view follows light and dark like the
  * SVG pictures. Only lazily loaded 3D scenes import this file, because it pulls in three.js.
@@ -36,6 +37,8 @@ export class OrbitStage {
   /** Called if the browser takes the WebGL context away (too many open, GPU reset). */
   onLost?: () => void
   private orbit: Orbit
+  private distance: number
+  private target: Vector3
   private width = 1
   private height = 1
   private frame = 0
@@ -47,13 +50,17 @@ export class OrbitStage {
    * `ortho` (half the visible height, in scene units) swaps the perspective camera for a parallel one:
    * no foreshortening, so a view straight along an axis is exactly a flat chart.
    */
-  constructor(canvas: HTMLCanvasElement, { orbit, distance, fov = 30, ortho }: { orbit: Orbit; distance: number; fov?: number; ortho?: number }) {
+  constructor(
+    canvas: HTMLCanvasElement,
+    { orbit, distance, fov = 30, ortho, target = new Vector3() }: { orbit: Orbit; distance: number; fov?: number; ortho?: number; target?: Vector3 },
+  ) {
     // throws where no WebGL context can be had; <Solid> catches that and shows the flat picture
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true })
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     this.renderer.setClearColor(new Color(), 0)
     this.camera = ortho ? new OrthographicCamera(-ortho, ortho, ortho, -ortho, 0.1, 200) : new PerspectiveCamera(fov, 1, 0.1, 200)
-    this.camera.position.set(0, 0, distance)
+    this.distance = distance
+    this.target = target.clone()
     this.orbit = { azimuth: orbit.azimuth, elevation: clampElevation(orbit.elevation) }
     // the key light rides with the camera, so turning the model never leaves the side you look at in the dark
     const key = new DirectionalLight(new Color(1, 1, 1), 1.5)
@@ -113,11 +120,11 @@ export class OrbitStage {
   }
 
   private place() {
-    const distance = this.camera.position.length()
+    const d = this.distance
     const a = this.orbit.azimuth * RAD
     const e = this.orbit.elevation * RAD
-    this.camera.position.set(distance * Math.cos(e) * Math.sin(a), distance * Math.sin(e), distance * Math.cos(e) * Math.cos(a))
-    this.camera.lookAt(0, 0, 0)
+    this.camera.position.set(d * Math.cos(e) * Math.sin(a), d * Math.sin(e), d * Math.cos(e) * Math.cos(a)).add(this.target)
+    this.camera.lookAt(this.target)
     this.requestRender()
   }
 

@@ -112,7 +112,7 @@ const COPY = {
     timeView: "时域",
     angleView: "斜看",
     frequencyView: "频域",
-    solidCaption: "正面看是叠加出的波形。转到侧面，每个正弦波缩成一根竖线，高度就是它的幅度：这就是频谱。",
+    solidCaption: "正面看是叠加出的波形。转到侧面，每个正弦波缩成一根竖线，幅度越大线越长：这就是频谱。",
   },
   en: {
     added: "Harmonics added",
@@ -171,7 +171,7 @@ const COPY = {
     timeView: "Time",
     angleView: "Angle",
     frequencyView: "Frequency",
-    solidCaption: "From the front you see the waveform they add up to. Turn to the side and each sine wave shrinks to a vertical line as tall as its amplitude: that's the spectrum.",
+    solidCaption: "From the front you see the waveform they add up to. Turn to the side and each sine wave shrinks to a vertical line, longer for a bigger amplitude: that's the spectrum.",
   },
 }
 

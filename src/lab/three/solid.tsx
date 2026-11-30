@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Group } from "three"
+import { Group, Vector3 } from "three"
 import { prefersReducedMotion, useWidth } from "../hooks"
 import { FRONT, OrbitStage, disposeTree, type Orbit } from "./stage"
 
@@ -24,6 +24,8 @@ export interface SolidOptions {
   /** Camera distance from the origin, in scene units, and its vertical field of view in degrees. */
   distance: number
   fov?: number
+  /** The point the camera orbits and looks at; the origin by default. */
+  target?: [number, number, number]
   /** A parallel camera showing this much above and below the origin (scene units), instead of a perspective one. */
   ortho?: number
   /** Widest the view gets, px; its height as a share of its width. */
@@ -40,16 +42,16 @@ export interface Solid {
 }
 
 /** The canvas and its camera. Throws (for <Solid> to catch) where WebGL can't be had or is lost. */
-export function useSolid({ orbit, from = FRONT, distance, fov, ortho, width: maxWidth = 300, aspect = 0.92 }: SolidOptions): Solid {
+export function useSolid({ orbit, from = FRONT, distance, fov, ortho, target, width: maxWidth = 300, aspect = 0.92 }: SolidOptions): Solid {
   const [box, width] = useWidth<HTMLDivElement>(maxWidth)
   const height = Math.round(Math.min(width, maxWidth) * aspect)
   const host = React.useRef<HTMLDivElement>(null)
   const [stage, setStage] = React.useState<OrbitStage | null>(null)
   const [failure, setFailure] = React.useState<{ error: unknown }>()
-  const first = React.useRef({ orbit, from, distance, fov, ortho })
+  const first = React.useRef({ orbit, from, distance, fov, ortho, target })
 
   React.useEffect(() => {
-    const { orbit, from, distance, fov, ortho } = first.current
+    const { orbit, from, distance, fov, ortho, target } = first.current
     // a fresh canvas each time: React's development double-mount would otherwise reuse a lost context
     const canvas = document.createElement("canvas")
     canvas.className = "block"
@@ -57,7 +59,7 @@ export function useSolid({ orbit, from = FRONT, distance, fov, ortho, width: max
     const swing = !prefersReducedMotion()
     let s: OrbitStage
     try {
-      s = new OrbitStage(canvas, { orbit: swing ? from : orbit, distance, fov, ortho })
+      s = new OrbitStage(canvas, { orbit: swing ? from : orbit, distance, fov, ortho, target: target && new Vector3(...target) })
     } catch (error) {
       canvas.remove()
       setFailure({ error })

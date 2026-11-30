@@ -1,5 +1,5 @@
 import * as React from "react"
-import { BoxGeometry, BufferGeometry, ConeGeometry, DoubleSide, ExtrudeGeometry, Group, Line, LineBasicMaterial, LineDashedMaterial, LineLoop, Mesh, MeshBasicMaterial, Shape, ShapeGeometry, Vector3, type Material } from "three"
+import { BoxGeometry, BufferGeometry, ConeGeometry, DoubleSide, ExtrudeGeometry, Group, Line, LineDashedMaterial, Mesh, MeshBasicMaterial, Shape, ShapeGeometry, Vector3, type Material } from "three"
 import { useCopy } from "@/i18n/react"
 import { trace } from "@/lab/colors"
 import type { Pt } from "@/lab"
@@ -93,7 +93,6 @@ function build({ stage, root, pin, onTheme }: SceneKit, labels: Labels) {
   const legPaint = shaded()
   const flowPaint = shaded()
   const layerPaint = new MeshBasicMaterial({ transparent: true, opacity: 0.08, depthWrite: false, side: DoubleSide })
-  const layerEdge = new LineBasicMaterial()
   const dropPaint = new LineDashedMaterial({ dashSize: 0.04, gapSize: 0.04 })
   let share = 0
   let colors = { plane: themeColor(catVar("amber", true)), current: themeColor(trace.current), loop: themeColor("var(--destructive)") }
@@ -113,7 +112,6 @@ function build({ stage, root, pin, onTheme }: SceneKit, labels: Labels) {
     paint(legPaint, themeColor("var(--muted-foreground)"), 0.4)
     paint(flowPaint, colors.current)
     layerPaint.color.copy(foreground)
-    layerEdge.color.copy(themeColor("var(--border)"))
     dropPaint.color.copy(themeColor("var(--muted-foreground)"))
     shade()
   })
@@ -131,13 +129,13 @@ function build({ stage, root, pin, onTheme }: SceneKit, labels: Labels) {
   loop.position.y = 0.002
   returns.add(arcs, band, loop)
 
-  // the top layer: a faint sheet with an outline, the trace on it, the two chips, and their legs down to the plane
+  // the top layer: a faint sheet (no outline: seen from above, its front edge would cut across the plane),
+  // the trace on it, the two chips, and their legs down to the plane
   const { x0, y0, x1, y1 } = PLANE_BOX
   const sheetOutline: Pt[] = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
   const sheet = new Mesh(new ShapeGeometry(shapeOf(sheetOutline)), layerPaint)
   sheet.rotation.x = -Math.PI / 2
   sheet.position.y = LIFT - 0.012
-  const edge = new LineLoop(new BufferGeometry().setFromPoints(sheetOutline.map((p) => at(p, LIFT - 0.012))), layerEdge)
   const traceStrip = strip(TRACE, 0.028, LIFT, 0.014, tracePaint)
   const chips = [A, B].map((p) => {
     const chip = new Mesh(new BoxGeometry(0.24, 0.07, 0.24), chipPaint)
@@ -161,7 +159,7 @@ function build({ stage, root, pin, onTheme }: SceneKit, labels: Labels) {
     line.computeLineDistances()
     return line
   })
-  root.add(plane, returns, sheet, edge, traceStrip, ...chips, ...legs, flow, ...drops)
+  root.add(plane, returns, sheet, traceStrip, ...chips, ...legs, flow, ...drops)
 
   const traceAt = at([105, 60], LIFT)
   const planeAt = at([300, 210], 0)
