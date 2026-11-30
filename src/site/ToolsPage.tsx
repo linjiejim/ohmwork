@@ -54,9 +54,10 @@ interface CalcDef {
 
 /** The smallest E24 value that is not below `value`: a resistor that keeps current at or under the target. */
 function ceilE24(value: number) {
-  let r = nearestE(value, "E24")
-  for (let i = 0; i < 3 && r < value * 0.9999; i++) r = nearestE(r * 1.06, "E24")
-  return r
+  const r = nearestE(value, "E24")
+  // The nearest value fell below: take the one above it. ×1.1 is past the middle of every E24 step (the widest,
+  // 1.3 → 1.5, has its middle at ×1.074) and short of the middle of the step after it (×1.13 at the closest).
+  return r < value * 0.9999 ? nearestE(r * 1.1, "E24") : r
 }
 
 const C0 = 299_792_458

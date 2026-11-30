@@ -108,6 +108,30 @@ describe("tools page", () => {
     expect(screen.getByLabelText("电阻")).toHaveProperty("value", "1k")
   })
 
+  it("rounds the LED resistor up to the next E24 value, also across the wide steps of the series", () => {
+    renderAt("/tools/led")
+    const result = (label: string) => screen.getByText(label).parentElement?.textContent
+    // [Vf, target current] → the exact value, the E24 value at or above it, the current it gives
+    const cases: [string, string, string, string, string][] = [
+      ["2.0", "10m", "300 Ω", "300 Ω", "10 mA"],
+      ["1.7", "20m", "165 Ω", "180 Ω", "18.3 mA"], // 1.6 → 1.8
+      ["2.3", "20m", "135 Ω", "150 Ω", "18 mA"], // 1.3 → 1.5
+      ["2.0", "12m", "250 Ω", "270 Ω", "11.1 mA"], // 2.4 → 2.7
+    ]
+    for (const [vf, target, exact, standard, actual] of cases) {
+      act(() => {
+        fireEvent.change(screen.getByLabelText("LED 压降 Vf"), { target: { value: vf } })
+        fireEvent.change(screen.getByLabelText("目标电流"), { target: { value: target } })
+      })
+      expect(result("计算阻值"), `${vf} V, ${target}`).toContain(exact)
+      expect(result("选用标准值（E24）"), `${vf} V, ${target}`).toContain(standard)
+      expect(result("实际电流"), `${vf} V, ${target}`).toContain(actual)
+    }
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: "恢复初始值" }))
+    })
+  })
+
   it("steps through the tools with ↓ / ↑ and J / K, but not while typing", () => {
     renderAt("/tools/color-code")
     act(() => {
