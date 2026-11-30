@@ -87,6 +87,11 @@ const zh = {
     timeMs: "时间 (ms)",
     timingStart: "起始",
     timingLabel: (names: string[]) => `时序图：${names.join("、")}`,
+    view: "画法",
+    flat: "平面",
+    solid: "立体",
+    solidLoading: "正在载入立体图",
+    solidFailed: "这台设备画不出立体图，先看平面的。",
   },
   film: {
     duration: (m: number, s: number) => (m ? `${m} 分 ${s} 秒` : `${s} 秒`),
@@ -216,6 +221,11 @@ const en: SiteText = {
     timeMs: "Time (ms)",
     timingStart: "Start",
     timingLabel: (names) => `Timing diagram: ${names.join(", ")}`,
+    view: "View",
+    flat: "2D",
+    solid: "3D",
+    solidLoading: "Loading the 3D view",
+    solidFailed: "This device can't draw the 3D view, so here is the flat one.",
   },
   film: {
     duration: (m, s) => (m ? `${m} min ${s} s` : `${s} s`),

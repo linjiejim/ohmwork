@@ -12,6 +12,7 @@ export * from "./Quiz"
 export * from "./schematic"
 export * from "./Tex"
 export * from "./Timing"
+export * from "./view3d"
 // controls from the design kit that widgets use directly
 export { Segmented } from "@/components/ui/segmented"
 export { Button } from "@/components/ui/button"

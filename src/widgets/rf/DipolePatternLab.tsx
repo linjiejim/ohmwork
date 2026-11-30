@@ -1,44 +1,10 @@
 import * as React from "react"
 import { useCopy } from "@/i18n/react"
-import { Button, ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Label, Readout, Schematic, SliderField, TAU, fixed, trace } from "@/lab"
+import { Button, ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Label, Readout, Schematic, SliderField, Solid, TAU, ViewToggle, fixed, lazySolid, trace, type LabView } from "@/lab"
+import { analyse, field } from "./dipole"
 
-/**
- * Far field of a thin centre-fed dipole with a sinusoidal current, θ measured
- * from the wire: |cos(kL/2·cos θ) − cos(kL/2)| / sin θ, with kL/2 = π·L/λ.
- * On the axis (sin θ → 0) the limit is 0.
- */
-function field(length: number, theta: number) {
-  const s = Math.sin(theta)
-  if (Math.abs(s) < 1e-6) return 0
-  const a = Math.PI * length
-  return Math.abs((Math.cos(a * Math.cos(theta)) - Math.cos(a)) / s)
-}
-
-/** Peak direction, −3 dB width of the main lobe, and directivity by integrating the pattern over the sphere. */
-function analyse(length: number) {
-  const n = 1440
-  const step = Math.PI / n
-  let max = 0
-  let peak = Math.PI / 2
-  let integral = 0
-  for (let i = 0; i <= n; i++) {
-    const theta = i * step
-    const f = field(length, theta)
-    // the pattern is mirror-symmetric about 90°, so look for the peak in the first half only
-    if (i <= n / 2 && f > max + 1e-9) {
-      max = f
-      peak = theta
-    }
-    integral += (i === 0 || i === n ? 0.5 : 1) * f * f * Math.sin(theta) * step
-  }
-  const half = max * Math.SQRT1_2
-  let lo = peak
-  let hi = peak
-  while (lo > 0 && field(length, lo) >= half) lo -= step
-  while (hi < Math.PI && field(length, hi) >= half) hi += step
-  const directivity = integral > 0 ? (2 * max * max) / integral : 1
-  return { max: max || 1, peakDeg: (peak * 180) / Math.PI, widthDeg: ((hi - lo) * 180) / Math.PI, dbi: 10 * Math.log10(directivity) }
-}
+/** The pattern as a solid you can turn: its own chunk with three.js, fetched only when someone asks for it. */
+const Pattern3D = lazySolid(() => import("./DipolePattern3D"))
 
 const PRESETS = [0.5, 1, 1.25, 1.5]
 
@@ -106,6 +72,7 @@ const COPY = {
 export function DipolePatternLab() {
   const t = useCopy(COPY)
   const [length, setLength] = React.useState(0.5)
+  const [view, setView] = React.useState<LabView>("flat")
   const { max, peakDeg, widthDeg, dbi } = React.useMemo(() => analyse(length), [length])
   const broadside = peakDeg > 89.5
   const peakText = Math.round(peakDeg)
@@ -139,8 +106,45 @@ export function DipolePatternLab() {
   else if (length > 0.4) note = { tone: "good", text: t.half }
   else note = { tone: "warn", text: t.small }
 
+  const flatPattern = (
+    <figure>
+      <Schematic width={280} height={264} label={t.patternLabel(fixed(length, 2), peakText)}>
+        <g stroke="var(--border)" strokeWidth={1}>
+          {[0, 30, 60, 90, 120, 150].map((deg) => {
+            const dx = R * Math.cos((deg * Math.PI) / 180)
+            const dy = R * Math.sin((deg * Math.PI) / 180)
+            return <line key={deg} x1={(CX - dx).toFixed(1)} y1={(CY + dy).toFixed(1)} x2={(CX + dx).toFixed(1)} y2={(CY - dy).toFixed(1)} />
+          })}
+          <circle cx={CX} cy={CY} r={25} />
+          <circle cx={CX} cy={CY} r={50} />
+          <circle cx={CX} cy={CY} r={75} />
+        </g>
+        <circle cx={CX} cy={CY} r={R} stroke="var(--input)" strokeWidth={1} />
+        <circle cx={CX} cy={CY} r={R * Math.SQRT1_2} stroke="var(--muted-foreground)" strokeWidth={1} strokeDasharray="3 4" />
+        <path d={pattern} fill={trace.voltage} fillOpacity={0.12} stroke={trace.voltage} strokeWidth={2} />
+        <path d={`M${CX - 14} ${CY}H${CX - 3}M${CX + 3} ${CY}H${CX + 14}`} strokeWidth={3} strokeLinecap="butt" />
+        {peaks.map((deg) => (
+          <circle key={deg} cx={(CX + R * Math.cos((deg * Math.PI) / 180)).toFixed(1)} cy={(CY - R * Math.sin((deg * Math.PI) / 180)).toFixed(1)} r={4} fill={trace.voltage} stroke="var(--sunken)" strokeWidth={1.5} />
+        ))}
+        <Label x={CX} y={21} size={12} muted>
+          {t.broadsideMark}
+        </Label>
+        <Label x={CX} y={254} size={12} muted>
+          90°
+        </Label>
+        <Label x={CX + R + 6} y={CY + 4} anchor="start" size={12} muted>
+          0°
+        </Label>
+        <Label x={CX - R - 6} y={CY + 4} anchor="end" size={12} muted>
+          180°
+        </Label>
+      </Schematic>
+      <figcaption className="mt-1 max-w-[280px] text-center text-caption text-muted-foreground">{t.patternCaption}</figcaption>
+    </figure>
+  )
+
   return (
-    <Lab title={t.title} hint={t.hint} onReset={() => setLength(0.5)}>
+    <Lab title={t.title} hint={t.hint} onReset={() => setLength(0.5)} actions={<ViewToggle value={view} onChange={setView} preload={Pattern3D.preload} />}>
       <LabStage>
         <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
           <figure>
@@ -158,40 +162,13 @@ export function DipolePatternLab() {
             </Schematic>
             <figcaption className="mt-1 max-w-[270px] text-center text-caption text-muted-foreground">{t.currentCaption}</figcaption>
           </figure>
-          <figure>
-            <Schematic width={280} height={264} label={t.patternLabel(fixed(length, 2), peakText)}>
-              <g stroke="var(--border)" strokeWidth={1}>
-                {[0, 30, 60, 90, 120, 150].map((deg) => {
-                  const dx = R * Math.cos((deg * Math.PI) / 180)
-                  const dy = R * Math.sin((deg * Math.PI) / 180)
-                  return <line key={deg} x1={(CX - dx).toFixed(1)} y1={(CY + dy).toFixed(1)} x2={(CX + dx).toFixed(1)} y2={(CY - dy).toFixed(1)} />
-                })}
-                <circle cx={CX} cy={CY} r={25} />
-                <circle cx={CX} cy={CY} r={50} />
-                <circle cx={CX} cy={CY} r={75} />
-              </g>
-              <circle cx={CX} cy={CY} r={R} stroke="var(--input)" strokeWidth={1} />
-              <circle cx={CX} cy={CY} r={R * Math.SQRT1_2} stroke="var(--muted-foreground)" strokeWidth={1} strokeDasharray="3 4" />
-              <path d={pattern} fill={trace.voltage} fillOpacity={0.12} stroke={trace.voltage} strokeWidth={2} />
-              <path d={`M${CX - 14} ${CY}H${CX - 3}M${CX + 3} ${CY}H${CX + 14}`} strokeWidth={3} strokeLinecap="butt" />
-              {peaks.map((deg) => (
-                <circle key={deg} cx={(CX + R * Math.cos((deg * Math.PI) / 180)).toFixed(1)} cy={(CY - R * Math.sin((deg * Math.PI) / 180)).toFixed(1)} r={4} fill={trace.voltage} stroke="var(--sunken)" strokeWidth={1.5} />
-              ))}
-              <Label x={CX} y={21} size={12} muted>
-                {t.broadsideMark}
-              </Label>
-              <Label x={CX} y={254} size={12} muted>
-                90°
-              </Label>
-              <Label x={CX + R + 6} y={CY + 4} anchor="start" size={12} muted>
-                0°
-              </Label>
-              <Label x={CX - R - 6} y={CY + 4} anchor="end" size={12} muted>
-                180°
-              </Label>
-            </Schematic>
-            <figcaption className="mt-1 max-w-[280px] text-center text-caption text-muted-foreground">{t.patternCaption}</figcaption>
-          </figure>
+          {view === "solid" ? (
+            <Solid flat={flatPattern}>
+              <Pattern3D length={length} />
+            </Solid>
+          ) : (
+            flatPattern
+          )}
         </div>
       </LabStage>
       <LabControls>

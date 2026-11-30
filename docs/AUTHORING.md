@@ -266,6 +266,17 @@ export function OhmsLawLab() {
 
 需要别的数据颜色时用 `catVar("teal")`（`@/lib/categorical`，九种：gray red orange amber green teal blue purple pink）。
 
+### 立体视图（试点）
+
+少数实验在标题栏有「平面 / 立体」切换，目前只有天线一课的 `DipolePatternLab`。只在第三维本身就是要教的东西时才做（方向图、电磁波、板子的叠层），不做装饰；拖滑块看曲线、时序、原理图都用平面。
+
+- 平面图永远是默认，课程的加载不变。立体图是单独的模块，用 `lazySolid(() => import("./XxxSolid"))` 包一层，读者指向切换或选「立体」时才下载（three.js 在这一块里，压缩后约 140 KB）。
+- 实验里这样接：`<Lab actions={<ViewToggle value={view} onChange={setView} preload={Xxx.preload} />}>`，舞台里 `view === "solid" ? <Solid flat={平面图}><Xxx … /></Solid> : 平面图`。没有 WebGL 2 的浏览器不显示切换；画不出来时 `<Solid>` 换回平面图并说一句。
+- 立体模块用 `src/lab/three/stage.ts` 的 `OrbitStage`：有变化才画一帧，闲着不耗电；鼠标拖动、方向键都能转，手指只横向转（上下滑照样滚动页面，给容器 `touch-action: pan-y`）；颜色用 `themeColor("var(--…)")` 从主题读，跟着浅色、深色走。`@/lab` 的索引不导出它，免得 three.js 进了课程的包。
+- 模型（数学）放在不依赖 three.js 的文件里（如 `src/widgets/rf/dipole.ts`），平面图和立体图共用，测试直接测它。
+- 文字标注用 HTML 叠在画布上，不画进 3D；读数照旧放在 `LabReadouts`。
+- jsdom 没有 WebGL，课程冒烟测试看不到切换；立体图的测试另写，见 `src/tests/view3d.test.tsx`。
+
 ## 课前动画讲解
 
 课文开头可以放一段一分钟左右的配音动画，把这节课的要点先讲一遍。它是网页动画，不是视频文件：画面实时绘制，跟着声音走；声音只在点播放时才下载（一分钟约 470 KB）。示例是 `src/films/basics/ohms-law/`。
