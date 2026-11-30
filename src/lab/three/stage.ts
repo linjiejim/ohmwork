@@ -1,4 +1,4 @@
-import { Color, DirectionalLight, HemisphereLight, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer, type Material, type Object3D } from "three"
+import { Color, DirectionalLight, HemisphereLight, OrthographicCamera, PerspectiveCamera, Scene, SRGBColorSpace, Vector3, WebGLRenderer, type Material, type Object3D } from "three"
 import { prefersReducedMotion } from "../hooks"
 
 /*
@@ -14,11 +14,14 @@ export interface Orbit {
   elevation: number
 }
 
+/** Straight in front, level: where most scenes start, because from there they look like their flat picture. */
+export const FRONT: Orbit = { azimuth: 0, elevation: 0 }
+
 const RAD = Math.PI / 180
 /** How long the camera takes to swing to a new view, ms. */
 const SWING_MS = 1400
-/** Elevation stops short of the poles, where "up" stops meaning anything. */
-const MAX_ELEVATION = 80
+/** Elevation stops just short of the poles, where "up" stops meaning anything. */
+const MAX_ELEVATION = 88
 /** Degrees of turn per pixel dragged, and per arrow-key press. */
 const DRAG_RATE = 0.4
 const KEY_STEP = 10
@@ -29,24 +32,29 @@ const clampElevation = (e: number) => Math.max(-MAX_ELEVATION, Math.min(MAX_ELEV
 export class OrbitStage {
   readonly renderer: WebGLRenderer
   readonly scene = new Scene()
-  readonly camera: PerspectiveCamera
-  /** Called after every drawn frame: the place to move HTML labels to their projected points. */
-  afterRender?: () => void
+  readonly camera: PerspectiveCamera | OrthographicCamera
+  /** Called if the browser takes the WebGL context away (too many open, GPU reset). */
+  onLost?: () => void
   private orbit: Orbit
   private width = 1
   private height = 1
   private frame = 0
   private swing = 0
+  private pins = new Set<() => void>()
   private undo: (() => void)[] = []
 
-  constructor(canvas: HTMLCanvasElement, { orbit, distance, fov = 30 }: { orbit: Orbit; distance: number; fov?: number }) {
+  /**
+   * `ortho` (half the visible height, in scene units) swaps the perspective camera for a parallel one:
+   * no foreshortening, so a view straight along an axis is exactly a flat chart.
+   */
+  constructor(canvas: HTMLCanvasElement, { orbit, distance, fov = 30, ortho }: { orbit: Orbit; distance: number; fov?: number; ortho?: number }) {
     // throws where no WebGL context can be had; <Solid> catches that and shows the flat picture
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true })
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     this.renderer.setClearColor(new Color(), 0)
-    this.camera = new PerspectiveCamera(fov, 1, 0.1, 100)
+    this.camera = ortho ? new OrthographicCamera(-ortho, ortho, ortho, -ortho, 0.1, 200) : new PerspectiveCamera(fov, 1, 0.1, 200)
     this.camera.position.set(0, 0, distance)
-    this.orbit = { ...orbit }
+    this.orbit = { azimuth: orbit.azimuth, elevation: clampElevation(orbit.elevation) }
     // the key light rides with the camera, so turning the model never leaves the side you look at in the dark
     const key = new DirectionalLight(new Color(1, 1, 1), 1.5)
     key.position.set(-1.5, 2, 1)
@@ -62,14 +70,21 @@ export class OrbitStage {
     this.undo.push(() => canvas.removeEventListener("webglcontextlost", lost))
   }
 
-  /** Called if the browser takes the WebGL context away (too many open, GPU reset). */
-  onLost?: () => void
+  get size() {
+    return { width: this.width, height: this.height }
+  }
 
   setSize(width: number, height: number) {
     this.width = width
     this.height = height
     this.renderer.setSize(width, height)
-    this.camera.aspect = width / height
+    if (this.camera instanceof OrthographicCamera) {
+      const half = this.camera.top
+      this.camera.left = (-half * width) / height
+      this.camera.right = (half * width) / height
+    } else {
+      this.camera.aspect = width / height
+    }
     this.camera.updateProjectionMatrix()
     this.requestRender()
   }
@@ -78,16 +93,19 @@ export class OrbitStage {
   setOrbit(to: Orbit, swing = false) {
     cancelAnimationFrame(this.swing)
     this.swing = 0
+    const target = { azimuth: to.azimuth, elevation: clampElevation(to.elevation) }
     if (!swing || prefersReducedMotion()) {
-      this.orbit = { azimuth: to.azimuth, elevation: clampElevation(to.elevation) }
+      this.orbit = target
       this.place()
       return
     }
-    const from = { ...this.orbit }
+    // the short way round: from 350° to 10° is a 20° turn, not 340°
+    const from = { azimuth: this.orbit.azimuth, elevation: this.orbit.elevation }
+    const turn = ((((target.azimuth - from.azimuth) % 360) + 540) % 360) - 180
     const start = performance.now()
     const step = (now: number) => {
       const k = easeInOut(Math.min(1, (now - start) / SWING_MS))
-      this.orbit = { azimuth: from.azimuth + (to.azimuth - from.azimuth) * k, elevation: from.elevation + (to.elevation - from.elevation) * k }
+      this.orbit = { azimuth: from.azimuth + turn * k, elevation: from.elevation + (target.elevation - from.elevation) * k }
       this.place()
       this.swing = k < 1 ? requestAnimationFrame(step) : 0
     }
@@ -109,7 +127,7 @@ export class OrbitStage {
     this.frame = requestAnimationFrame(() => {
       this.frame = 0
       this.renderer.render(this.scene, this.camera)
-      this.afterRender?.()
+      this.pins.forEach((pin) => pin())
     })
   }
 
@@ -117,6 +135,46 @@ export class OrbitStage {
   project(point: Vector3) {
     const p = point.clone().project(this.camera)
     return { x: ((p.x + 1) / 2) * this.width, y: ((1 - p.y) / 2) * this.height }
+  }
+
+  /**
+   * Keep an HTML label on the scene. After every frame `where` gives the label's centre in canvas pixels
+   * (work it out with `project`), or null to hide it; the label is kept inside the canvas. Returns the unpin.
+   */
+  pin(el: HTMLElement, where: () => { x: number; y: number } | null) {
+    const place = () => {
+      const at = where()
+      el.style.opacity = at ? "1" : "0"
+      if (!at) return
+      const w = el.offsetWidth
+      const h = el.offsetHeight
+      const left = Math.max(0, Math.min(this.width - w, at.x - w / 2))
+      const top = Math.max(0, Math.min(this.height - h, at.y - h / 2))
+      el.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`
+    }
+    this.pins.add(place)
+    this.requestRender()
+    return () => {
+      this.pins.delete(place)
+    }
+  }
+
+  /**
+   * Where a label goes just past the end of a line from `from` to `to`, on screen, so it never covers the line.
+   * Null (hide it) when the line points almost straight at the camera and has no "past the end" to speak of.
+   */
+  beyond(from: Vector3, to: Vector3, el: HTMLElement, gap = 6) {
+    const a = this.project(from)
+    const b = this.project(to)
+    const len = Math.hypot(b.x - a.x, b.y - a.y)
+    if (len < 16) return null
+    const d = gap + Math.max(el.offsetWidth, el.offsetHeight) / 2
+    return { x: b.x + ((b.x - a.x) / len) * d, y: b.y + ((b.y - a.y) / len) * d }
+  }
+
+  /** Whether a point faces the camera from the side `normal` points to (a face seen from the front). */
+  facing(point: Vector3, normal: Vector3) {
+    return this.camera.position.clone().sub(point).dot(normal) > 0
   }
 
   /**
@@ -163,31 +221,40 @@ export class OrbitStage {
     })
   }
 
-  /** Call `cb` (and redraw) whenever the page switches between light and dark. */
+  /** Call `cb` now, and again (then redraw) whenever the page switches between light and dark. Returns the unsubscribe. */
   onTheme(cb: () => void) {
+    cb()
     const mo = new MutationObserver(() => {
       cb()
       this.requestRender()
     })
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] })
-    this.undo.push(() => mo.disconnect())
+    const stop = () => mo.disconnect()
+    this.undo.push(stop)
+    return stop
   }
 
   /** Free the GPU: geometries, materials, the context itself. */
   dispose() {
     cancelAnimationFrame(this.frame)
     cancelAnimationFrame(this.swing)
+    this.pins.clear()
     this.undo.forEach((fn) => fn())
-    this.scene.traverse((o: Object3D) => {
-      if ("geometry" in o) {
-        const { geometry, material } = o as unknown as { geometry?: { dispose(): void }; material?: Material | Material[] }
-        geometry?.dispose()
-        ;(Array.isArray(material) ? material : material ? [material] : []).forEach((m) => m.dispose())
-      }
-    })
+    disposeTree(this.scene)
     this.renderer.dispose()
     this.renderer.forceContextLoss()
   }
+}
+
+/** Free the geometries and materials of everything under `root`. */
+export function disposeTree(root: Object3D) {
+  root.traverse((o: Object3D) => {
+    if ("geometry" in o) {
+      const { geometry, material } = o as unknown as { geometry?: { dispose(): void }; material?: Material | Material[] }
+      geometry?.dispose()
+      ;(Array.isArray(material) ? material : material ? [material] : []).forEach((m) => m.dispose())
+    }
+  })
 }
 
 let probe: CanvasRenderingContext2D | null | undefined
@@ -213,4 +280,9 @@ export function themeColor(value: string): Color {
   probe.fillRect(0, 0, 1, 1)
   const [r, g, b] = probe.getImageData(0, 0, 1, 1).data
   return new Color().setRGB(r / 255, g / 255, b / 255, SRGBColorSpace)
+}
+
+/** `k` of the way from colour `a` to colour `b`: a lighter or fainter shade of a data colour, without transparency. */
+export function mix(a: Color, b: Color, k: number) {
+  return new Color().lerpColors(a, b, k)
 }
