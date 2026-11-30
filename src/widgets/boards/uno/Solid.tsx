@@ -1,4 +1,8 @@
+import * as React from "react"
+import { useCopy } from "@/i18n/react"
 import { BoardScene, type BoardLook, type BoardSceneProps } from "../three/BoardScene"
+import { BoardTour, type TourProps } from "../three/BoardTour"
+import { UNO_SOLID_COPY, unoFocus } from "./solid-copy"
 import { FINISH } from "../three/palette"
 import type { BoardData } from "../three/types"
 import data from "./board3d.json"
@@ -49,6 +53,14 @@ const UNO_LOOK: BoardLook = {
   },
 }
 
-export default function UnoSolid(props: BoardSceneProps) {
+/** The scene with this board's data and look. */
+function Scene(props: BoardSceneProps) {
   return <BoardScene data={data as unknown as BoardData} look={UNO_LOOK} {...props} />
+}
+
+/** The 3D board and its tour, for the board map's 立体 view (loaded only then, words included). */
+export default function UnoSolid(props: TourProps) {
+  const s = useCopy(UNO_SOLID_COPY)
+  const tour = React.useMemo(() => ({ focus: unoFocus(s.labels), about: s.about, parts: s.parts, overview: s.overview, label: s.label }), [s])
+  return <BoardTour Scene={Scene} tour={tour} {...props} />
 }

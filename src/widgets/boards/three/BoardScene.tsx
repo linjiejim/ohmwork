@@ -2,8 +2,8 @@ import * as React from "react"
 import {
   AdditiveBlending,
   Box3,
+  Box3Helper,
   BoxGeometry,
-  BoxHelper,
   CanvasTexture,
   Color,
   DoubleSide,
@@ -28,11 +28,10 @@ import {
   Vector3,
   type MeshPhongMaterial,
 } from "three"
-import { trace } from "@/lab/colors"
 import { prefersReducedMotion, useFrame } from "@/lab/hooks"
 import { SolidLabel, SolidView, useScene, useSolid, type SceneKit } from "@/lab/three/solid"
 import { mix, themeColor } from "@/lab/three/stage"
-import { LED_LIGHT, type BoardFinish, type LedColour } from "./palette"
+import { LED_LIGHT, LIT, type BoardFinish, type LedColour } from "./palette"
 import { buildPart, materialsOf, type PartLook } from "./parts"
 import { drawSurface, surfaceTexture } from "./surface"
 import { partsOf, type BoardData, type PlacedPart } from "./types"
@@ -81,11 +80,15 @@ export interface BoardSceneProps {
   /** The part picked for a closer look; null for none. */
   selected: string | null
   onPick: (ref: string | null) => void
+  /** Part names, by reference: shown next to the reference when the mouse rests on a part. */
+  names?: Record<string, string>
   /** Accessible description of the view. */
   label: string
 }
 
 const OVERVIEW = { azimuth: -18, elevation: 46 }
+/** Far enough to take in the whole board: by its length, and by its width for a squat one. */
+const overviewDistance = (data: BoardData) => Math.max(data.size.w, data.size.h * 1.3) * 1.7
 const TOP = { azimuth: 0, elevation: 88 }
 /** Pulse speed along the copper, mm/s, and how far apart the pulses run, mm. */
 const PULSE_SPEED = 40
@@ -157,6 +160,15 @@ function distances(data: BoardData, net: number, sources: Set<string>, partOf: (
   }
 }
 
+/** A part's extent from its own meshes: an LED's glow sprite is light, not part of the part. */
+function partBox(g: Object3D) {
+  const box = new Box3()
+  g.traverse((o) => {
+    if (o instanceof Mesh) box.expandByObject(o)
+  })
+  return box
+}
+
 function build({ stage, root, onTheme }: SceneKit, data: BoardData, look: BoardLook) {
   const { w, h, t } = data.size
   const [ox, oy] = data.origin
@@ -211,6 +223,8 @@ function build({ stage, root, onTheme }: SceneKit, data: BoardData, look: BoardL
         const colour = new Color(LED_LIGHT[led.colour])
         const sprite = new Sprite(new SpriteMaterial({ map: glow, color: colour, blending: AdditiveBlending, depthWrite: false, transparent: true }))
         sprite.scale.set(6, 6, 1)
+        // the glow can't be clicked: a click near an LED should reach whatever is under it
+        sprite.raycast = () => {}
         sprite.position.copy(o.position).y += 0.6
         g.add(sprite)
         leds.set(part.ref, { dome: o, sprite, colour, on: led.on })
@@ -254,18 +268,15 @@ function build({ stage, root, onTheme }: SceneKit, data: BoardData, look: BoardL
   root.add(linkGroup)
   let links: { curve: QuadraticBezierCurve3; dots: InstancedMesh }[] = []
   let lit: { mesh: InstancedMesh; distance: number[]; colour: Color }[] = []
-  const selectBox = new BoxHelper(new Object3D())
   const selectPaint = new LineBasicMaterial()
+  const selectBox = new Box3Helper(new Box3(), new Color())
   selectBox.material = selectPaint
   selectBox.visible = false
   root.add(selectBox)
   let colours = { power: new Color(), signal: new Color(), background: new Color() }
   onTheme(() => {
-    // lit copper glows over the (always coloured) board: the theme's data colours, lifted toward white so the
-    // light theme's darker shades still stand out on a blue or green mask
-    const white = new Color(1, 1, 1)
-    const lift = (c: Color) => mix(c, white, 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b < 0.35 ? 0.45 : 0.12)
-    colours = { power: lift(themeColor(trace.voltage)), signal: lift(themeColor(trace.second)), background: themeColor("var(--sunken)") }
+    // what glows on the board is the same in both themes, like the board itself (palette.ts, LIT)
+    colours = { power: new Color(LIT.power), signal: new Color(LIT.signal), background: themeColor("var(--sunken)") }
     selectPaint.color.copy(themeColor("var(--foreground)"))
     for (const l of lit) l.colour.copy(l.mesh.userData.tone === "power" ? colours.power : colours.signal)
   })
@@ -281,8 +292,7 @@ function build({ stage, root, onTheme }: SceneKit, data: BoardData, look: BoardL
   const api = {
     groups,
     overview() {
-      const size = Math.max(w, h)
-      return { orbit: OVERVIEW, target: new Vector3(0, 2, 0), distance: size * 1.95 }
+      return { orbit: OVERVIEW, target: new Vector3(0, 2, 0), distance: overviewDistance(data) }
     },
     setFocus(focus: BoardFocus | null) {
       // fade everything not under discussion to a ghost (darkening black parts would change nothing)
@@ -349,7 +359,7 @@ function build({ stage, root, onTheme }: SceneKit, data: BoardData, look: BoardL
       const topOf = (ref: string) => {
         const g = groups.get(ref)
         if (!g) return null
-        const box = new Box3().setFromObject(g)
+        const box = partBox(g)
         return new Vector3((box.min.x + box.max.x) / 2, box.max.y + 0.3, (box.min.z + box.max.z) / 2)
       }
       for (const { from, to, tone } of focus?.links ?? []) {
@@ -401,7 +411,7 @@ function build({ stage, root, onTheme }: SceneKit, data: BoardData, look: BoardL
       const g = ref ? groups.get(ref) : undefined
       pcb.updateWorldMatrix(true, true)
       selectBox.visible = !!g
-      if (g) selectBox.setFromObject(g)
+      if (g) selectBox.box.copy(partBox(g).expandByScalar(0.3))
       stage.requestRender()
     },
     /** Where to look to see some parts: the middle of their boxes, and a distance that fits them. */
@@ -411,7 +421,7 @@ function build({ stage, root, onTheme }: SceneKit, data: BoardData, look: BoardL
       const box = new Box3()
       for (const ref of refs) {
         const g = groups.get(ref)
-        if (g) box.expandByObject(g)
+        if (g) box.union(partBox(g))
       }
       if (box.isEmpty()) return null
       const size = box.getSize(new Vector3())
@@ -449,9 +459,8 @@ function build({ stage, root, onTheme }: SceneKit, data: BoardData, look: BoardL
 }
 
 /** One teardown board in 3D, driven by the lesson's focus and reporting the part clicked. */
-export function BoardScene({ data, look, focus, selected, onPick, label }: BoardSceneProps & { data: BoardData; look: BoardLook }) {
-  const size = Math.max(data.size.w, data.size.h)
-  const solid = useSolid({ orbit: OVERVIEW, from: TOP, target: [0, 2, 0], distance: size * 1.95, fov: 30, width: 640, aspect: 0.66 })
+export function BoardScene({ data, look, focus, selected, onPick, names, label }: BoardSceneProps & { data: BoardData; look: BoardLook }) {
+  const solid = useSolid({ orbit: OVERVIEW, from: TOP, target: [0, 2, 0], distance: overviewDistance(data), fov: 30, width: 640, aspect: 0.66 })
   const labelRefs = React.useRef(new Map<string, HTMLSpanElement>())
   const scene = useScene(solid.stage, (kit) => {
     const api = build(kit, data, look)
@@ -486,7 +495,7 @@ export function BoardScene({ data, look, focus, selected, onPick, label }: Board
     const items = [...labelRefs.current].flatMap(([ref, el]) => {
       const g = scene.groups.get(ref)
       if (!g) return []
-      const box = new Box3().setFromObject(g)
+      const box = partBox(g)
       const top = new Vector3((box.min.x + box.max.x) / 2, box.max.y, (box.min.z + box.max.z) / 2)
       return [{ el, where: () => ({ ...scene.kit.stage.project(top), y: scene.kit.stage.project(top).y - 12 }) }]
     })
@@ -495,6 +504,52 @@ export function BoardScene({ data, look, focus, selected, onPick, label }: Board
     scene.kit.stage.requestRender()
     return unpin
   }, [scene, focus])
+
+  // the mouse resting on a part: a pointer and the part's name, so it's clear parts can be clicked
+  const [hover, setHover] = React.useState<string | null>(null)
+  const hoverLabel = React.useRef<HTMLSpanElement>(null)
+  React.useEffect(() => {
+    const el = solid.box.current
+    if (!scene || !el) return
+    let pending = 0
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || e.buttons || pending) return
+      const box = el.getBoundingClientRect()
+      const x = e.clientX - box.left
+      const y = e.clientY - box.top
+      pending = requestAnimationFrame(() => {
+        pending = 0
+        let o: Object3D | null = scene.kit.stage.pick(x, y, scene.pickable)
+        while (o && !o.userData.ref) o = o.parent
+        const ref = (o?.userData.ref as string | undefined) ?? null
+        setHover(ref)
+        el.style.cursor = ref ? "pointer" : ""
+      })
+    }
+    const leave = () => {
+      setHover(null)
+      el.style.cursor = ""
+    }
+    el.addEventListener("pointermove", move)
+    el.addEventListener("pointerleave", leave)
+    return () => {
+      cancelAnimationFrame(pending)
+      el.removeEventListener("pointermove", move)
+      el.removeEventListener("pointerleave", leave)
+    }
+  }, [scene, solid.box])
+  const showHover = hover !== null && hover !== selected && !(focus?.labels && hover in focus.labels)
+  React.useEffect(() => {
+    const g = showHover && hover ? scene?.groups.get(hover) : undefined
+    if (!scene || !g || !hoverLabel.current) return
+    scene.kit.root.updateWorldMatrix(true, true)
+    const box = partBox(g)
+    const top = new Vector3((box.min.x + box.max.x) / 2, box.max.y, (box.min.z + box.max.z) / 2)
+    return scene.kit.pin(hoverLabel.current, () => {
+      const p = scene.kit.stage.project(top)
+      return { x: p.x, y: p.y - 12 }
+    })
+  }, [scene, hover, showHover])
 
   useFrame((_, now) => scene?.tick(now), !!scene)
 
@@ -512,6 +567,11 @@ export function BoardScene({ data, look, focus, selected, onPick, label }: Board
           {text}
         </SolidLabel>
       ))}
+      {showHover && hover && (
+        <SolidLabel key={`hover-${hover}`} ref={hoverLabel} boxed muted>
+          {names?.[hover] ? `${hover} · ${names[hover]}` : hover}
+        </SolidLabel>
+      )}
     </SolidView>
   )
 }

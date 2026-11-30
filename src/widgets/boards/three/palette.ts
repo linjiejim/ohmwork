@@ -54,3 +54,13 @@ export const LED_LIGHT = {
 } as const
 
 export type LedColour = keyof typeof LED_LIGHT
+
+/**
+ * Lit copper and the arcs between parts. A board looks the same in both themes, so what glows on it does
+ * too: the dark theme's orange (voltage) and purple (second signal), bright enough on a blue, green or
+ * black mask. Same meanings as everywhere else, only fixed in one shade.
+ */
+export const LIT = {
+  power: "#ffa25c", // design-allow: the dark theme's --cat-orange, used on the board in both themes
+  signal: "#c79bff", // design-allow: the dark theme's --cat-purple, used on the board in both themes
+} as const

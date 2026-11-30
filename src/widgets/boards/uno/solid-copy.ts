@@ -1,14 +1,11 @@
-import { lazySolid } from "@/lab"
 import type { BoardFocus } from "../three/BoardScene"
 
 /*
  * The UNO's 3D tour: what each block of the map lights up on the real board, and what a click on a part
  * says about it. Nets and parts come from Arduino's board file (UNO-TH_Rev3e.brd); which pin of which part
  * sits on which net was read from it, so the lit copper is the copper that carries that signal.
- * The scene itself (three.js, the board data) loads only when the reader picks 立体.
+ * All of it loads with the scene, only when the reader picks 立体.
  */
-
-export const unoScene = lazySolid(() => import("./Solid"))
 
 /** Per block: the parts it is made of, the nets to light (and which part drives each), labels over key parts. */
 export const unoFocus = (labels: Record<string, Record<string, string>>): Record<string, BoardFocus> => ({
