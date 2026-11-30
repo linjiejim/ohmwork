@@ -1,5 +1,9 @@
 import { BoardMap, MapArrow, MapConnector } from "../kit"
 import { useCopy } from "@/i18n/react"
+import { lazySolid } from "@/lab"
+
+/** The board in 3D with its tour: its own chunk with three.js, fetched only when the reader asks for it. */
+const Esp32Solid = lazySolid(() => import("./Solid"))
 
 /*
  * ESP32-DevKitC V4 as six blocks plus its connectors. Canvas 600 × 300; every arrow runs straight or turns at a
@@ -44,6 +48,7 @@ export function Esp32Map() {
       width={600}
       height={300}
       label={t.label}
+      solid={Esp32Solid}
       blocks={[
         { id: "usb", name: b.usb, part: "U1 CP2102N", x: 150, y: 112, w: 140, h: 56 },
         { id: "auto", name: b.auto, part: "Q1 · Q2", x: 150, y: 222, w: 140, h: 56 },
