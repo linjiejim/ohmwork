@@ -1,7 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import type { Plugin } from "vite"
-import { defineConfig } from "vitest/config"
+import { configDefaults, defineConfig } from "vitest/config"
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 import mdx from "@mdx-js/rollup"
@@ -64,5 +64,7 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["src/tests/setup.ts"],
     css: false,
+    // Worktrees under .claude/ carry their own copy of src/tests and node_modules: running those here fails on a second React.
+    exclude: [...configDefaults.exclude, ".claude/worktrees/**"],
   },
 })
