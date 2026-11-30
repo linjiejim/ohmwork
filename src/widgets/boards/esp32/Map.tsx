@@ -1,15 +1,16 @@
-import { BoardMap } from "../kit"
-import { Arrow, Label } from "@/lab"
+import { BoardMap, MapArrow, MapConnector } from "../kit"
 import { useCopy } from "@/i18n/react"
 
 /*
- * ESP32-DevKitC V4 as six blocks plus its connectors. Canvas 600 × 300.
- *   connectors (plain): Micro USB 20…100 × 118…162, headers 480…580 × 246…286
+ * ESP32-DevKitC V4 as six blocks plus its connectors. Canvas 600 × 300; every arrow runs straight or turns at a
+ * right angle.
+ *   connectors (dashed): Micro USB 20…100 × 118…162, headers 520…590 × 246…286
  *   blocks: power 150…290 × 20…76, usb 150…290 × 112…168, auto 150…290 × 222…278,
  *           en 340…440 × 166…212, boot 340…440 × 232…278, module 480…580 × 20…220
- *   arrows: USB → power (VBUS, label up-left of the shaft), USB → usb (D+ D− under the shaft), power → module (3V3),
- *           usb → module (TX RX), usb ↓ auto (DTR RTS, label right of the shaft), auto → en (EN),
- *           auto → boot (IO0), en → module, boot → module, module ↓ headers
+ *   DTR RTS is named left of its arrow, clear of the EN line
+ *   straight: power → module (3V3, y 48), usb → module (TX RX, y 140), auto → boot (IO0, y 255), en → module
+ *   one turn: USB → power (VBUS), auto → en (EN, up from auto's top), boot → module (into its bottom, left of
+ *   the headers arrow)
  */
 const COPY = {
   zh: {
@@ -21,17 +22,6 @@ const COPY = {
     headers: "排针",
     blocks: { power: "电源", usb: "USB 转串口", auto: "自动下载", en: "EN 复位", boot: "启动脚", module: "模组" },
   },
-}
-
-function Plain({ x, y, w, h, name }: { x: number; y: number; w: number; h: number; name: string }) {
-  return (
-    <g>
-      <rect x={x} y={y} width={w} height={h} rx={6} fill="var(--sunken)" stroke="var(--input)" strokeDasharray="4 3" />
-      <text x={x + w / 2} y={y + h / 2 + 4.5} textAnchor="middle" fontSize={13} stroke="none" fill="var(--muted-foreground)">
-        {name}
-      </text>
-    </g>
-  )
 }
 
 export function Esp32Map() {
@@ -54,24 +44,18 @@ export function Esp32Map() {
         { id: "module", name: b.module, part: "WROOM-32E", x: 480, y: 20, w: 100, h: 200 },
       ]}
     >
-      <Plain x={20} y={118} w={80} h={44} name={t.usb} />
-      <Plain x={480} y={246} w={100} h={40} name={t.headers} />
-      <Arrow from={[70, 118]} to={[150, 62]} />
-      <Label x={104} y={82} anchor="end" size={12} muted>
-        VBUS
-      </Label>
-      <Arrow from={[100, 140]} to={[150, 140]} label="D+ D−" />
-      <Arrow from={[290, 48]} to={[480, 48]} label="3V3" labelSide={-1} />
-      <Arrow from={[290, 140]} to={[480, 140]} label="TX RX" labelSide={-1} />
-      <Arrow from={[220, 168]} to={[220, 222]} />
-      <Label x={228} y={200} anchor="start" size={12} muted>
-        DTR RTS
-      </Label>
-      <Arrow from={[290, 236]} to={[340, 200]} label="EN" labelSide={-1} />
-      <Arrow from={[290, 256]} to={[340, 256]} label="IO0" />
-      <Arrow from={[440, 189]} to={[480, 189]} />
-      <Arrow from={[440, 246]} to={[480, 212]} />
-      <Arrow from={[530, 220]} to={[530, 246]} />
+      <MapConnector x={20} y={118} w={80} h={44} name={t.usb} />
+      <MapConnector x={520} y={246} w={70} h={40} name={t.headers} />
+      <MapArrow points={[[60, 118], [60, 48], [150, 48]]} label="VBUS" at={[105, 40]} />
+      <MapArrow points={[[100, 140], [150, 140]]} label="D+ D−" at={[125, 132]} />
+      <MapArrow points={[[290, 48], [480, 48]]} label="3V3" at={[385, 40]} />
+      <MapArrow points={[[290, 140], [480, 140]]} label="TX RX" at={[385, 132]} />
+      <MapArrow points={[[220, 168], [220, 222]]} label="DTR RTS" at={[212, 200]} anchor="end" />
+      <MapArrow points={[[270, 222], [270, 189], [340, 189]]} label="EN" at={[305, 181]} />
+      <MapArrow points={[[290, 255], [340, 255]]} label="IO0" at={[315, 247]} />
+      <MapArrow points={[[440, 189], [480, 189]]} />
+      <MapArrow points={[[440, 255], [494, 255], [494, 220]]} />
+      <MapArrow points={[[555, 220], [555, 246]]} />
     </BoardMap>
   )
 }
