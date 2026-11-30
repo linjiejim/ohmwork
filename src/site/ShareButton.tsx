@@ -32,7 +32,7 @@ export function ShareButton({ path, title, text, className }: { path: string; ti
   return (
     <Button variant="ghost" size="sm" onClick={() => void share()} className={cn("text-muted-foreground", className)}>
       <Share />
-      分享这一课
+      分享
     </Button>
   )
 }

@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { MDXProvider } from "@mdx-js/react"
-import { ArrowLeft, ArrowRight, Check, Clock } from "lucide-react"
+import { ArrowLeft, ArrowRight, Check, Clock, User } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Page } from "@/components/ui/page"
@@ -147,44 +147,39 @@ export function LessonPage() {
         )}
 
         {/*
-          Phone: two rows, each pushed to both edges, so every target sits under a thumb:
-            登录后可以保存学习进度 ………… 完成本课
-            ← 上一课 ………………… 下一课：… →
-          From sm up the row wrappers dissolve (display: contents) into one row as before: 完成本课 on the left,
-          上一课 / 下一课 on the right, the sign-in line on its own line underneath.
-          分享这一课 is the last, quietest row on every width: at the end of the lesson, never in the way while reading.
+          Two rows on every width, each pushed to both edges:
+            登录  分享 ……………… 完成本课
+            ← 上一课 ……………… 下一课 →
+          At the end of the lesson, never in the way while reading. Sign-in is for guests only: one quiet
+          button, nothing pops up; signing in is the reader's call.
         */}
-        <footer className="mt-12 flex max-w-[680px] flex-col gap-3 border-t pt-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2 sm:gap-y-5">
-          <div className="flex items-center gap-3 sm:contents">
-            {/* guests only: one quiet line, nothing pops up; signing in is the reader's call */}
+        <footer className="mt-12 flex max-w-[680px] flex-col gap-3 border-t pt-6">
+          <div className="flex items-center gap-1">
+            {/* -ml-2.5: a borderless button's text lines up with the edge, not its padding */}
             {auth.status === "guest" && (
-              <p className="min-w-0 text-small text-muted-foreground sm:order-last sm:basis-full">
-                <button
-                  type="button"
-                  onClick={() => void startLogin()}
-                  className="text-foreground underline decoration-input underline-offset-4 transition-colors duration-(--duration-fast) hover:decoration-foreground"
-                >
-                  登录
-                </button>
-                后可以保存学习进度
-              </p>
+              <Button variant="ghost" size="sm" className="-ml-2.5 text-muted-foreground" onClick={() => void startLogin()}>
+                <User />
+                登录
+              </Button>
             )}
+            <ShareButton path={lessonPath(key)} title={`${lesson.title} · Ohmwork`} text={lesson.summary} className={auth.status === "guest" ? undefined : "-ml-2.5"} />
+            {/* one toggle: 已学完 says where you are, and a click takes it back */}
             {done ? (
-              // max-sm:-mr-3: on a phone a borderless button's text lines up with the edge, not its padding
-              <Button variant="ghost" className="ml-auto max-sm:-mr-3 sm:order-1 sm:ml-0 sm:mr-auto" onClick={() => setLessonDone(key, false)}>
-                标记为未学
+              <Button variant="ghost" aria-pressed className="-mr-3 ml-auto" onClick={() => setLessonDone(key, false)}>
+                <Check className="text-success" />
+                已学完
               </Button>
             ) : (
-              <Button variant="primary" className="ml-auto sm:order-1 sm:ml-0 sm:mr-auto" onClick={() => setLessonDone(key, true)}>
+              <Button variant="primary" aria-pressed={false} className="ml-auto" onClick={() => setLessonDone(key, true)}>
                 <Check />
                 完成本课
               </Button>
             )}
           </div>
           {(prev || next) && (
-            <div className="flex items-center gap-2 sm:contents">
+            <div className="flex items-center gap-2">
               {prev && (
-                <Button asChild variant="ghost" className="max-sm:-ml-3 sm:order-2">
+                <Button asChild variant="ghost" className="-ml-3">
                   <Link to={lessonPath(prev.key)}>
                     <ArrowLeft />
                     上一课
@@ -192,17 +187,15 @@ export function LessonPage() {
                 </Button>
               )}
               {next && (
-                // may shrink on a phone: a long title ends in "…" instead of pushing the row off screen
-                <Button asChild variant={done ? "primary" : "secondary"} className="ml-auto min-w-0 shrink sm:order-3 sm:ml-0">
+                <Button asChild variant={done ? "primary" : "secondary"} className="ml-auto">
                   <Link to={lessonPath(next.key)}>
-                    <span className="truncate">下一课：{next.lesson.title}</span>
+                    下一课
                     <ArrowRight />
                   </Link>
                 </Button>
               )}
             </div>
           )}
-          <ShareButton path={lessonPath(key)} title={`${lesson.title} · Ohmwork`} text={lesson.summary} className="self-end max-sm:-mr-2.5 sm:order-last sm:ml-auto" />
         </footer>
       </Page>
 
