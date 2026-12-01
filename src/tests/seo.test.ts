@@ -101,7 +101,7 @@ describe("share cards", () => {
     expect(ogImagePath(pageMeta("/learn/basics/ohms-law")!)).toBe("/og/learn/basics/ohms-law.png")
   })
 
-  it("has every card drawn, saying what its page says now (else: node scripts/og-cards.mjs)", () => {
+  it("has every card drawn, saying what its page says now (else: npm run og)", () => {
     expect(manifest.template, "the template changed: redraw with --all").toBe(OG_TEMPLATE)
     for (const page of SITE_PAGES.filter((p) => p.card)) {
       expect(fs.existsSync(path.join(publicDir, ogImagePath(page))), ogImagePath(page)).toBe(true)

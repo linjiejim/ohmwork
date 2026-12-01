@@ -6,7 +6,8 @@ import type { GlossaryEntry } from "jim-learn/kit/config"
  */
 export { glossaryText, type GlossaryEntry } from "jim-learn/kit/config"
 
-export const GLOSSARY: GlossaryEntry[] = [
+/** Every entry has its English name and text: the type keeps the English glossary complete. */
+export const GLOSSARY: (GlossaryEntry & { en: string; textEn: string })[] = [
   { term: "电压", en: "Voltage", text: "两点之间的电位差，推动电荷流动的「压力」。单位伏特（V）。", textEn: "The difference in electric potential between two points: the “pressure” that pushes charge around. Measured in volts (V).", lesson: "basics/voltage-current-resistance" },
   { term: "电流", en: "Current", text: "电荷流动的快慢，每秒流过多少电荷。单位安培（A）。", textEn: "How fast charge flows: how much charge passes a point each second. Measured in amperes (A).", lesson: "basics/voltage-current-resistance" },
   { term: "电阻", en: "Resistance", text: "材料对电流的阻碍程度。单位欧姆（Ω）。也指电阻器这种元件。", textEn: "How strongly a material opposes current. Measured in ohms (Ω). The part made to provide it is a resistor.", lesson: "basics/voltage-current-resistance" },

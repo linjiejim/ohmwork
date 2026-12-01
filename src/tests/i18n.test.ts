@@ -9,6 +9,7 @@ import { CHAPTERS, LESSONS, STAGES } from "@/curriculum/curriculum"
 import { CHAPTERS_EN, LESSONS_EN, STAGES_EN } from "@/curriculum/curriculum.en"
 import { LOCALES, PUBLISHED, localeOf, stripLocale, withLocale } from "@/i18n/locale"
 import { SITE_TEXT } from "@/i18n/site"
+import { course } from "@/course"
 import { SITE_PAGES, pageHtml, pageMeta } from "@/site/seo"
 
 const indexHtml = fs.readFileSync(path.resolve(import.meta.dirname, "../../index.html"), "utf8")
@@ -50,8 +51,9 @@ describe("catalogue", () => {
     expect(Object.keys(CHAPTERS_EN).filter((k) => !CHAPTERS.some((c) => c.id === k))).toEqual([])
   })
 
-  it("keeps Chinese out of the English catalogue and site words", () => {
-    const words = JSON.stringify([STAGES_EN, CHAPTERS_EN, LESSONS_EN]) + JSON.stringify(SITE_TEXT.en, (_, v) => (typeof v === "function" ? v.toString() : v))
+  it("keeps Chinese out of the English catalogue and site words (the kit's English with this course's changes too)", () => {
+    const fn = (_: string, v: unknown) => (typeof v === "function" ? v.toString() : v)
+    const words = JSON.stringify([STAGES_EN, CHAPTERS_EN, LESSONS_EN]) + JSON.stringify(SITE_TEXT.en, fn) + JSON.stringify(course.text("en"), fn)
     expect(words.match(/\p{Script=Han}+/gu) ?? []).toEqual([])
   })
 })
