@@ -1,14 +1,12 @@
 import * as React from "react"
-import { Link } from "react-router-dom"
+import { Link } from "react-router"
 import { ArrowRight, ChevronLeft, ChevronRight, FileSearch } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Callout } from "@/components/ui/callout"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Button, Callout, Popover, PopoverContent, PopoverTrigger } from "jim-learn/kit/ui"
 import { LESSONS, chapterText, lessonPath, lessonText } from "@/curriculum/curriculum"
 import { useCopy, useLocale, useLocalePath } from "@/i18n/react"
 import { ControlField, Lab, LabControls, LabNote, LabStage, Label, Schematic, Solid, ViewToggle, trace, useRevealLit, type LabView, type LazySolid, type Pt } from "@/lab"
 import type { TourProps } from "./three/BoardTour"
-import { Quiz } from "@/lab/Quiz"
+import { Quiz } from "jim-learn/kit/lab"
 import { cn } from "@/lib/utils"
 
 /*

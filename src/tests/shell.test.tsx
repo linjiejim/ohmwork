@@ -5,9 +5,14 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { MemoryRouter, Route, Routes } from "react-router-dom"
-import { TooltipProvider } from "@/components/ui/tooltip"
-import { AUTHOR, REPO_URL, Shell } from "@/site/Shell"
+import { MemoryRouter, Route, Routes } from "react-router"
+import { CourseProvider } from "jim-learn/kit"
+import { TooltipProvider } from "jim-learn/kit/ui"
+import { course } from "@/course"
+import { Shell } from "@/site/Shell"
+import { SITE } from "@/site/site.config"
+
+const { author: AUTHOR, repo: REPO_URL } = SITE
 
 let osDark = false
 let osListeners: (() => void)[] = []
@@ -22,14 +27,20 @@ const setOs = (dark: boolean) =>
 function renderShell(url = "/") {
   return render(
     <TooltipProvider>
-      <MemoryRouter initialEntries={[url]}>
-        <Routes>
-          <Route element={<Shell />}>
-            <Route index element={<div>home</div>} />
-            <Route path="*" element={<div>page</div>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>
+      <CourseProvider course={course}>
+        <MemoryRouter initialEntries={[url]}>
+          <Routes>
+            <Route element={<Shell />}>
+              <Route path="en">
+                <Route index element={<div>home</div>} />
+                <Route path="*" element={<div>page</div>} />
+              </Route>
+              <Route index element={<div>home</div>} />
+              <Route path="*" element={<div>page</div>} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </CourseProvider>
     </TooltipProvider>,
   )
 }

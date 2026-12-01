@@ -28,7 +28,7 @@ import {
   Vector3,
   type MeshPhongMaterial,
 } from "three"
-import { prefersReducedMotion, useFrame } from "@/lab/hooks"
+import { prefersReducedMotion, useFrame } from "jim-learn/kit/lab"
 import { SolidLabel, SolidView, useScene, useSolid, type SceneKit } from "@/lab/three/solid"
 import { mix, themeColor } from "@/lab/three/stage"
 import { LED_LIGHT, LIT, type BoardFinish, type LedColour } from "./palette"

@@ -1,6 +1,6 @@
 import * as React from "react"
 import { useCopy } from "@/i18n/react"
-import { catVar } from "@/lib/categorical"
+import { catVar } from "jim-learn/kit/lib"
 import { cn } from "@/lib/utils"
 import {
   Button,

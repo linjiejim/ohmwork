@@ -1,16 +1,10 @@
-import type { Level } from "./curriculum.ts"
+import type { Words } from "jim-learn/kit/config"
 
 /*
  * The course catalogue in English: what curriculum.ts says, keyed by id. Structure (order, levels,
  * minutes, slugs) stays in curriculum.ts; only words live here. A missing entry falls back to Chinese,
  * and src/tests/i18n.test.ts lists what is still missing.
  */
-export interface Words {
-  title: string
-  summary: string
-}
-
-export const LEVELS_EN: Record<Level, string> = { 入门: "Beginner", 基础: "Core", 进阶: "Advanced" }
 
 export const STAGES_EN: Record<string, Words> = {
   foundations: { title: "Stage 1 · Circuit basics", summary: "Start here with no background: what electricity is, how to work out a circuit, and the parts you meet everywhere." },

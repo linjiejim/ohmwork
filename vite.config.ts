@@ -1,6 +1,4 @@
-import fs from "node:fs"
 import path from "node:path"
-import type { Plugin } from "vite"
 import { configDefaults, defineConfig } from "vitest/config"
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
@@ -8,40 +6,9 @@ import mdx from "@mdx-js/rollup"
 import remarkGfm from "remark-gfm"
 import remarkMath from "remark-math"
 import rehypeKatex from "rehype-katex"
-import { SITE_PAGES, pageHtml, sitemapXml } from "./src/site/seo.ts"
-
-/**
- * One HTML file per page, so a deep link answers 200 with its own title and share card
- * instead of falling through to 404.html. /learn/basics/ohms-law → learn/basics/ohms-law.html,
- * which GitHub Pages serves without the extension and ahead of a same-named directory.
- * <path>/index.html as well, so the same URL with a trailing slash also answers 200.
- */
-function sitePages(): Plugin {
-  return {
-    name: "ohmwork:site-pages",
-    apply: "build",
-    writeBundle({ dir }) {
-      // without these files every deep link is GitHub's bare 404: never skip quietly
-      if (!dir) throw new Error("ohmwork:site-pages: the build has no output directory")
-      const shell = fs.readFileSync(path.join(dir, "index.html"), "utf8")
-      const write = (file: string, html: string) => {
-        fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true })
-        fs.writeFileSync(path.join(dir, file), html)
-      }
-      for (const page of SITE_PAGES) {
-        const html = pageHtml(shell, page)
-        if (page.path === "/") {
-          write("index.html", html)
-          continue
-        }
-        write(`${page.path.slice(1)}.html`, html)
-        write(`${page.path.slice(1)}/index.html`, html)
-      }
-      write("404.html", pageHtml(shell, undefined))
-      write("sitemap.xml", sitemapXml())
-    },
-  }
-}
+import { sitePages } from "jim-learn/kit/vite"
+import { seo } from "./src/site/seo.ts"
+import { SITE } from "./src/site/site.config.ts"
 
 export default defineConfig({
   plugins: [
@@ -56,13 +23,16 @@ export default defineConfig({
     },
     react(),
     tailwindcss(),
-    sitePages(),
+    // one HTML file per page (title, description, share card, language alternates), 404.html and sitemap.xml
+    sitePages(seo, { root: import.meta.dirname }),
   ],
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
-  server: { port: 5273 },
+  server: { port: SITE.devPort },
   test: {
     environment: "jsdom",
-    setupFiles: ["src/tests/setup.ts"],
+    setupFiles: ["jim-learn/kit/testing/setup"],
+    // the kit goes through Vite like the tests do, so both import one react-router (and one React context)
+    server: { deps: { inline: ["jim-learn"] } },
     css: false,
     // Worktrees under .claude/ carry their own copy of src/tests and node_modules: running those here fails on a second React.
     exclude: [...configDefaults.exclude, ".claude/worktrees/**"],

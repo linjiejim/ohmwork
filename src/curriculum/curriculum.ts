@@ -1,42 +1,18 @@
-import type { LucideIcon } from "lucide-react"
-import type { Locale } from "../i18n/locale.ts"
-import { CHAPTERS_EN, LESSONS_EN, LEVELS_EN, STAGES_EN } from "./curriculum.en.ts"
 import { Activity, AudioWaveform, BatteryCharging, Binary, CircuitBoard, Cpu, Microchip, RadioTower, ScanSearch, Shapes, Thermometer, Triangle, Zap } from "lucide-react"
+import { defineCurriculum, type Stage } from "jim-learn/kit/config"
+import { CHAPTERS_EN, LESSONS_EN, STAGES_EN } from "./curriculum.en.ts"
+
+export type { Chapter, Level, LessonMeta, LessonRef, Stage } from "jim-learn/kit/config"
 
 /*
  * The whole course in one place: stages → chapters → lessons, in learning
  * order. A lesson's text lives in src/content/<chapter id>/<lesson slug>.mdx;
- * everything the site needs to list, link and search it lives here.
+ * everything the site needs to list, link and search it lives here. The English
+ * words are in curriculum.en.ts.
+ *
+ * The lookups, paths and per-language words (LESSONS, findLesson, lessonPath, lessonText…) are
+ * jim-learn/kit's defineCurriculum. vite.config.ts and the kit's scripts load this file in plain Node.
  */
-
-export type Level = "入门" | "基础" | "进阶"
-
-export interface LessonMeta {
-  slug: string
-  title: string
-  /** One sentence: what you will be able to do after this lesson. */
-  summary: string
-  level: Level
-  /** Honest reading + playing time. */
-  minutes: number
-  /** Extra search terms: English names, abbreviations, part numbers. */
-  keywords?: string[]
-}
-
-export interface Chapter {
-  id: string
-  title: string
-  summary: string
-  icon: LucideIcon
-  lessons: LessonMeta[]
-}
-
-export interface Stage {
-  id: string
-  title: string
-  summary: string
-  chapters: Chapter[]
-}
 
 export const STAGES: Stage[] = [
   {
@@ -237,55 +213,6 @@ export const STAGES: Stage[] = [
   },
 ]
 
-export interface LessonRef {
-  stage: Stage
-  chapter: Chapter
-  lesson: LessonMeta
-  /** "basics/ohms-law": the lesson's id everywhere (URL, progress, content path). */
-  key: string
-  /** Position in the whole course, from 0. */
-  index: number
-}
+export const curriculum = defineCurriculum(STAGES, { stages: STAGES_EN, chapters: CHAPTERS_EN, lessons: LESSONS_EN })
 
-export const CHAPTERS: Chapter[] = STAGES.flatMap((s) => s.chapters)
-
-export const LESSONS: LessonRef[] = STAGES.flatMap((stage) =>
-  stage.chapters.flatMap((chapter) => chapter.lessons.map((lesson) => ({ stage, chapter, lesson, key: `${chapter.id}/${lesson.slug}`, index: 0 }))),
-).map((ref, index) => ({ ...ref, index }))
-
-const byKey = new Map(LESSONS.map((l) => [l.key, l]))
-
-export function findLesson(chapterId: string | undefined, slug: string | undefined): LessonRef | undefined {
-  return byKey.get(`${chapterId}/${slug}`)
-}
-
-export function findChapter(chapterId: string | undefined): { stage: Stage; chapter: Chapter } | undefined {
-  for (const stage of STAGES) {
-    const chapter = stage.chapters.find((c) => c.id === chapterId)
-    if (chapter) return { stage, chapter }
-  }
-  return undefined
-}
-
-export const lessonPath = (key: string) => `/learn/${key}`
-export const chapterPath = (chapterId: string) => `/learn/${chapterId}`
-
-/*
- * The catalogue's words in a language. Chinese is in the structures above; other languages overlay
- * them by id (curriculum.en.ts) and fall back to Chinese where a translation is missing.
- */
-export function stageText(stage: Stage, locale: Locale): { title: string; summary: string } {
-  return (locale === "en" && STAGES_EN[stage.id]) || stage
-}
-
-export function chapterText(chapter: Chapter, locale: Locale): { title: string; summary: string } {
-  return (locale === "en" && CHAPTERS_EN[chapter.id]) || chapter
-}
-
-export function lessonText(key: string, lesson: LessonMeta, locale: Locale): { title: string; summary: string; keywords?: string[] } {
-  return (locale === "en" && LESSONS_EN[key]) || lesson
-}
-
-export function levelText(level: Level, locale: Locale): string {
-  return locale === "en" ? LEVELS_EN[level] : level
-}
+export const { CHAPTERS, LESSONS, findLesson, findChapter, lessonPath, chapterPath, stageText, chapterText, lessonText, levelText } = curriculum

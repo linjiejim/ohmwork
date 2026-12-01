@@ -1,6 +1,6 @@
 import * as React from "react"
 import { useCopy } from "@/i18n/react"
-import { catVar } from "@/lib/categorical"
+import { catVar } from "jim-learn/kit/lib"
 import { Battery, Lab, LabControls, LabNote, LabReadouts, LabStage, Label, Readout, Resistor, Schematic, SliderField, Switch, SwitchField, Wire, formatSI, lerp, trace } from "@/lab"
 
 const WATER = catVar("teal")

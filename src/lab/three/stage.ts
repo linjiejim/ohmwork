@@ -1,5 +1,5 @@
 import { Color, DirectionalLight, HemisphereLight, OrthographicCamera, PerspectiveCamera, Raycaster, Scene, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, type Material, type Object3D } from "three"
-import { prefersReducedMotion } from "../hooks"
+import { prefersReducedMotion } from "jim-learn/kit/lab"
 
 /*
  * A small three.js stage for the labs' 3D views: one scene and a camera that orbits a point (the origin unless

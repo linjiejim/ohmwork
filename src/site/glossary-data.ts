@@ -1,18 +1,11 @@
-import type { Locale } from "../i18n/locale.ts"
+import type { GlossaryEntry } from "jim-learn/kit/config"
 
-export interface GlossaryEntry {
-  term: string
-  /** English name or what the abbreviation stands for. */
-  en?: string
-  /** One or two plain sentences. */
-  text: string
-  /** The same in English. */
-  textEn: string
-  /** Lesson key ("basics/ohms-law") where it is taught. */
-  lesson?: string
-}
+/*
+ * Every term the course uses, with its English. The page (<GlossaryPage>) and the ⌘K terms are jim-learn/kit's;
+ * the entries are this course's.
+ */
+export { glossaryText, type GlossaryEntry } from "jim-learn/kit/config"
 
-/** Kept in rough learning order; the page sorts and filters it. */
 export const GLOSSARY: GlossaryEntry[] = [
   { term: "电压", en: "Voltage", text: "两点之间的电位差，推动电荷流动的「压力」。单位伏特（V）。", textEn: "The difference in electric potential between two points: the “pressure” that pushes charge around. Measured in volts (V).", lesson: "basics/voltage-current-resistance" },
   { term: "电流", en: "Current", text: "电荷流动的快慢，每秒流过多少电荷。单位安培（A）。", textEn: "How fast charge flows: how much charge passes a point each second. Measured in amperes (A).", lesson: "basics/voltage-current-resistance" },
@@ -109,12 +102,3 @@ export const GLOSSARY: GlossaryEntry[] = [
   { term: "EMC", en: "Electromagnetic compatibility", text: "电磁兼容：设备既不干扰别人，也不怕被别人干扰。", textEn: "A device neither interferes with other equipment nor is upset by interference from it.", lesson: "design/layout-emc" },
   { term: "示波器", en: "Oscilloscope", text: "把电压随时间的变化画成波形的仪器。", textEn: "An instrument that draws how a voltage changes over time as a waveform.", lesson: "design/measurement" },
 ]
-
-/**
- * An entry's words in a language. In English the English name leads and the Chinese term (or the
- * abbreviation) sits beside it; in Chinese it is the other way round.
- */
-export function glossaryText(entry: GlossaryEntry, locale: Locale): { term: string; alt?: string; text: string } {
-  if (locale === "en") return { term: entry.en ?? entry.term, alt: entry.en ? entry.term : undefined, text: entry.textEn }
-  return { term: entry.term, alt: entry.en, text: entry.text }
-}

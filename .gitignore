@@ -7,3 +7,6 @@ dist
 .claude/worktrees/
 # npm run dev:account (jim-learn's local account service)
 .account.sqlite*
+
+# jim-learn tarball while kit 0.2.1 is unreleased (npm pack in jim-learn → vendor/); the dependency goes back to the Release URL
+vendor/*.tgz

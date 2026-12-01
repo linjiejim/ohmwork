@@ -1,6 +1,6 @@
 import * as React from "react"
 import { useCopy } from "@/i18n/react"
-import { catVar } from "@/lib/categorical"
+import { catVar } from "jim-learn/kit/lib"
 import { ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Label, Readout, Schematic, Segmented, SliderField, fixed, trace } from "@/lab"
 
 type Family = "cmos33" | "cmos5" | "ttl5"

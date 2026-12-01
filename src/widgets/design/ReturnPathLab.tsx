@@ -1,6 +1,6 @@
 import * as React from "react"
 import { useCopy } from "@/i18n/react"
-import { catVar } from "@/lib/categorical"
+import { catVar } from "jim-learn/kit/lib"
 import { Lab, LabControls, LabNote, LabReadouts, LabStage, Label, Readout, Schematic, SliderField, Solid, SwitchField, ViewToggle, Wire, formatSI, lazySolid, percent, trace, type LabView } from "@/lab"
 import { ARCS, AROUND_SLOT, EXTRA_LOOP, TRACE, UNDER_TRACE, pathOf, underShare } from "./return-path"
 

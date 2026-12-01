@@ -6,7 +6,7 @@ import type { Pt } from "@/lab"
 import { paint, shaded, tube } from "@/lab/three/parts"
 import { SolidLabel, SolidView, useScene, useSolid, type SceneKit } from "@/lab/three/solid"
 import { mix, themeColor, type Orbit } from "@/lab/three/stage"
-import { catVar } from "@/lib/categorical"
+import { catVar } from "jim-learn/kit/lib"
 import { A, ARCS, AROUND_SLOT, B, EXTRA_LOOP, PLANE_BOX, SLOT_BOX, TRACE, UNDER_TRACE } from "./return-path"
 
 /*

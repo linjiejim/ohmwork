@@ -1,6 +1,6 @@
 import * as React from "react"
 import { useCopy } from "@/i18n/react"
-import { catVar } from "@/lib/categorical"
+import { catVar } from "jim-learn/kit/lib"
 import { Battery, ControlField, Junction, Lab, LabControls, LabNote, LabReadouts, LabStage, Label, Readout, Resistor, Schematic, Segmented, SliderField, Switch, SwitchField, Wire, clamp, fixed, formatSI, parallel, trace } from "@/lab"
 
 /*

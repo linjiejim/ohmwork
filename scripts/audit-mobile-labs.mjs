@@ -37,7 +37,9 @@ try {
           const stage = lab.querySelector(".overflow-x-auto")
           const controls = [...lab.querySelectorAll("input[type=range], [role=switch], [role=radiogroup] button, button[role=radio]")]
           if (!stage || !controls.length) return null
-          lab.closest(".overflow-y-auto").scrollBy(0, stage.getBoundingClientRect().top - top)
+          // the page scrolls the document (jim-learn/kit's shell); an app-like page scrolls its main area
+          const scroller = lab.closest(".overflow-y-auto") ?? document.scrollingElement
+          scroller.scrollBy(0, stage.getBoundingClientRect().top - top)
           await new Promise((resolve) => setTimeout(resolve, 120))
           return {
             title: lab.querySelector("figcaption")?.textContent,

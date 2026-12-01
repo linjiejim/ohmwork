@@ -5,7 +5,7 @@
  */
 import { beforeAll, describe, expect, it } from "vitest"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { TooltipProvider } from "@/components/ui/tooltip"
+import { TooltipProvider } from "jim-learn/kit/ui"
 import type { FilmDef } from "@/films/kit"
 
 // loaded one by one, so a film that doesn't compile yet fails only its own tests

@@ -4,8 +4,8 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom"
-import { TooltipProvider } from "@/components/ui/tooltip"
+import { MemoryRouter, Route, Routes, useLocation } from "react-router"
+import { TooltipProvider } from "jim-learn/kit/ui"
 import { TOOLS } from "@/site/tools"
 import { ToolsPage } from "@/site/ToolsPage"
 

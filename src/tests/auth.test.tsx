@@ -5,15 +5,16 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
-import { MemoryRouter, Route, Routes } from "react-router-dom"
+import { MemoryRouter, Route, Routes } from "react-router"
 import { createTestAccountService, type TestAccountService } from "jim-learn/testing"
-import { TooltipProvider } from "@/components/ui/tooltip"
-import { Toaster } from "@/components/ui/toast"
-import { setAccountBaseForTest } from "@/auth/api"
-import { resetAuthForTest, setExternalNavigatorForTest } from "@/auth/store"
-import { setLessonDone } from "@/curriculum/progress"
-import { LessonPage } from "@/site/LessonPage"
+import { CourseProvider, LessonPage } from "jim-learn/kit"
+import { Toaster, TooltipProvider } from "jim-learn/kit/ui"
+import { course } from "@/course"
 import { Shell } from "@/site/Shell"
+
+// the sign-in and progress stores are the course's (src/course.ts), from jim-learn/kit
+const { setAccountBaseForTest, resetAuthForTest, setExternalNavigatorForTest } = course.account
+const { setLessonDone } = course.progress
 
 const ACCOUNT = "https://account.test"
 const services: TestAccountService[] = []
@@ -69,14 +70,16 @@ function installAccountService(opts: { patchDelayMs?: number } = {}) {
 function renderApp(initialUrl = "/learn/basics/ohms-law") {
   return render(
     <TooltipProvider>
-      <MemoryRouter initialEntries={[initialUrl]}>
-        <Routes>
-          <Route element={<Shell />}>
-            <Route index element={<div>home</div>} />
-            <Route path="learn/:chapterId/:lessonSlug" element={<LessonPage />} />
-          </Route>
-        </Routes>
-      </MemoryRouter>
+      <CourseProvider course={course}>
+        <MemoryRouter initialEntries={[initialUrl]}>
+          <Routes>
+            <Route element={<Shell />}>
+              <Route index element={<div>home</div>} />
+              <Route path="learn/:chapterId/:lessonSlug" element={<LessonPage />} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </CourseProvider>
       <Toaster />
     </TooltipProvider>,
   )

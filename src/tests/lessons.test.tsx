@@ -8,16 +8,17 @@
 import type * as React from "react"
 import { describe, expect, it } from "vitest"
 import { act, cleanup, fireEvent, render } from "@testing-library/react"
-import { MemoryRouter } from "react-router-dom"
+import { MemoryRouter } from "react-router"
 import { MDXProvider } from "@mdx-js/react"
 import { LESSONS } from "@/curriculum/curriculum"
-import { TooltipProvider } from "@/components/ui/tooltip"
-import { mdxComponents } from "@/mdx/components"
-import { DEFAULT_LOCALE, LOCALES } from "@/i18n/locale"
+import { TooltipProvider } from "jim-learn/kit/ui"
+import { mdxComponents } from "jim-learn/kit"
+import { DEFAULT_LOCALE, LOCALES, type Locale } from "@/i18n/locale"
 import { LocaleContext } from "@/i18n/react"
-import { lessonFile } from "@/site/lesson-modules"
 
 const modules = import.meta.glob<{ default: React.ComponentType }>("/src/content/*/*.mdx")
+/** Where a lesson's text is in a language: Chinese as <slug>.mdx, a translation beside it as <slug>.<locale>.mdx. */
+const lessonFile = (key: string, locale: Locale) => `/src/content/${key}${locale === DEFAULT_LOCALE ? "" : `.${locale}`}.mdx`
 
 const BROKEN = /NaN|undefined|\[object Object\]/
 /** Chinese characters, which a translated lesson must not show (a widget without its English copy). */

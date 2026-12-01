@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Button } from "@/components/ui/button"
+import { Button } from "jim-learn/kit/ui"
 import { useCopy } from "@/i18n/react"
 import { cn } from "@/lib/utils"
 import type { BoardFocus, BoardSceneProps } from "./BoardScene"

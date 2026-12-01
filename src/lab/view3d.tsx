@@ -1,6 +1,5 @@
 import * as React from "react"
-import { Segmented } from "@/components/ui/segmented"
-import { Spinner } from "@/components/ui/spinner"
+import { Segmented, Spinner } from "jim-learn/kit/ui"
 import { useSiteText } from "@/i18n/react"
 
 /*

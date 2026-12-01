@@ -7,7 +7,7 @@
 import type * as React from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
-import { TooltipProvider } from "@/components/ui/tooltip"
+import { TooltipProvider } from "jim-learn/kit/ui"
 import { LocaleContext } from "@/i18n/react"
 import { SITE_TEXT as SITE } from "@/i18n/site"
 import { ARCS, underShare } from "@/widgets/design/return-path"

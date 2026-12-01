@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Group, Vector3 } from "three"
-import { prefersReducedMotion, useWidth } from "../hooks"
+import { prefersReducedMotion, useWidth } from "jim-learn/kit/lab"
 import { FRONT, OrbitStage, disposeTree, type Orbit } from "./stage"
 
 /*

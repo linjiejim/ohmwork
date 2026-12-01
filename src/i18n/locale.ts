@@ -1,51 +1,14 @@
 /*
- * The site's languages. Chinese lives at the root (/learn/basics/ohms-law), every other language under
- * its own prefix (/en/learn/basics/ohms-law), so no link that has shipped ever changes.
+ * The site's languages: jim-learn/kit's. Chinese lives at the root (/learn/basics/ohms-law), English under /en
+ * (/en/learn/basics/ohms-law), so no link that has shipped ever changes. Which ones are published is in
+ * src/site/site.config.ts.
  *
  * Plain TypeScript with no React: vite.config.ts and the scripts load it in Node.
  */
-export type Locale = "zh" | "en"
+import { publishedOf, type Published } from "jim-learn/kit/config"
+import { SITE } from "../site/site.config.ts"
 
-export const LOCALES: Locale[] = ["zh", "en"]
-export const DEFAULT_LOCALE: Locale = "zh"
+export { DEFAULT_LOCALE, LANG_TAG, LOCALES, LOCALE_NAME, OG_LOCALE, localeOf, stripLocale, withLocale, type Locale } from "jim-learn/kit/config"
 
-/**
- * Which languages are built into pages, listed in the sitemap and offered in the language switch.
- * A language that isn't published still works in development (/en/... on the dev server), so it can
- * be filled in before anyone else sees it.
- */
-export const PUBLISHED: Record<Locale, boolean> = { zh: true, en: true }
-
-/** BCP 47, for <html lang> and hreflang. */
-export const LANG_TAG: Record<Locale, string> = { zh: "zh-CN", en: "en" }
-/** Open Graph's own format. */
-export const OG_LOCALE: Record<Locale, string> = { zh: "zh_CN", en: "en_US" }
-/** What the language switch calls each language, in that language. */
-export const LOCALE_NAME: Record<Locale, string> = { zh: "中文", en: "English" }
-
-const PREFIX: Record<Locale, string> = { zh: "", en: "/en" }
-
-/** The language a path is in: "/en" and "/en/…" are English, everything else Chinese. */
-export function localeOf(pathname: string): Locale {
-  return pathname === "/en" || pathname.startsWith("/en/") ? "en" : "zh"
-}
-
-/** The path without its language prefix: "/en/learn/x" → "/learn/x", "/en" → "/". */
-export function stripLocale(pathname: string): string {
-  const locale = localeOf(pathname)
-  if (locale === DEFAULT_LOCALE) return pathname
-  const rest = pathname.slice(PREFIX[locale].length)
-  return rest === "" ? "/" : rest
-}
-
-/**
- * A site path in a language: ("/learn/x", "en") → "/en/learn/x"; ("/", "en") → "/en". Query strings and
- * hashes are kept. External links, hashes on their own and paths already in a language pass through.
- */
-export function withLocale(path: string, locale: Locale): string {
-  if (!path.startsWith("/") || path.startsWith("//")) return path
-  if (localeOf(path) !== DEFAULT_LOCALE) path = stripLocale(path)
-  if (locale === DEFAULT_LOCALE) return path
-  const [, rest = ""] = path.match(/^\/([^?#]*)/) ?? []
-  return PREFIX[locale] + (rest === "" ? "" : `/${rest}`) + path.slice(1 + rest.length)
-}
+/** Which languages are built into pages, listed in the sitemap and offered in the language switch. */
+export const PUBLISHED: Published = publishedOf(SITE)

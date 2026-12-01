@@ -1,4 +1,4 @@
-import { catVar } from "@/lib/categorical"
+import { catVar } from "jim-learn/kit/lib"
 
 /*
  * Colours carry meaning across the whole course, so a learner can read any

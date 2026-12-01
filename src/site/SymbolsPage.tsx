@@ -1,6 +1,6 @@
 import type * as React from "react"
-import { Link } from "react-router-dom"
-import { Page, PageHeader, Section } from "@/components/ui/page"
+import { Link } from "react-router"
+import { Page, PageHeader, Section } from "jim-learn/kit/ui"
 import { CHAPTERS, LESSONS, chapterPath, chapterText, lessonPath, lessonText } from "@/curriculum/curriculum"
 import type { Locale } from "@/i18n/locale"
 import { useCopy, useLocale, useLocalePath } from "@/i18n/react"

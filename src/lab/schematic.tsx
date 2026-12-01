@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 import { glow, trace, type GlowColor } from "./colors"
-import { useFrame } from "./hooks"
+import { useFrame } from "jim-learn/kit/lab"
 import { useSiteText } from "@/i18n/react"
 
 /*
