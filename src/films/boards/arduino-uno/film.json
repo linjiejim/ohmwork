@@ -39,13 +39,13 @@
     { "id": "outro", "text": "下面，一块一块拆开读。每一块，先猜一猜，再按下一步。", "beats": { "each": "一块一块", "guess": "猜一猜", "step": "下一步" } }
   ],
   "sfx": [
-    { "at": "intro", "offset": -0.55, "kind": "thump", "gain": 0.0348, "send": 0.3 },
-    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "gain": 0.0154, "send": 0.6 },
-    { "at": "blocks", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "gain": 0.0194, "send": 0.5 },
-    { "at": "power", "offset": -0.45, "kind": "air", "dur": 0.6, "f0": 2400, "f1": 300, "gain": 0.0204, "send": 0.5 },
-    { "at": "cut", "kind": "glass", "f": 784, "gain": 0.0189, "send": 0.55 },
-    { "at": "reset", "offset": -0.45, "kind": "air", "dur": 0.6, "f0": 2400, "f1": 320, "gain": 0.0189, "send": 0.5 },
-    { "at": "again", "kind": "glass", "f": 659, "gain": 0.0234, "send": 0.55 },
-    { "at": "step", "kind": "glass", "f": 880, "dur": 1.1, "bright": 0.5, "gain": 0.0213, "send": 0.65 }
+    { "at": "intro", "offset": -0.55, "kind": "thump", "send": 0.3 },
+    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "send": 0.6 },
+    { "at": "blocks", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "send": 0.5 },
+    { "at": "power", "offset": -0.45, "kind": "air", "dur": 0.6, "f0": 2400, "f1": 300, "send": 0.5 },
+    { "at": "cut", "kind": "glass", "f": 784, "send": 0.55 },
+    { "at": "reset", "offset": -0.45, "kind": "air", "dur": 0.6, "f0": 2400, "f1": 320, "send": 0.5 },
+    { "at": "again", "kind": "glass", "f": 659, "send": 0.55 },
+    { "at": "step", "kind": "glass", "f": 880, "dur": 1.1, "bright": 0.5, "send": 0.65 }
   ]
 }

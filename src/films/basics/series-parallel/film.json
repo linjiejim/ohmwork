@@ -58,13 +58,13 @@
     { "id": "outro", "text": "下面的实验台，切到并联，看总电阻是不是比最小的还小。", "beats": { "go": "切到并联", "chk": "比最小的还小" } }
   ],
   "sfx": [
-    { "at": "intro", "offset": -0.55, "kind": "thump", "gain": 0.0416, "send": 0.3 },
-    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "gain": 0.0178, "send": 0.6 },
-    { "at": "sA", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "gain": 0.0222, "send": 0.5 },
-    { "at": "sC", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.0203, "send": 0.5 },
-    { "at": "fork", "kind": "glass", "f": 740, "gain": 0.032, "send": 0.45 },
-    { "at": "pC", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.0238, "send": 0.5 },
-    { "at": "brk", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.0227, "send": 0.5 },
-    { "at": "go", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "gain": 0.0282, "send": 0.65 }
+    { "at": "intro", "offset": -0.55, "kind": "thump", "send": 0.3 },
+    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "send": 0.6 },
+    { "at": "sA", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "send": 0.5 },
+    { "at": "sC", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "send": 0.5 },
+    { "at": "fork", "kind": "glass", "f": 740, "send": 0.45 },
+    { "at": "pC", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "send": 0.5 },
+    { "at": "brk", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "send": 0.5 },
+    { "at": "go", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "send": 0.65 }
   ]
 }

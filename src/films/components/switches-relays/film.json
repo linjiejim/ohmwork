@@ -107,14 +107,14 @@
     }
   ],
   "sfx": [
-    { "at": "intro", "offset": -0.55, "kind": "thump", "gain": 0.0446, "send": 0.3 },
-    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "gain": 0.0194, "send": 0.6 },
-    { "at": "pole", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "gain": 0.0214, "send": 0.5 },
-    { "at": "coil", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "gain": 0.0238, "send": 0.5 },
-    { "at": "contact", "kind": "glass", "f": 880, "gain": 0.0274, "send": 0.55 },
-    { "at": "drive", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.0219, "send": 0.5 },
-    { "at": "tvs", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.0222, "send": 0.5 },
-    { "at": "clamp", "kind": "glass", "f": 1047, "gain": 0.0271, "send": 0.55 },
-    { "at": "go", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "gain": 0.0289, "send": 0.65 }
+    { "at": "intro", "offset": -0.55, "kind": "thump", "send": 0.3 },
+    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "send": 0.6 },
+    { "at": "pole", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "send": 0.5 },
+    { "at": "coil", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "send": 0.5 },
+    { "at": "contact", "kind": "glass", "f": 880, "send": 0.55 },
+    { "at": "drive", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "send": 0.5 },
+    { "at": "tvs", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "send": 0.5 },
+    { "at": "clamp", "kind": "glass", "f": 1047, "send": 0.55 },
+    { "at": "go", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "send": 0.65 }
   ]
 }

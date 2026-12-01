@@ -43,13 +43,13 @@
     { "id": "outro", "text": "下面，拖动滑块，自己验证一下。", "beats": { "drag": "拖动" } }
   ],
   "sfx": [
-    { "at": "intro", "offset": -0.55, "kind": "thump", "gain": 0.0482, "send": 0.3 },
-    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "gain": 0.0213, "send": 0.6 },
-    { "at": "loop", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "gain": 0.0343, "send": 0.5 },
-    { "at": "law", "offset": -0.45, "kind": "air", "dur": 0.6, "f0": 2400, "f1": 300, "gain": 0.0248, "send": 0.5 },
-    { "at": "lawR", "kind": "glass", "f": 784, "gain": 0.0339, "send": 0.55 },
-    { "at": "example", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2600, "gain": 0.0256, "send": 0.5 },
-    { "at": "graph", "offset": -0.45, "kind": "air", "dur": 0.6, "f0": 2400, "f1": 320, "gain": 0.0238, "send": 0.5 },
-    { "at": "drag", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "gain": 0.0304, "send": 0.65 }
+    { "at": "intro", "offset": -0.55, "kind": "thump", "send": 0.3 },
+    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "send": 0.6 },
+    { "at": "loop", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "send": 0.5 },
+    { "at": "law", "offset": -0.45, "kind": "air", "dur": 0.6, "f0": 2400, "f1": 300, "send": 0.5 },
+    { "at": "lawR", "kind": "glass", "f": 784, "send": 0.55 },
+    { "at": "example", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2600, "send": 0.5 },
+    { "at": "graph", "offset": -0.45, "kind": "air", "dur": 0.6, "f0": 2400, "f1": 320, "send": 0.5 },
+    { "at": "drag", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "send": 0.65 }
   ]
 }

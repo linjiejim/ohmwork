@@ -16,12 +16,12 @@
     { "id": "outro", "text": "下面拖动偏置电压，看波形是怎么被削平的。", "beats": { "drag": "拖动" } }
   ],
   "sfx": [
-    { "at": "intro", "offset": -0.55, "kind": "thump", "gain": 0.0412, "send": 0.3 },
-    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "gain": 0.0181, "send": 0.6 },
-    { "at": "small", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.0196, "send": 0.5 },
-    { "at": "line", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2200, "gain": 0.0224, "send": 0.5 },
-    { "at": "re", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.029, "send": 0.5 },
-    { "at": "stable", "kind": "glass", "f": 659, "gain": 0.0281, "send": 0.5 },
-    { "at": "drag", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "gain": 0.0252, "send": 0.65 }
+    { "at": "intro", "offset": -0.55, "kind": "thump", "send": 0.3 },
+    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "send": 0.6 },
+    { "at": "small", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "send": 0.5 },
+    { "at": "line", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2200, "send": 0.5 },
+    { "at": "re", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "send": 0.5 },
+    { "at": "stable", "kind": "glass", "f": 659, "send": 0.5 },
+    { "at": "drag", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "send": 0.65 }
   ]
 }

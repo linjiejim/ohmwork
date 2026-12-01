@@ -66,14 +66,14 @@
     { "id": "outro", "text": "下面两个实验台：拖电压，看电阻烧不烧；调电流，看电池撑多久。", "beats": { "d1": "拖电压", "d2": "调电流" } }
   ],
   "sfx": [
-    { "at": "intro", "offset": -0.55, "kind": "thump", "gain": 0.0496, "send": 0.3 },
-    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "gain": 0.0222, "send": 0.6 },
-    { "at": "conv", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "gain": 0.0243, "send": 0.5 },
-    { "at": "form", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.0254, "send": 0.5 },
-    { "at": "rated", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.0287, "send": 0.5 },
-    { "at": "energy", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "gain": 0.0275, "send": 0.5 },
-    { "at": "wh", "kind": "glass", "f": 784, "gain": 0.0318, "send": 0.5 },
-    { "at": "life", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "gain": 0.0264, "send": 0.5 },
-    { "at": "d1", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "gain": 0.0317, "send": 0.65 }
+    { "at": "intro", "offset": -0.55, "kind": "thump", "send": 0.3 },
+    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "send": 0.6 },
+    { "at": "conv", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "send": 0.5 },
+    { "at": "form", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "send": 0.5 },
+    { "at": "rated", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "send": 0.5 },
+    { "at": "energy", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "send": 0.5 },
+    { "at": "wh", "kind": "glass", "f": 784, "send": 0.5 },
+    { "at": "life", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 2400, "f1": 300, "send": 0.5 },
+    { "at": "d1", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "send": 0.65 }
   ]
 }

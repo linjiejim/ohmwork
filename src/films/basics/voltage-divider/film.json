@@ -65,14 +65,14 @@
     { "id": "outro", "text": "下面，先在节点实验台验证电流定律，再试试分压器。", "beats": { "d1": "节点实验台", "d2": "分压器" } }
   ],
   "sfx": [
-    { "at": "intro", "offset": -0.55, "kind": "thump", "gain": 0.0406, "send": 0.3 },
-    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "gain": 0.0172, "send": 0.6 },
-    { "at": "build", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "gain": 0.0212, "send": 0.5 },
-    { "at": "ex", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "gain": 0.0203, "send": 0.5 },
-    { "at": "e33", "kind": "glass", "f": 988, "gain": 0.0283, "send": 0.55 },
-    { "at": "kcl", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "gain": 0.0234, "send": 0.5 },
-    { "at": "drop", "kind": "glass", "f": 440, "dur": 0.8, "gain": 0.0318, "send": 0.5 },
-    { "at": "stable", "kind": "glass", "f": 988, "gain": 0.0273, "send": 0.5 },
-    { "at": "d1", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "gain": 0.0285, "send": 0.65 }
+    { "at": "intro", "offset": -0.55, "kind": "thump", "send": 0.3 },
+    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "send": 0.6 },
+    { "at": "build", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "send": 0.5 },
+    { "at": "ex", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "send": 0.5 },
+    { "at": "e33", "kind": "glass", "f": 988, "send": 0.55 },
+    { "at": "kcl", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "send": 0.5 },
+    { "at": "drop", "kind": "glass", "f": 440, "dur": 0.8, "send": 0.5 },
+    { "at": "stable", "kind": "glass", "f": 988, "send": 0.5 },
+    { "at": "d1", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "send": 0.65 }
   ]
 }
