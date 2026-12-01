@@ -12,13 +12,15 @@
 
 ## 在 kit 之上加的东西
 
-都在 `src/index.css` 和 `src/lab/`，只用主题里的 token，没有新增颜色、字号、圆角。
+`.lesson`、`.lab-range`、边缘渐隐和实验外框、图表现在在 [jim-learn/kit](https://github.com/linjiejim/jim-learn/blob/main/docs/kit.md) 里（`jim-learn/kit/styles.css`、`jim-learn/kit/lab`），各门课共用；电路图在本仓库的 `src/lab/`。都只用主题里的 token，没有新增颜色、字号、圆角。
 
 - `.lesson`：课程正文的排版。长文按 `text-reading`（16 / 26）阅读，一行不超过 680px。
 - `.lab-range`：交互组件用的滑块。kit 里没有滑块，这里按输入控件的规格做了一个：轨道 4px、强调色填充、焦点环和 kit 一致，触屏上滑块头 24px、整体高 44px。
 - `src/lab/`：交互工具包（外框 `Lab`、曲线图 `Plot`、时序图 `Timing`、电路图 `Schematic` 和元件符号）。外框是一张 1px 细线的平卡片，各部分用细线分隔，不套卡片。
 - 手机上的交互组件：卡片比一屏高时（窗口窄于 1024），控制区 `LabControls` 吸附在屏幕底部（`sticky`，`z-(--z-sticky)`），拖滑块时图就在上方；控制区超过屏幕高度 45% 时不吸附，免得盖住图。为此外框用 `overflow-clip` 而不是 `overflow-hidden`（后者会变成滚动容器，吸附失效）。`node scripts/audit-mobile-labs.mjs` 检查每个组件在 375 × 667 上图和控件能否同屏。
-- 横向滚动的区域（宽表格、长公式、手机上的原理图）在藏着内容的那一侧淡出 28px（`src/lib/edge-fade.ts` 设 `data-fade`，样式在 `index.css`），读者知道能往那边滑。分步读图的组件换步骤时，自动把亮起的部分平移到视野中间（`useRevealLit`，给亮的部分标 `data-lit`）。
+- 横向滚动的区域（宽表格、长公式、手机上的原理图）在藏着内容的那一侧淡出 28px（kit 的 `watchEdgeFades` 设 `data-fade`，挂在外壳上，所有页面都有），读者知道能往那边滑。分步读图的组件换步骤时，自动把亮起的部分平移到视野中间（`useRevealLit`，给亮的部分标 `data-lit`）。
+- 页面滚动的是整个文档（kit 的外壳）：侧栏和手机顶栏用 sticky 定住，手机浏览器的地址栏能收起，iOS 点状态栏回到顶部。工具箱这种占满一屏的页面（`Page fill`）高度扣掉手机顶栏（`--shell-top`）。
+- 图上的标签（标记点、参考线）由 `Plot` 挑压得最少的位置，避开画出来的线和点；`npm run audit` 会报压线的标签。
 - 课程页窄于 xl（1280）时没有右侧目录栏，同一份目录收在标题下方元信息行右端的「本页内容」按钮里（弹出层）。
 
 ## 数据颜色

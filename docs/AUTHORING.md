@@ -18,7 +18,7 @@
 
 标题、难度、时长由页面从 `curriculum.ts` 读出来显示，**MDX 里不要再写一级标题和 frontmatter**。
 
-工具包（`src/lab/`）、设计系统组件（`src/components/ui/`）、站点外壳（`src/site/`）、`curriculum.ts` 是公共文件。写课程时不要改它们；缺什么零件，先在自己章节的 `widgets` 目录里做一个。
+站点外壳、课程页、实验外框和图表（`Lab`、`Plot`、`Timing`）、设计系统组件都在 [jim-learn/kit](https://github.com/linjiejim/jim-learn/blob/main/docs/kit.md) 里，各门课共用，不在本仓库；`src/lab/` 里是本课自己的电路图、立体视图和颜色。写课程时不要改公共的部分；缺什么零件，先在自己章节的 `widgets` 目录里做一个；要改公共部分，到 jim-learn 改，各门课一起升级。
 
 ## 一节课的结构
 
@@ -308,16 +308,16 @@ export function OhmsLawLab() {
 
 ```bash
 set -a; source ~/.config/letpot-film/minimax.env; set +a
-python3 scripts/films/build.py src/films/basics/ohms-law
+npx jim-learn-films build src/films/basics/ohms-law   # 管线在 jim-learn/kit 里，各门课共用
 ```
 
 - 旁白用口语写。数字写成要念的汉字（「五伏」「一八二七年」），屏幕上要显示成 5 V、1827 年的句子另写 `caption`。
 - `beats` 用句子里的词给画面定时：`"lawR": "电阻"` 就是念到「电阻」的那一刻（同一个词出现两次，按顺序往后找）。画面里写 `b.lawR`，音效也挂在 `"at": "lawR"` 上，改了旁白两边一起跟着动。
-- 画面只能是 `t` 的函数，不用 state、不用定时器，这样拖进度条、暂停、重播都对。工具在 `src/films/kit.tsx`：`enter` / `span` / `glide` 管时间，`T` 放文字，`Svg` + `Draw` 画线，`V` / `M` / `Frac` 拼公式（和课文的 KaTeX 用同一套字体）。坐标是舞台宽度的百分比（100 × 56.25）。
+- 画面只能是 `t` 的函数，不用 state、不用定时器，这样拖进度条、暂停、重播都对。工具在 `jim-learn/kit/films`（片子里照旧 `import … from "../../kit"`）：`enter` / `span` / `glide` 管时间，`spring` 给落点一点回弹，`pulse` 闪一下，`camera` + `World` 是镜头，`T` 放文字，`Svg` + `Draw` 画线，`V` / `M` / `Frac` 拼公式（和课文的 KaTeX 用同一套字体）。坐标是舞台宽度的百分比（100 × 56.25）。
 - 颜色和课文一致：电压橙、电流蓝。一屏只讲一件事，旧的退场再上新的。
-- 音效只标记少数时刻，不给每个词配音：开场一下（`thump` + `glass`），真正换场景时一口气（`air`，挂在句首、`offset` 为负，落在句间停顿里，两次至少隔 8 秒），一个结果落定时一声（`glass`，一句最多一个）。元素逐个出现不配音，画面自己会说。`knock` 留着备用，一般不用。
-- 音量按「比人声低多少」来定：开场约低 9 dB，转场和落定约低 13 dB。`build.py` 在人声出现时把音效再压低 5 dB，所以压在词上的那一声也不会抢话。超过每分钟 10 个、或两个音效挨得不到 1.5 秒，生成会直接报错。
-- `"bed": true` 会在整段下面垫一层很轻的和弦（比人声低约 24 dB，说话时再让开），把句子之间的停顿连起来。默认不开。
+- 音效只标记少数时刻，不给每个词配音：开场一下（`thump` + `glass`），真正换场景时一口气（`air`，挂在句首、`offset` 为负，落在句间停顿里，两次至少隔 8 秒），一个结果落定时一声（`glass`，一句最多一个）。元素逐个出现不配音，画面自己会说。`knock` 留着备用，一般不用。一分钟 5–8 个。
+- 音量不写在 `film.json` 里：管线按响度把每个音效放在人声以下 18 dB，人声说话时再压低 6 dB，加软起音和低通，整段 −16 LUFS，最后用 ebur128 自检，有音效不在范围内就报错。规则和理由见 jim-learn 的 docs/kit.md「配音动画管线」。
+- **现有的 57 段**是换到 kit 之前用本仓库旧管线生成的（#8 的混音：音效按比人声低多少分档、写在每个音效的 `gain` 里）。`audio.mp3` 和 `timing.json` 原样保留，不重新生成；`film.json` 里的 `gain` 已经删掉（kit 的管线按响度定电平，不认这个字段）。**以后改到哪段，就用 `npx jim-learn-films build` 重建哪段**：人声有缓存的句子不重复计费；重建后响度自检如果报某个音效越界，按上面「一分钟 5–8 个、别叠在一起」减掉或挪开。没改的片子不用动。
 - 电路符号用课程里的 `src/lab/schematic.tsx`（`Resistor`、`Battery`、`Led`……），套在 `<Sym x y scale>` 里放到舞台上，线宽自动和舞台一致；符号不带 `label` / `value`，文字用 `<T>` 另放。
 - `src/tests/films.test.tsx` 会检查 `timing.json` 是否已按最新的 `film.json` 生成、每一帧有没有 `NaN`、画面有没有用到没定义的 beat。
 
@@ -326,9 +326,9 @@ python3 scripts/films/build.py src/films/basics/ohms-law
 开着 `npm run dev`，把一段动画的画面拍成一张联系表（每 2 秒一帧），并检查文字有没有出舞台、有没有压在别的文字上：
 
 ```bash
-node scripts/films/frames.mjs basics/ohms-law                 # .cache/films/frames/basics-ohms-law.png
-node scripts/films/frames.mjs basics/ohms-law --t 21,22.5 --w 960 --cols 2   # 放大看几帧
-node scripts/films/frames.mjs basics/ohms-law --dark
+npx jim-learn-films frames basics/ohms-law                 # .cache/films/frames/basics-ohms-law.png
+npx jim-learn-films frames basics/ohms-law --t 21,22.5 --w 960 --cols 2   # 放大看几帧
+npx jim-learn-films frames basics/ohms-law --dark
 ```
 
 逐帧看一遍，过关的标准：
@@ -379,7 +379,7 @@ node scripts/films/frames.mjs basics/ohms-law --dark
 
 ## 多语言
 
-中文在根路径（`/learn/basics/ohms-law`），英文在 `/en/` 下（`/en/learn/basics/ohms-law`），已发布的链接永远不变。语言的清单、前缀和「是否发布」在 `src/i18n/locale.ts`：没发布的语言在开发服务器上照样能打开 `/en/…`，但打包不生成它的页面、sitemap 不列、侧栏不出现语言切换。
+中文在根路径（`/learn/basics/ohms-law`），英文在 `/en/` 下（`/en/learn/basics/ohms-law`），已发布的链接永远不变。语言的清单和前缀是 jim-learn/kit 的（`src/i18n/locale.ts` 转出），「是否发布」在 `src/site/site.config.ts` 的 `published`：没发布的语言在开发服务器上照样能打开 `/en/…`，但打包不生成它的页面、sitemap 不列、侧栏不出现语言切换，线上的 `/en/…` 落到 404。
 
 文字分四处放，每处都是「中文为主，英文按同样的键对上」，缺了英文就显示中文：
 
@@ -387,7 +387,8 @@ node scripts/films/frames.mjs basics/ohms-law --dark
 | --- | --- |
 | 课文 | `src/content/<章>/<课>.mdx` 旁边的 `<课>.en.mdx`：同样的 import、组件和小节，只译文字 |
 | 课名、章名、阶段名、摘要 | `src/curriculum/curriculum.en.ts`，按 id 对上 `curriculum.ts` |
-| 站点自己的话（导航、按钮、课程页、实验外框、动画播放器、账号） | `src/i18n/site.ts`，`en` 的类型从 `zh` 推出，少一个键就编译不过 |
+| 外壳、课程页、实验外框、动画播放器、账号的话 | jim-learn/kit 自带中英文；本课和它不同的几处（搜索框、术语表的例子、页面描述）在 `src/site/text.ts` |
+| 本课自己的话（工具箱、符号速查、首页、电路图和立体视图） | `src/i18n/site.ts`，`en` 的类型从 `zh` 推出，少一个键就编译不过 |
 | 交互组件里的话 | 组件文件里的 `COPY = { zh: {…}, en: {…} }`，用 `useCopy(COPY)` 读 |
 
 写组件时，界面上看得见的字都从 `COPY` 里取，不在 JSX 里直接写中文：

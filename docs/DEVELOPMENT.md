@@ -22,9 +22,9 @@ npm test           # 课程冒烟测试（中英文）+ 立体视图 + 设计守
 
 ## 检查
 
-- **版面**（文字重叠、出界、横向溢出）在浏览器里跑：开着开发服务器，在控制台执行 `(await import("/scripts/audit-layout.js")).audit()`，桌面和手机宽度各跑一次。
+- **版面**（文字重叠、出界、图上标签压在线或点上、横向溢出）：开着开发服务器，`npm run audit`（jim-learn/kit 的 `jim-learn-audit`），桌面 1280 和手机 390 各跑一遍，有问题退出码 1；`-- --prefix basics/` 只查一章。
 - **手机上的实验**：`node scripts/audit-mobile-labs.mjs` 检查每个实验在 375 × 667 上图和控件能否同屏。
-- **动画讲解**：`node scripts/films/frames.mjs <章>/<课>` 拍联系表，逐帧看，见 AUTHORING.md「看画面」。
+- **动画讲解**：`npx jim-learn-films frames <章>/<课>` 拍联系表，逐帧看，见 AUTHORING.md「看画面」。
 - 课程冒烟测试会把每节课的滑块拖到两端、按钮点一遍；立体视图另有 `src/tests/view3d.test.tsx`（画不出来时回到平面图）和 `src/tests/solid-scenes.test.tsx`（换上假的渲染器真跑每个场景）。
 
 ## 截图
@@ -61,8 +61,8 @@ node scripts/pr-assets.mjs 5 login.png account.png   # 5 是 PR 号；还没开 
 
 ### 分享图
 
-- 首页用 `public/og.png`（1200 × 630，首页首屏截图）和 `public/apple-touch-icon.png`，由 `scripts/og-image.mjs` 生成，改了首页或品牌标记后开着开发服务器重跑一次。
-- 其余每个页面（课程、章节、工具、速查）各有一张卡片 `public/og/<页面路径>.png`，用同一个模板画：背景、品牌和版式共用，只换文字（章节、标题、摘要、难度和时长，来自 `src/site/seo.ts` 里每页的 `card`）。改了课名、摘要或加了课，跑 `node scripts/og-cards.mjs`，只重画变了的；不重画，`npm test` 会指出哪张过期了。改了模板本身，把 `seo.ts` 里的 `OG_TEMPLATE` 加一再跑 `--all`。
+- 首页用 `public/og.png`（1200 × 630，首页首屏截图）和 `public/apple-touch-icon.png`，由 `npx jim-learn-og site` 生成（英文首页 `public/og-en.png` 一起），改了首页或品牌标记后开着开发服务器重跑一次。
+- 其余每个页面（课程、章节、工具、速查）各有一张卡片 `public/og/<页面路径>.png`，用同一个模板画：背景、品牌和版式共用，只换文字（章节、标题、摘要、难度和时长，来自 `src/site/seo.ts` 里每页的 `card`）。模板在 jim-learn/kit 里，各门课共用。改了课名、摘要或加了课，跑 `npm run og`（`jim-learn-og cards`），只重画变了的；不重画，`npm test` 会指出哪张过期了。模板改了是 kit 升版本的事，`OG_TEMPLATE` 也在 kit 里。
 
 ## 立体板子的数据
 
@@ -81,28 +81,26 @@ node scripts/pr-assets.mjs 5 login.png account.png   # 5 是 PR 号；还没开 
 线上地址 <https://ohmwork.linjiejim.com>，托管在 GitHub Pages。推送到 `main` 后，`.github/workflows/deploy.yml` 会先跑测试、打包，再发布；拉取请求只跑检查，不发布。
 
 - **域名**：在仓库的 Pages 设置里绑定。DNS 在腾讯云 DNSPod，记录为 `CNAME ohmwork → linjiejim.github.io.`
-- **页面路由**：用的是路径式路由。打包时给每个页面（课程、章节、工具、速查）各写一份 HTML，带它自己的标题、描述和分享卡片，深层链接直接返回 200；另写 `404.html`（不进搜索）兜住其余地址，和 `sitemap.xml`。页面清单和文案在 `src/site/seo.ts`，加课不用另外登记。
-- **语言**：中文在根路径，英文在 `/en/` 下。语言的清单、前缀和「是否发布」在 `src/i18n/locale.ts`，写法见 AUTHORING.md「多语言」。
-- **可选的登录与进度同步**：用 Jim 各门课共用的账号中心 `https://account.jimlin.me`。账号服务、协议和这里用的客户端核心都在 [jim-learn](https://github.com/linjiejim/jim-learn) 仓库，部署也在那边做；本仓库只有 `src/auth/`：界面、文案和进度的对接。构建时带 `VITE_ACCOUNT_BASE`（仓库 **Settings → Variables → Actions** 里设成 `https://account.jimlin.me`，`deploy.yml` 会读）才显示登录入口；没配就是纯本地模式。
+- **页面路由**：用的是路径式路由。打包时给每个页面（课程、章节、工具、速查）各写一份 HTML，带它自己的标题、描述和分享卡片，深层链接直接返回 200；另写 `404.html`（不进搜索）兜住其余地址，和 `sitemap.xml`。页面清单在 `src/site/seo.ts`（jim-learn/kit 的 `createSeo`：首页、各章、各课由目录生成，这里只加工具箱、各工具、符号速查、术语表），加课不用另外登记。
+- **语言**：中文在根路径，英文在 `/en/` 下。「是否发布」在 `src/site/site.config.ts`，写法见 AUTHORING.md「多语言」。
+- **可选的登录与进度同步**：用 Jim 各门课共用的账号中心 `https://account.jimlin.me`。账号服务、协议和这里用的客户端核心都在 [jim-learn](https://github.com/linjiejim/jim-learn) 仓库，部署也在那边做；登录界面、文案和进度的对接也在 jim-learn/kit 里，本仓库只在 `src/course.ts` 给出账号中心地址。构建时带 `VITE_ACCOUNT_BASE`（仓库 **Settings → Variables → Actions** 里设成 `https://account.jimlin.me`，`deploy.yml` 会读）才显示登录入口；没配就是纯本地模式。
 
 ## 目录结构
 
 ```
 src/
-  auth/          可选登录与进度同步：jim-learn 客户端核心的界面、文案和进度对接
-  i18n/          语言：路径前缀、站点自己的中英文、组件取文字的 useCopy
-  curriculum/    课程目录和学习进度
+  course.ts      Ohmwork 在 jim-learn/kit 眼里的样子：目录、正文和动画在哪、文案、颜色、账号中心
+  i18n/          语言：kit 的路径前缀和 useCopy 的转出口，本课自己的中英文
+  curriculum/    课程目录（英文在 curriculum.en.ts）
   content/       课程正文，<章>/<课>.mdx，英文是同目录的 <课>.en.mdx
   films/         课前动画讲解，<章>/<课>/：旁白、配音、画面
   widgets/       各章的交互组件，<章>/<组件>.tsx；立体视图是旁边按需加载的 *3D.tsx
     boards/      拆板子：框图、分步读图，three/ 是立体板子（板面、元件库、场景、导览）
-  lab/           交互工具包：Lab 外框、Plot 曲线图、Timing 时序图、Schematic 电路图与元件符号
+  lab/           交互工具包：jim-learn/kit/lab，加上本课的 Schematic 电路图与元件符号、立体视图、电路数学、颜色
     three/       立体视图的舞台（three.js，只在按需加载的块里）
-  mdx/           课程里能直接用的组件（Note、Tip、Warn、Figure、Quiz）
-  site/          站点外壳和页面（首页、章节页、课程页、工具箱、符号速查、术语表）
-  components/ui/ jim-uiux 设计系统组件
+  site/          本课的配置和页面：site.config.ts、seo.ts、text.ts，外壳和首页的薄包装，工具箱、符号速查
   tests/         课程冒烟测试、立体视图、设计守卫、账号与同步测试
-scripts/         截图、分享图、版面检查、动画讲解的生成，boards/ 是立体板子的数据提取
+scripts/         README 截图、PR 素材、手机上实验同屏的检查，boards/ 是立体板子的数据提取
 docs/
   AUTHORING.md   怎么写一节课、交互组件、立体视图、动画讲解、拆板子、多语言
   DESIGN.md      设计系统的用法和例外
@@ -113,4 +111,4 @@ docs/
 
 1. 在 `src/curriculum/curriculum.ts` 里登记标题、摘要、难度和时长（英文在 `curriculum.en.ts`）。
 2. 写 `src/content/<章>/<课>.mdx`，交互组件放 `src/widgets/<章>/`。
-3. 照 [AUTHORING.md](AUTHORING.md) 的规范写，跑 `npm test`；改了课名或摘要再跑 `node scripts/og-cards.mjs`。
+3. 照 [AUTHORING.md](AUTHORING.md) 的规范写，跑 `npm run og` 画分享卡（要本机装着 Chrome），再跑 `npm test`。
