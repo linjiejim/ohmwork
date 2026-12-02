@@ -56,8 +56,8 @@ That's the theoretical limit for the two sides' errors combined. In practice, le
 
 <Quiz
   question="At 9600 baud with 8N1, about how long does it take to send 100 bytes in a row?"
-  options={["About 83 ms", "About 104 ms", "About 10 ms"]}
-  answer={1}
+  options={["About 83 ms", "About 10 ms", "About 104 ms"]}
+  answer={2}
   explain="Each byte with its start and stop bits is 10 bits, so 100 bytes are 1000 bits, and 1000 ÷ 9600 ≈ 104 ms."
 />
 
@@ -86,8 +86,8 @@ RS-232 voltages are both positive and negative, can reach more than ten volts, a
 
 <Quiz
   question="Your serial terminal shows nothing but garbage. What should you check first?"
-  options={["Whether the two baud rates match", "The value of the pull-up resistors", "Whether the cable is too long"]}
-  answer={0}
+  options={["The value of the pull-up resistors", "Whether the two baud rates match", "Whether the cable is too long"]}
+  answer={1}
   explain="Garbage means every bit is being sampled in the wrong place, and the most common cause is mismatched baud rates. Only when no data arrives at all should you check whether TX and RX are swapped and whether the grounds are shared."
 />
 

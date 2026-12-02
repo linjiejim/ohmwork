@@ -61,15 +61,15 @@ The bench starts out as this example. Drag the input down to 5 V and the heat dr
 
 <Quiz
   question="A 7805 brings 9 V down to 5 V with a load current of 200 mA. How much heat does the regulator itself produce?"
-  options={["0.8 W", "1 W", "1.8 W"]}
-  answer={0}
+  options={["1 W", "1.8 W", "0.8 W"]}
+  answer={2}
   explain="(9 − 5) V × 0.2 A = 0.8 W. The load gets 5 V × 0.2 A = 1 W, and the input supplies 1.8 W in total."
 />
 
 <Quiz
   question="A single lithium cell (3.0–4.2 V) has to power a 3.3 V microcontroller. Which regulator suits it?"
-  options={["7805", "AMS1117-3.3 (dropout about 1.1 V)", "An LDO with a dropout around 0.2 V"]}
-  answer={2}
+  options={["An LDO with a dropout around 0.2 V", "7805", "AMS1117-3.3 (dropout about 1.1 V)"]}
+  answer={0}
   explain="The input must be above “output + dropout”. With a dropout of about 1.1 V the AMS1117 needs more than 4.4 V, which even a full battery can't guarantee; an LDO with a 0.2 V dropout needs only 3.5 V."
 />
 

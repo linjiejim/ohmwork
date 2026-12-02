@@ -48,8 +48,8 @@ The channel current follows the textbook square law, in series with a small fixe
 
 <Quiz
   question="A MOSFET's datasheet says Vgs(th) = 2–4 V and Rds(on) = 20 mΩ @ Vgs = 10 V. Can you drive it straight from a 3.3 V pin to switch a 3 A load?"
-  options={["Yes, 3.3 V is already above the 2 V threshold", "No, at 3.3 V it may be only half on and get very hot", "Yes, the on-resistance will just be twice as high"]}
-  answer={1}
+  options={["No, at 3.3 V it may be only half on and get very hot", "Yes, 3.3 V is already above the 2 V threshold", "Yes, the on-resistance will just be twice as high"]}
+  answer={0}
   explain="The threshold only means it's just starting to conduct, and this part's threshold could be as high as 4 V. Its on-resistance is guaranteed only at 10 V. To drive from 3.3 V directly, pick a logic-level MOSFET whose datasheet gives Rds(on) at Vgs = 2.5 V."
 />
 
@@ -103,8 +103,8 @@ The gate's insulation is very thin. A gate-source voltage beyond the datasheet m
 
 <Quiz
   question="At the moment the microcontroller resets, a motor controlled by a MOSFET sometimes turns briefly by itself. What's most likely missing?"
-  options={["A flyback diode", "A gate pull-down resistor", "A gate series resistor"]}
-  answer={1}
+  options={["A flyback diode", "A gate series resistor", "A gate pull-down resistor"]}
+  answer={2}
   explain="During reset the pin floats and the gate voltage is undefined, so stray charge can turn the MOSFET on. A 10 kΩ pull-down from gate to source keeps the gate at 0 V during that time."
 />
 

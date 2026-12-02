@@ -24,8 +24,8 @@ As you drag the duty cycle, the period stays the same; only the width of the hig
 
 <Quiz
   question="A 5 V PWM signal has a 20% duty cycle. What is the average voltage?"
-  options={["1 V", "2 V", "4 V"]}
-  answer={0}
+  options={["2 V", "4 V", "1 V"]}
+  answer={2}
   explain="Average voltage = duty cycle × high-level voltage = 0.2 × 5 V = 1 V."
 />
 
@@ -91,8 +91,8 @@ The price is a slower response: after the duty cycle changes, the output takes a
 
 <Quiz
   question="When PWM controls a DC motor's speed, the frequency is often chosen above 20 kHz. What is the main reason?"
-  options={["To make the motor spin faster", "To stay out of the range human ears can hear, so the motor doesn't whine", "To improve the duty cycle's resolution"]}
-  answer={1}
+  options={["To stay out of the range human ears can hear, so the motor doesn't whine", "To make the motor spin faster", "To improve the duty cycle's resolution"]}
+  answer={0}
   explain="The motor's windings vibrate at the PWM frequency and make a sound. Above 20 kHz, people can't hear it. The higher the frequency, the harder it actually is to get high resolution."
 />
 

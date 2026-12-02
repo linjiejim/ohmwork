@@ -65,15 +65,15 @@ Two more things to notice:
 
 <Quiz
   question="A transformer with a 12 V (RMS) secondary feeds a bridge rectifier and a large enough filter capacitor. With a very light load, roughly what DC voltage comes out?"
-  options={["12 V", "About 15.6 V", "About 17 V"]}
-  answer={1}
+  options={["About 15.6 V", "12 V", "About 17 V"]}
+  answer={0}
   explain="The peak is 12 V × 1.414 ≈ 17 V; subtract the 1.4 V drop of two diodes and you get about 15.6 V."
 />
 
 <Quiz
   question="A bridge rectifier (50 Hz mains) supplies a load current of 0.5 A. To bring the ripple down to about 1 V, what filter capacitor should you choose?"
-  options={["470 μF", "1000 μF", "4700 μF"]}
-  answer={2}
+  options={["470 μF", "4700 μF", "1000 μF"]}
+  answer={1}
   explain="C ≈ I ÷ (f × ΔV) = 0.5 A ÷ (100 Hz × 1 V) = 5000 μF. Choose the nearest standard value, 4700 μF, or larger."
 />
 

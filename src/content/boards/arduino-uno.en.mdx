@@ -46,8 +46,8 @@ Find these on the official schematic (one A3 page): the DC jack, D1 and U1 in zo
 
 <Predict
   question="The program never touches D13. What does the L LED on the board do?"
-  options={["It's always off", "It's always on", "Hard to say; it may glow faintly"]}
-  answer={2}
+  options={["Hard to say; it may glow faintly", "It's always off", "It's always on"]}
+  answer={0}
   explain="Hard to say. When D13 isn't set as an output it floats, and the L LED sits behind an op-amp follower, so when the input drifts, the output drifts with it."
 />
 
@@ -57,8 +57,8 @@ Find these on the official schematic (one A3 page): the DC jack, D1 and U1 in zo
 
 <Predict
   question="A GPS module's TX is wired to the Uno's D0 and sends data nonstop. What happens if you upload a program from the computer now?"
-  options={["No effect", "It will most likely fail", "It will damage the computer's USB port"]}
-  answer={1}
+  options={["No effect", "It will damage the computer's USB port", "It will most likely fail"]}
+  answer={2}
   explain="It will most likely fail. D0 is also the line the USB-to-serial chip sends data in on, and that chip sits behind a 1 kΩ resistor, so it can't win against a GPS module driving D0 directly."
 />
 
@@ -105,8 +105,8 @@ Each I/O pin can supply 20 mA at most, and must never exceed 40 mA; see [Microco
 
 <Quiz
   question="How do the SDA and SCL pins next to AREF on the header relate to A4 and A5?"
-  options={["They're a second I²C bus", "They're the same lines, brought out again in another spot", "They're only for 3.3 V shields"]}
-  answer={1}
+  options={["They're the same lines, brought out again in another spot", "They're a second I²C bus", "They're only for 3.3 V shields"]}
+  answer={0}
   explain="The same lines. On the schematic they carry the same net names, so on the board they're connected: if you use A4 and A5 as analog inputs, you can't use I²C as well."
 />
 
@@ -116,8 +116,8 @@ The best test of understanding a board is to imagine what a change would do.
 
 <Quiz
   question="You want to power an Uno from a single 3.7 V lithium cell. Can you connect it to the VIN pin?"
-  options={["Yes, VIN takes any voltage", "No: VIN feeds a 5 V linear regulator, and 3.7 V isn't enough for it to make 5 V", "Yes, the comparator switches to the battery automatically"]}
-  answer={1}
+  options={["Yes, VIN takes any voltage", "Yes, the comparator switches to the battery automatically", "No: VIN feeds a 5 V linear regulator, and 3.7 V isn't enough for it to make 5 V"]}
+  answer={2}
   explain="No. U1 needs its input at least about 1 V above its output to regulate; put 3.7 V in and +5V gets less than 3 V, at which the 328P won't run reliably at 16 MHz. Either boost it to 5 V first with a boost module and connect that to the 5V pin, or use a 3.3 V board instead, such as the Raspberry Pi Pico in the next lesson, whose buck-boost supply works from anything between 1.8 and 5.5 V."
 />
 

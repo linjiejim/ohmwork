@@ -45,8 +45,8 @@ A **solid-state relay** (SSR) replaces the coil and contacts with an optocoupler
 
 <Quiz
   question="What links the coil side of a relay to its contact side?"
-  options={["A shared ground wire", "Mechanical motion driven by magnetism", "A current-limiting resistor"]}
-  answer={1}
+  options={["A shared ground wire", "A current-limiting resistor", "Mechanical motion driven by magnetism"]}
+  answer={2}
   explain="The coil's magnetic pull draws in the armature, and the armature moves the contacts. No wire connects the two sides, so the low-voltage control circuit is isolated from the high-voltage load."
 />
 
@@ -88,8 +88,8 @@ The lab uses a simplified heating model; for real times, look up the time–curr
 
 <Quiz
   question="A device keeps blowing its 2 A fuse. What's the right thing to do?"
-  options={["Fit a 10 A fuse so it stops blowing", "Find the cause of the overcurrent, fix it, then fit one of the same rating", "Bridge it with a piece of copper wire"]}
-  answer={1}
+  options={["Find the cause of the overcurrent, fix it, then fit one of the same rating", "Fit a 10 A fuse so it stops blowing", "Bridge it with a piece of copper wire"]}
+  answer={0}
   explain="A blown fuse means the current really did go too high. Fit a bigger one or bridge it, and next time it's the wiring and the supply that fail."
 />
 

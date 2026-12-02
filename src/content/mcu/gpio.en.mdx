@@ -96,8 +96,8 @@ The same pin can often be switched to another function: ADC input, PWM output, e
 
 <Quiz
   question="You want a 3.3 V microcontroller to control a 12 V relay whose coil draws 40 mA. How do you wire it?"
-  options={["Connect the pin straight to the relay coil", "The pin drives a transistor through a resistor, the transistor switches the coil, and a flyback diode goes across the coil", "Tie three pins together to drive the coil"]}
-  answer={1}
+  options={["The pin drives a transistor through a resistor, the transistor switches the coil, and a flyback diode goes across the coil", "Connect the pin straight to the relay coil", "Tie three pins together to drive the coil"]}
+  answer={0}
   explain="The pin only has 3.3 V and can't supply 40 mA either. Let a transistor or MOSFET switch the 12 V coil, and since the coil is an inductive load, don't forget the flyback diode."
 />
 

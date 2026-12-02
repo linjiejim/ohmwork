@@ -64,8 +64,8 @@ So an analog low-pass filter **before** the ADC has to remove the components abo
 
 <Quiz
   question="An ADC samples at 8 kHz and the input is a 5 kHz sine wave. What frequency does the sampled data look like?"
-  options={["5 kHz", "3 kHz", "4 kHz"]}
-  answer={1}
+  options={["5 kHz", "4 kHz", "3 kHz"]}
+  answer={2}
   explain="The Nyquist frequency is 4 kHz. 5 kHz is above it, so it aliases: |5 − 8| = 3 kHz."
 />
 
@@ -93,8 +93,8 @@ There's also a homemade way that needs no DAC: output a square wave with an adju
 
 <Quiz
   question="A 10-bit ADC with a 5 V reference reads 512. Roughly what is the input voltage?"
-  options={["About 1.25 V", "About 2.5 V", "About 5 V"]}
-  answer={1}
+  options={["About 2.5 V", "About 1.25 V", "About 5 V"]}
+  answer={0}
   explain="LSB = 5 V ÷ 1024 ≈ 4.88 mV, and 512 × 4.88 mV ≈ 2.5 V. The reading is exactly half of full scale."
 />
 

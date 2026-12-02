@@ -28,8 +28,8 @@ For a flip-flop to copy correctly, D has to be stable for a short time before th
 
 <Quiz
   question="Between two rising clock edges, a D flip-flop's D input changes from 0 to 1 and back to 0. What happens to Q?"
-  options={["It goes to 1 and back to 0 along with D", "It goes to 1 and stays there", "It isn't affected at all"]}
-  answer={2}
+  options={["It isn't affected at all", "It goes to 1 and back to 0 along with D", "It goes to 1 and stays there"]}
+  answer={0}
   explain="A flip-flop samples D only at the moment of a rising clock edge. It can't see changes that happen between two edges."
 />
 
@@ -81,8 +81,8 @@ Flip-flops hold the “current state”, combinational logic works out the “ne
 
 <Quiz
   question="Three chained 74HC595s control 24 LEDs. How many signal wires does the microcontroller need?"
-  options={["3", "9", "24"]}
-  answer={0}
+  options={["9", "3", "24"]}
+  answer={1}
   explain="The data runs from one chip's Q7S into the next one's DS, and all the chips share the shift clock and the latch clock, so it's 3 wires however many chips are chained."
 />
 

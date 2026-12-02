@@ -28,8 +28,8 @@ import { CounterShiftLab } from "@/widgets/digital/CounterShiftLab"
 
 <Quiz
   question="D 触发器的 D 在两个时钟上升沿之间，从 0 变成 1 又变回 0。Q 会怎样？"
-  options={["跟着变成 1 再变回 0", "变成 1 之后保持", "完全不受影响"]}
-  answer={2}
+  options={["完全不受影响", "跟着变成 1 再变回 0", "变成 1 之后保持"]}
+  answer={0}
   explain="触发器只在时钟上升沿那一刻采样 D。两个沿之间发生的变化，它看不到。"
 />
 
@@ -81,8 +81,8 @@ $$
 
 <Quiz
   question="用 3 片 74HC595 级联控制 24 颗 LED，单片机需要几根信号线？"
-  options={["3 根", "9 根", "24 根"]}
-  answer={0}
+  options={["9 根", "3 根", "24 根"]}
+  answer={1}
   explain="数据从上一片的 Q7S 串到下一片的 DS，移位时钟和锁存时钟由所有芯片共用，所以无论级联几片都是 3 根。"
 />
 

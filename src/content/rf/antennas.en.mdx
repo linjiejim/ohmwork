@@ -43,8 +43,8 @@ An antenna is passive: gain isn't amplification but **concentration**, squeezing
 
 <Quiz
   question="You replace a 2 dBi antenna with an 8 dBi one. What happens to the total power the transmitter radiates?"
-  options={["It goes up 4 times", "It stays the same, just more concentrated in some directions", "It goes down, because the antenna is longer and loses more"]}
-  answer={1}
+  options={["It goes up 4 times", "It goes down, because the antenna is longer and loses more", "It stays the same, just more concentrated in some directions"]}
+  answer={2}
   explain="An antenna doesn't amplify power. 6 dB more gain means the same power is squeezed into a narrower beam: the strongest direction is 4 times stronger, and other directions get weaker to match."
 />
 
@@ -85,8 +85,8 @@ Modules like the ESP32-WROOM and the nRF52 series come with the chip, matching a
 
 <Quiz
   question="On a module's PCB antenna at the board edge, what should you do with every layer directly under the radiating section?"
-  options={["Fill it with ground copper to shield interference", "Run power lines there to save space", "No copper pours and no traces on any layer"]}
-  answer={2}
+  options={["Fill it with ground copper to shield interference", "No copper pours and no traces on any layer", "Run power lines there to save space"]}
+  answer={1}
   explain="Copper under the antenna shorts out its field: the resonant frequency drifts off and the efficiency plunges. Every layer in the keep-out area has to be cleared."
 />
 

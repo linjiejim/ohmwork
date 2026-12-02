@@ -52,8 +52,8 @@ Placement comes down to four rules:
 
 <Quiz
   question="A 100 nF decoupling capacitor sits 20 mm from the supply pin. What's the main problem?"
-  options={["Its capacitance is too small", "The inductance of that trace is too large, so the supply pin spikes when the current changes suddenly", "The capacitor will get hot"]}
-  answer={1}
+  options={["The inductance of that trace is too large, so the supply pin spikes when the current changes suddenly", "Its capacitance is too small", "The capacitor will get hot"]}
+  answer={0}
   explain="20 mm is about 20 nH. When the current steps within a few nanoseconds, V = L·ΔI/Δt can reach several tenths of a volt. The problem isn't the capacitance; it's the distance."
 />
 
@@ -88,8 +88,8 @@ When routing, remember two more things:
 
 <Quiz
   question="A sensor's readings are disturbed by a nearby motor. Which of these cuts the coupling path?"
-  options={["Put a flyback diode and a capacitor across the motor", "Route the sensor's signal wires away from the motor wires and switch to shielded cable", "Average the readings in software"]}
-  answer={1}
+  options={["Put a flyback diode and a capacitor across the motor", "Average the readings in software", "Route the sensor's signal wires away from the motor wires and switch to shielded cable"]}
+  answer={2}
   explain="The first acts on the source and the third patches things up on the victim's side; only the second deals with the path between them. You can work on any of the three, and the closer to the source, the more effective it usually is."
 />
 

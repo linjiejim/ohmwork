@@ -51,8 +51,8 @@ With the NTC to the supply and the fixed resistor to ground, the voltage rises a
 
 <Quiz
   question="You're using a 10 kΩ NTC to measure water at 80 to 100 °C, where its resistance is only 0.7 to 1.3 kΩ. What value of fixed resistor suits best?"
-  options={["100 kΩ", "10 kΩ", "1 kΩ"]}
-  answer={2}
+  options={["100 kΩ", "1 kΩ", "10 kΩ"]}
+  answer={1}
   explain="Choose a fixed resistor near the NTC's resistance at the temperature being measured; that's where the curve is steepest. The cost is a larger current and more noticeable self-heating."
 />
 
@@ -87,8 +87,8 @@ A **PT100** is a resistor made of platinum: exactly 100 Ω at 0 °C, changing by
 
 <Quiz
   question="You need to monitor 250 °C inside a reflow oven. Which one do you choose?"
-  options={["DS18B20", "NTC thermistor", "Type K thermocouple"]}
-  answer={2}
+  options={["Type K thermocouple", "DS18B20", "NTC thermistor"]}
+  answer={0}
   explain="The DS18B20 goes up to 125 °C, and an ordinary NTC can't reach 250 °C either. A thermocouple can measure over a thousand degrees, and with a MAX31855 you read the temperature directly."
 />
 

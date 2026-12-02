@@ -25,8 +25,8 @@ import { Esp32ModuleWalk } from "@/widgets/boards/esp32/ModuleWalk"
 
 <Predict
   question="排针上的 TX、RX 和 CP2102N 之间隔着什么？"
-  options={["1 kΩ 电阻，和 Uno 一样", "0 Ω 电阻，等于直连", "一颗电平转换芯片"]}
-  answer={1}
+  options={["0 Ω 电阻，等于直连", "1 kΩ 电阻，和 Uno 一样", "一颗电平转换芯片"]}
+  answer={0}
   explain="0 Ω。CP2102N 和 ESP32 都用 3.3 V，不用转电平；0 Ω 电阻只是留了个能拆开的位置。所以外接的串口设备会和 CP2102N 直接抢这两根线。"
 />
 
@@ -40,8 +40,8 @@ import { Esp32ModuleWalk } from "@/widgets/boards/esp32/ModuleWalk"
 
 <Predict
   question="串口软件打开串口时，把 DTR 和 RTS 一起设成有效，两根线同时变成 0 V。ESP32 会怎样？"
-  options={["复位一次", "进入下载模式", "什么都不发生"]}
-  answer={2}
+  options={["复位一次", "什么都不发生", "进入下载模式"]}
+  answer={1}
   explain="什么都不发生。两只三极管交叉连接：两根线一样低时，谁的基极也不比发射极高，都不导通，EN 和 IO0 都不动。"
 />
 
@@ -70,8 +70,8 @@ esptool 下载前按这个顺序拨：先 (1, 0)，芯片复位 0.1 s；再换�
 
 <Predict
   question="按一下 EN 键再松开。芯片是松手那一刻就开始跑吗？"
-  options={["是，立刻", "晚几毫秒", "要等一秒左右"]}
-  answer={1}
+  options={["晚几毫秒", "是，立刻", "要等一秒左右"]}
+  answer={0}
   explain="晚几毫秒。松手后 EN 靠 10 kΩ 给 0.2 μF 充电，升过 3.3 V 的 75% 芯片才离开复位，大约 2.8 ms。"
 />
 
@@ -99,8 +99,8 @@ R11、C9 在「ESP32 Module」框的左下（3C 区），挨着模组的 EN；EN
 
 <Predict
   question="你在 IO12 上接了一个模块，它自带一只上拉电阻。结果会怎样？"
-  options={["没影响", "板子起不来，程序也下载不进去", "IO12 会烧坏"]}
-  answer={1}
+  options={["没影响", "IO12 会烧坏", "板子起不来，程序也下载不进去"]}
+  answer={2}
   explain="起不来。IO12 是启动脚，开机读到高，芯片就把 flash 的电压设成 1.8 V，而 WROOM-32E 的 flash 要 3.3 V。"
 />
 
@@ -143,8 +143,8 @@ USB 口、5V 脚、3V3 脚，一次只接一个。USB 插着电脑，又从 3V3 
 
 <Predict
   question="DevKitC 上，模组顶上那一截伸出了板子外面。这是为什么？"
-  options={["方便散热", "天线下面不能有铜", "让排针间距对得上"]}
-  answer={1}
+  options={["天线下面不能有铜", "方便散热", "让排针间距对得上"]}
+  answer={0}
   explain="为了天线。那一截是 PCB 天线，下面有铜会让它失谐，Wi-Fi 的距离会变短。"
 />
 
@@ -170,8 +170,8 @@ USB 口、5V 脚、3V3 脚，一次只接一个。USB 插着电脑，又从 3V3 
 
 <Quiz
   question="想在 IO34 上接一个按键，用片内上拉省掉一只电阻。行不行？"
-  options={["行，每个 GPIO 都有上拉", "不行：IO34–IO39 没有片内上拉，要外接", "行，但只能用下拉"]}
-  answer={1}
+  options={["行，每个 GPIO 都有上拉", "行，但只能用下拉", "不行：IO34–IO39 没有片内上拉，要外接"]}
+  answer={2}
   explain="不行。IO34–IO39 只能输入，片内也没有上拉下拉。接按键要自己加一只上拉电阻，比如 10 kΩ 到 3.3 V，见[单片机与 GPIO](/learn/mcu/gpio)。"
 />
 

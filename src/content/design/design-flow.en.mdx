@@ -63,8 +63,8 @@ The common AMS1117 has a quiescent current of about 5 mA, over a thousand times 
 
 <Quiz
   question="The logger wakes for 0.2 s every 60 s and averages about 22 μA. Stretch the wake interval to 10 minutes and change nothing else. Roughly how many times longer does the battery last?"
-  options={["10 times: the battery lasts as many times longer as the interval", "About 5 times: the sleep current doesn't go away", "No change"]}
-  answer={1}
+  options={["10 times: the battery lasts as many times longer as the interval", "No change", "About 5 times: the sleep current doesn't go away"]}
+  answer={2}
   explain="The working part drops to a tenth (about 2 μA), but the 2.2 μA sleep current is still there, so the average is about 4.2 μA, a fifth of before. Stretch the interval further and the sleep current is all that matters."
 />
 
@@ -107,8 +107,8 @@ For any circuit you're not sure of, build it first on a breadboard with a develo
 
 <Quiz
   question="The first prototype board is soldered. What's the safest way to power it up the first time?"
-  options={["Put in the battery and see whether it works", "Connect a current-limited bench supply and measure each supply voltage first", "Load the program first and take it from there"]}
-  answer={1}
+  options={["Connect a current-limited bench supply and measure each supply voltage first", "Put in the battery and see whether it works", "Load the program first and take it from there"]}
+  answer={0}
   explain="Check the power first. A current-limited supply drops its voltage on a short, which avoids most damage but doesn't guarantee nothing breaks, so switch off as soon as the current looks wrong; once every supply voltage is right, load the program and check the functions."
 />
 

@@ -52,8 +52,8 @@ D1 只挡住 VSYS 往 USB 口倒流，挡不住反方向。电池直接接在 VS
 
 <Predict
   question="想在程序里知道电池还剩多少电，该读 Pico 的哪个脚？"
-  options={["GPIO24", "GPIO29（ADC3）", "3V3_EN"]}
-  answer={1}
+  options={["GPIO29（ADC3）", "GPIO24", "3V3_EN"]}
+  answer={0}
   explain="GPIO29，也就是 ADC 的第 3 路。它读到的是 VSYS 的三分之一，乘 3 就是电池电压。GPIO24 只告诉你插没插 USB。"
 />
 
@@ -69,8 +69,8 @@ D1 只挡住 VSYS 往 USB 口倒流，挡不住反方向。电池直接接在 VS
 
 <Predict
   question="RP2040 的数字核心用 1.1 V。Pico 板上有几颗稳压芯片？"
-  options={["一颗，就是 U2", "两颗，3.3 V 和 1.1 V 各一颗", "三颗"]}
-  answer={0}
+  options={["两颗，3.3 V 和 1.1 V 各一颗", "三颗", "一颗，就是 U2"]}
+  answer={2}
   explain="一颗。1.1 V 由 RP2040 片内的稳压器做，板上只给它 3.3 V。"
 />
 
@@ -84,8 +84,8 @@ D1 只挡住 VSYS 往 USB 口倒流，挡不住反方向。电池直接接在 VS
 
 <Predict
   question="晶振 X1 要求 10 pF 的负载电容，它两头各接一只电容到地。这两只该选多大？"
-  options={["各 5 pF", "各 10 pF", "各 15 pF"]}
-  answer={2}
+  options={["各 15 pF", "各 5 pF", "各 10 pF"]}
+  answer={0}
   explain="各 15 pF。对晶振来说两只是串联的，15 pF 和 15 pF 串联是 7.5 pF，再加上约 3 pF 的杂散电容，正好 10 pF 上下。"
 />
 
@@ -118,8 +118,8 @@ D1 只挡住 VSYS 往 USB 口倒流，挡不住反方向。电池直接接在 VS
 
 <Predict
   question="USB 设备要在 D+ 上挂一只上拉电阻，电脑才知道插进来一个设备。Pico 的这只上拉电阻在哪？"
-  options={["R12", "在 RP2040 芯片里面", "Pico 不需要它"]}
-  answer={1}
+  options={["R12", "Pico 不需要它", "在 RP2040 芯片里面"]}
+  answer={2}
   explain="在 RP2040 里面。板上的 R12、R13 是串在线上的 27 Ω，不是上拉。"
 />
 
@@ -149,8 +149,8 @@ D1 只挡住 VSYS 往 USB 口倒流，挡不住反方向。电池直接接在 VS
 
 <Quiz
   question="RP2040 有 GPIO0–GPIO29 共 30 个 GPIO，排针上只引出了 26 个。少的那 4 个去哪了？"
-  options={["没引出来，空着", "板子自己用了：PS、USB 检测、LED、VSYS 检测", "接到了闪存上"]}
-  answer={1}
+  options={["板子自己用了：PS、USB 检测、LED、VSYS 检测", "没引出来，空着", "接到了闪存上"]}
+  answer={0}
   explain="板子自己用了：GPIO23 控制 U2 的 PS，GPIO24 看 VBUS，GPIO25 点 LED，GPIO29 量 VSYS。闪存走的是 RP2040 单独的 QSPI 脚，不占 GPIO。"
 />
 
@@ -167,8 +167,8 @@ D1 只挡住 VSYS 往 USB 口倒流，挡不住反方向。电池直接接在 VS
 
 <Quiz
   question="有人嫌 R11 碍事，把它换成一根短路线，让 BOOTSEL 键直接接到 QSPI_SS。会怎样？"
-  options={["没区别", "程序跑着时一按 BOOTSEL，SS 这个输出就被短路到地", "再也进不了 USB 启动"]}
-  answer={1}
+  options={["没区别", "再也进不了 USB 启动", "程序跑着时一按 BOOTSEL，SS 这个输出就被短路到地"]}
+  answer={2}
   explain="SS 被短路到地。启动以后 SS 是 RP2040 驱动闪存片选的输出，按键直接接地等于把输出短路；有 R11 在，按键只是 1 kΩ 的下拉，SS 照样拉得动。上电时按住照样能进 USB 启动，这一点不受影响。"
 />
 

@@ -31,8 +31,8 @@ The two most easily confused are resolution and accuracy. One step of a DS18B20 
 
 <Quiz
   question="A temperature sensor's datasheet says: resolution 0.1 °C, accuracy ±2 °C. When it shows 25.3 °C, the true temperature is:"
-  options={["Certainly between 25.2 and 25.4 °C", "Anywhere from 23.3 to 27.3 °C", "Exactly 25.3 °C"]}
-  answer={1}
+  options={["Certainly between 25.2 and 25.4 °C", "Exactly 25.3 °C", "Anywhere from 23.3 to 27.3 °C"]}
+  answer={2}
   explain="An accuracy of ±2 °C means the reading can differ from the true value by up to 2 °C. The 0.1 °C resolution only says the reading changes in steps of 0.1 °C."
 />
 
@@ -84,8 +84,8 @@ Averaging has two costs. First, it's slow: you wait for $N$ samples to get one s
 
 <Quiz
   question="The readings jitter randomly by ±0.4 °C. To bring that down to about ±0.1 °C, how many readings do you need to average at least?"
-  options={["4", "16", "64"]}
-  answer={1}
+  options={["16", "4", "64"]}
+  answer={0}
   explain="Noise falls as 1/√N. To bring it down to 1/4, you need N = 16."
 />
 

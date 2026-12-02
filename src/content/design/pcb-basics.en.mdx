@@ -56,8 +56,8 @@ The 2.54 mm pitch of pin headers is 100 mil; an 0603 is about 0.06 inch long and
 
 <Quiz
   question="You set the EDA grid to 50 mil. What is that in metric?"
-  options={["0.5 mm", "1.27 mm", "5 mm"]}
-  answer={1}
+  options={["0.5 mm", "5 mm", "1.27 mm"]}
+  answer={2}
   explain="50 mil × 0.0254 mm = 1.27 mm, exactly the SOIC pitch, and half the 2.54 mm pin-header pitch."
 />
 
@@ -97,8 +97,8 @@ These are only orders of magnitude. Before ordering, go by the capabilities the 
 
 <Quiz
   question="With the same current and the same allowed temperature rise, you move a trace from an outer layer to an inner layer. How should its width change?"
-  options={["It can be narrower, since the board material protects it", "It must be wider, because an inner layer sheds heat poorly", "No change"]}
-  answer={1}
+  options={["It must be wider, because an inner layer sheds heat poorly", "It can be narrower, since the board material protects it", "No change"]}
+  answer={0}
   explain="On an inner layer k drops from 0.048 to 0.024. For the same 1 A and 10°C rise, an outer layer needs about 0.3 mm and an inner layer about 0.78 mm."
 />
 

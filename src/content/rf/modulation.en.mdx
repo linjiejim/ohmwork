@@ -39,8 +39,8 @@ So you can see each cycle, the carrier in the lab is only 3 kHz. In real systems
 
 <Quiz
   question="What kind of modulation is OOK (on-off keying)?"
-  options={["FSK: two frequencies stand for 0 and 1", "ASK: whether the carrier is there or not stands for 1 and 0", "PSK: a phase flip stands for 0 and 1"]}
-  answer={1}
+  options={["ASK: whether the carrier is there or not stands for 1 and 0", "FSK: two frequencies stand for 0 and 1", "PSK: a phase flip stands for 0 and 1"]}
+  answer={0}
   explain="OOK is ASK at 100% modulation depth: a 1 sends the carrier, and a 0 has zero amplitude."
 />
 
@@ -101,8 +101,8 @@ GFSK first rounds off the corners of the bits with a Gaussian filter and then do
 
 <Quiz
   question="The symbol rate stays the same, and you switch from QPSK to 64-QAM. What happens?"
-  options={["The bit rate triples, but you need a higher signal-to-noise ratio", "The bit rate triples, and so does the bandwidth", "The bit rate stays the same, and it resists noise better"]}
-  answer={0}
+  options={["The bit rate triples, and so does the bandwidth", "The bit rate triples, but you need a higher signal-to-noise ratio", "The bit rate stays the same, and it resists noise better"]}
+  answer={1}
   explain="Each symbol goes from 2 bits to 6 bits, so the bit rate triples; the bandwidth is set by the symbol rate and doesn't change. The price is that the constellation points are packed more tightly, which needs a higher signal-to-noise ratio."
 />
 

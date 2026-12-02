@@ -25,8 +25,8 @@ The method is the same as in the Uno lesson: predict first for each block, then 
 
 <Predict
   question="What sits between the TX and RX pins on the header and the CP2102N?"
-  options={["1 kΩ resistors, like on the Uno", "0 Ω resistors, the same as a direct connection", "A level-shifter chip"]}
-  answer={1}
+  options={["0 Ω resistors, the same as a direct connection", "1 kΩ resistors, like on the Uno", "A level-shifter chip"]}
+  answer={0}
   explain="0 Ω. The CP2102N and the ESP32 both run at 3.3 V, so there's no level to shift; the 0 Ω resistors just leave a spot where the link can be broken. So an external serial device on these pins fights the CP2102N directly for the two lines."
 />
 
@@ -40,8 +40,8 @@ Look in the “Micro USB 5V&USB-UART” frame at the bottom left of the original
 
 <Predict
   question="When a serial program opens the port, it sets DTR and RTS both active, and both lines drop to 0 V together. What does the ESP32 do?"
-  options={["It resets once", "It enters download mode", "Nothing happens"]}
-  answer={2}
+  options={["It resets once", "Nothing happens", "It enters download mode"]}
+  answer={1}
   explain="Nothing happens. The two transistors are cross-coupled: with both lines equally low, neither base is above its emitter, so neither conducts, and EN and IO0 stay where they are."
 />
 
@@ -70,8 +70,8 @@ The bottom-left corner of the same frame, zone 5B: Q1 and Q2 (SS8050) and R21, R
 
 <Predict
   question="Press the EN button and let go. Does the chip start running the instant you release it?"
-  options={["Yes, immediately", "A few milliseconds later", "After about a second"]}
-  answer={1}
+  options={["A few milliseconds later", "Yes, immediately", "After about a second"]}
+  answer={0}
   explain="A few milliseconds later. Once you let go, EN charges 0.2 μF through 10 kΩ, and the chip leaves reset only when EN passes 75% of 3.3 V, after about 2.8 ms."
 />
 
@@ -99,8 +99,8 @@ R11 and C9 are at the bottom left of the “ESP32 Module” frame (zone 3C), nex
 
 <Predict
   question="You connect a module to IO12, and it has its own pull-up resistor. What happens?"
-  options={["No effect", "The board won't boot, and you can't upload to it either", "IO12 burns out"]}
-  answer={1}
+  options={["No effect", "IO12 burns out", "The board won't boot, and you can't upload to it either"]}
+  answer={2}
   explain="It won't boot. IO12 is a strapping pin: if the chip reads it high at boot, it sets the flash voltage to 1.8 V, and the WROOM-32E's flash needs 3.3 V."
 />
 
@@ -143,8 +143,8 @@ The “Power Supply” frame at the top left (zones 4D–5D): the red LED D1, R2
 
 <Predict
   question="On the DevKitC, the top end of the module sticks out past the edge of the board. Why?"
-  options={["For cooling", "There must be no copper under the antenna", "To make the header spacing line up"]}
-  answer={1}
+  options={["There must be no copper under the antenna", "For cooling", "To make the header spacing line up"]}
+  answer={0}
   explain="For the antenna. That end is a PCB antenna; copper under it detunes it, and the Wi-Fi range gets shorter."
 />
 
@@ -170,8 +170,8 @@ Two rows of 19 pins each: J2 and J3 on the original, in the “Connector” fram
 
 <Quiz
   question="You want to connect a button to IO34 and save a resistor by using the on-chip pull-up. Will that work?"
-  options={["Yes, every GPIO has a pull-up", "No: IO34–IO39 have no on-chip pull-up, so you need an external one", "Yes, but only with the pull-down"]}
-  answer={1}
+  options={["Yes, every GPIO has a pull-up", "Yes, but only with the pull-down", "No: IO34–IO39 have no on-chip pull-up, so you need an external one"]}
+  answer={2}
   explain="No. IO34–IO39 are input only and have no on-chip pull-up or pull-down. To connect a button, add your own pull-up resistor, such as 10 kΩ to 3.3 V; see [Microcontrollers and GPIO](/learn/mcu/gpio)."
 />
 

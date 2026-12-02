@@ -52,8 +52,8 @@ Find these on the schematic in Appendix B of the Pico datasheet (printed page 25
 
 <Predict
   question="Your program needs to know how much charge the battery has left. Which of the Pico's pins should it read?"
-  options={["GPIO24", "GPIO29 (ADC3)", "3V3_EN"]}
-  answer={1}
+  options={["GPIO29 (ADC3)", "GPIO24", "3V3_EN"]}
+  answer={0}
   explain="GPIO29, which is ADC input 3. It reads one third of VSYS; multiply by 3 and you have the battery voltage. GPIO24 only tells you whether USB is plugged in."
 />
 
@@ -69,8 +69,8 @@ On the schematic, find R10 and R1 between VBUS and GPIO24, and R5, R6, C3 and Q1
 
 <Predict
   question="The RP2040's digital core runs on 1.1 V. How many regulator chips are on the Pico?"
-  options={["One: U2", "Two: one for 3.3 V and one for 1.1 V", "Three"]}
-  answer={0}
+  options={["Two: one for 3.3 V and one for 1.1 V", "Three", "One: U2"]}
+  answer={2}
   explain="One. The 1.1 V comes from a regulator inside the RP2040; the board only gives it 3.3 V."
 />
 
@@ -84,8 +84,8 @@ Find the RP2040's VREG_VIN (pin 44), VREG_VOUT (pin 45) and DVDD (pins 23 and 50
 
 <Predict
   question="Crystal X1 needs a load capacitance of 10 pF, and each of its ends has a capacitor to ground. What value should those two be?"
-  options={["5 pF each", "10 pF each", "15 pF each"]}
-  answer={2}
+  options={["15 pF each", "5 pF each", "10 pF each"]}
+  answer={0}
   explain="15 pF each. As the crystal sees them, the two are in series: 15 pF and 15 pF in series make 7.5 pF, and about 3 pF of stray capacitance brings it to roughly 10 pF."
 />
 
@@ -118,8 +118,8 @@ Find the flash U3 W25Q16 and its decoupling capacitors C15 and C18; the BOOTSEL 
 
 <Predict
   question="A USB device needs a pull-up resistor on D+ so the computer knows a device has been plugged in. Where is the Pico's pull-up resistor?"
-  options={["R12", "Inside the RP2040", "The Pico doesn't need one"]}
-  answer={1}
+  options={["R12", "The Pico doesn't need one", "Inside the RP2040"]}
+  answer={2}
   explain="Inside the RP2040. R12 and R13 on the board are 27 Ω resistors in series with the lines, not pull-ups."
 />
 
@@ -149,8 +149,8 @@ Find J1, R12, R13 and test points TP2 and TP3, connected to the RP2040's USB_DP 
 
 <Quiz
   question="The RP2040 has 30 GPIOs, GPIO0–GPIO29, but only 26 are brought out to the headers. Where did the other 4 go?"
-  options={["Nowhere: they're left unconnected", "The board uses them itself: PS, USB sensing, the LED, VSYS sensing", "They go to the flash"]}
-  answer={1}
+  options={["The board uses them itself: PS, USB sensing, the LED, VSYS sensing", "Nowhere: they're left unconnected", "They go to the flash"]}
+  answer={0}
   explain="The board uses them itself: GPIO23 drives U2's PS, GPIO24 watches VBUS, GPIO25 lights the LED, and GPIO29 measures VSYS. The flash uses the RP2040's separate QSPI pins and takes no GPIOs."
 />
 
@@ -167,8 +167,8 @@ The best test of understanding a board is to imagine what a change would do.
 
 <Quiz
   question="Someone finds R11 in the way and replaces it with a wire link, so the BOOTSEL button connects straight to QSPI_SS. What happens?"
-  options={["No difference", "Pressing BOOTSEL while a program is running shorts the SS output to ground", "It can never enter USB boot again"]}
-  answer={1}
+  options={["No difference", "It can never enter USB boot again", "Pressing BOOTSEL while a program is running shorts the SS output to ground"]}
+  answer={2}
   explain="SS gets shorted to ground. Once the chip has booted, SS is the RP2040's output driving the flash's chip select, and a button straight to ground shorts that output; with R11 in place, the button is just a 1 kΩ pull-down, and SS can still drive the line. Holding the button at power-up still enters USB boot, so that part is unaffected."
 />
 

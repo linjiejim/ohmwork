@@ -51,15 +51,15 @@ In practice, 5τ counts as fully charged or fully discharged.
 
 <Quiz
   question="R = 47 kΩ, C = 10 μF. How long does it take to charge from 0 to 63% of the supply voltage?"
-  options={["0.47 s", "4.7 s", "47 ms"]}
-  answer={0}
+  options={["4.7 s", "0.47 s", "47 ms"]}
+  answer={1}
   explain="τ = RC = 47 kΩ × 10 μF = 0.47 s, and after 1τ it reaches 63%. Kilohms times microfarads gives milliseconds: 47 × 10 = 470 ms."
 />
 
 <Quiz
   question="The capacitor is charged to 5 V. At the instant you flip the switch to “Discharge”, what is the voltage across it?"
-  options={["It drops to 0 V at once", "Still 5 V, and only then does it fall gradually", "It becomes −5 V"]}
-  answer={1}
+  options={["Still 5 V, and only then does it fall gradually", "It drops to 0 V at once", "It becomes −5 V"]}
+  answer={0}
   explain="The voltage across a capacitor can't change instantly. Discharging starts at 5 V and falls gradually to 0 with the same τ."
 />
 

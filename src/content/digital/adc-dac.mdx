@@ -64,8 +64,8 @@ $$
 
 <Quiz
   question="ADC 的采样率是 8 kHz，输入一个 5 kHz 的正弦波。采到的数据看起来像多少赫兹？"
-  options={["5 kHz", "3 kHz", "4 kHz"]}
-  answer={1}
+  options={["5 kHz", "4 kHz", "3 kHz"]}
+  answer={2}
   explain="奈奎斯特频率是 4 kHz，5 kHz 超过了它，会发生混叠：|5 − 8| = 3 kHz。"
 />
 
@@ -93,8 +93,8 @@ DAC 是反过来的过程。经典的结构是 **R-2R 电阻网络**：每一位
 
 <Quiz
   question="10 位 ADC，参考电压 5 V，读数是 512。输入电压大约是多少？"
-  options={["约 1.25 V", "约 2.5 V", "约 5 V"]}
-  answer={1}
+  options={["约 2.5 V", "约 1.25 V", "约 5 V"]}
+  answer={0}
   explain="LSB = 5 V ÷ 1024 ≈ 4.88 mV，512 × 4.88 mV ≈ 2.5 V。读数正好是满量程的一半。"
 />
 

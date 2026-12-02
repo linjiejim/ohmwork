@@ -68,8 +68,8 @@ Data is sampled on one edge and changes to the next bit on the other. The contro
 
 <Quiz
   question="What does the controller need to do to read 1 byte from an SPI peripheral?"
-  options={["Just receive; no need to send anything", "Send a placeholder byte, and get the peripheral's byte back at the same time", "Send the peripheral's address first and wait for it to acknowledge"]}
-  answer={1}
+  options={["Just receive; no need to send anything", "Send the peripheral's address first and wait for it to acknowledge", "Send a placeholder byte, and get the peripheral's byte back at the same time"]}
+  answer={2}
   explain="SPI's receive and send share the same clock: for every 8 clocks the controller sends, it shifts one byte out and one byte in. SPI has no addresses and no acknowledgement."
 />
 
