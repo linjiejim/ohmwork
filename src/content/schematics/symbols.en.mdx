@@ -48,7 +48,7 @@ Values on a schematic often leave out the unit, and may put a letter where the d
 | 0R | 0 Ω | A zero-ohm resistor, used as a jumper or a selectable option |
 | 100n | 100 nF | The F is left off capacitors |
 | 10u/16V | 10 μF, rated 16 V | The voltage rating or tolerance goes after it when it matters |
-| NC, DNP | Not fitted | A footprint left empty in production |
+| NC, DNP (in the value field) | Not fitted | A footprint left empty in production. NC means something else elsewhere: on a chip pin it's no connect, on a relay contact it's normally closed |
 
 <Quiz
   question="A resistor on a schematic is marked 2K2. What is its value?"
@@ -119,6 +119,6 @@ Some boards name their grounds separately: **AGND** (analog ground) for the ADC 
 
 - A symbol shows function and connections, not shape or position.
 - A designator's letter says what kind of part it is (R, C, L, D, Q, U, J, SW, Y, F, TP, BT, K), and the designator ties the schematic, the BOM and the PCB together.
-- 4k7, 2R2, 100n: a prefix letter or R stands in for the decimal point; 0R is a zero-ohm resistor, and NC or DNP means not fitted.
+- 4k7, 2R2, 100n: a prefix letter or R stands in for the decimal point; 0R is a zero-ohm resistor; NC or DNP in the value field means not fitted, while NC on a pin means no connect.
 - A resistor has a US zigzag and an IEC rectangle; a MOSFET may leave out its body diode; multi-unit parts are split into U1A, U1B.
 - Supply and ground symbols with the same name are all connected; different names don't connect.

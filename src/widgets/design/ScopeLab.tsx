@@ -36,7 +36,7 @@ const COPY = {
     crowded: (n: string) => `一屏挤了 ${n} 个周期，看不清细节：把时基调小。`,
     partial: "一屏装不下一个完整的周期：把时基调大。",
     off: "触发关着。示波器每扫一屏，都从随便哪个时刻开始画，每一屏的起点都不一样，看上去波形就在屏幕上跑。",
-    outside: (level: string, lo: string, hi: string) => `触发电平 ${level} 在信号的范围（${lo} 到 ${hi}）之外。信号永远碰不到这条线，示波器等不来触发，只好自己随便扫，波形照样跑。`,
+    outside: (level: string, lo: string, hi: string) => `触发电平 ${level} 在信号的范围（${lo} 到 ${hi}）之外。信号永远碰不到这条线，示波器等不来触发。这里模拟的是常用的 Auto 模式：等不到就自己扫，波形照样跑；换成 Normal 模式，屏幕会停在上一次触发的画面。`,
     locked: (level: string) => `每一屏都从「信号上升着穿过 ${level}」的那一刻对齐，画的总是同一段，所以波形站住了。`,
     title: "示波器",
     hint: "先打开触发，把触发电平拖进、拖出信号的范围；再调时基和垂直档位，把波形摆到合适的大小。",
@@ -60,6 +60,7 @@ const COPY = {
     trig: "触发",
     stable: "波形稳定",
     freeRun: "自由运行",
+    freeRunAuto: "Auto 模式下自由运行",
   },
   en: {
     names: { square: "square wave", sine: "sine wave", pwm: "PWM" },
@@ -71,7 +72,7 @@ const COPY = {
     partial: "One screen can't hold a whole cycle: increase the time base.",
     off: "The trigger is off. Each sweep starts drawing at whatever moment it happens to start, so every screen begins somewhere different and the waveform seems to run across the screen.",
     outside: (level: string, lo: string, hi: string) =>
-      `The ${level} trigger level is outside the signal's range (${lo} to ${hi}). The signal never reaches the line, so the scope never gets a trigger and sweeps at random, and the waveform keeps running.`,
+      `The ${level} trigger level is outside the signal's range (${lo} to ${hi}). The signal never reaches the line, so the scope never gets a trigger. This simulates the usual Auto mode: it gives up waiting and sweeps on its own, so the waveform keeps running; in Normal mode the screen would hold the last triggered picture instead.`,
     locked: (level: string) => `Every screen is lined up on the moment the signal rises through ${level}, so it always draws the same stretch and the waveform stands still.`,
     title: "Oscilloscope",
     hint: "First turn on the trigger and drag the trigger level into and out of the signal's range; then set the time base and the volts per division to get the waveform to a good size.",
@@ -95,6 +96,7 @@ const COPY = {
     trig: "Trigger",
     stable: "Waveform stable",
     freeRun: "Free-running",
+    freeRunAuto: "Free-running in Auto mode",
   },
 }
 
@@ -256,7 +258,7 @@ export function ScopeLab() {
       <LabReadouts>
         <Readout label={t.freq} value="1 kHz" sub={t.period(sig(PERIOD / tdiv, 3), formatSI(tdiv, "s"))} />
         <Readout label={t.vpp} value={formatSI(vpp, "V")} color={trace.voltage} sub={t.vppSub(sig(vpp / vdiv, 3), formatSI(vdiv, "V"))} />
-        <Readout label={t.trig} value={stable ? t.triggered : t.untriggered} sub={stable ? t.stable : t.freeRun} />
+        <Readout label={t.trig} value={stable ? t.triggered : t.untriggered} sub={stable ? t.stable : trig ? t.freeRunAuto : t.freeRun} />
       </LabReadouts>
       <LabNote tone={!stable || scale ? "warn" : "good"}>
         {note}

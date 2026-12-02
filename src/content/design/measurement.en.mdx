@@ -5,7 +5,7 @@ A board that works perfectly the first time it's powered up is rare. Debugging t
 
 ## The multimeter
 
-A multimeter measures quantities that hold steady. Each basic measurement is connected differently:
+A multimeter turns what it measures into one number, so it suits quantities that change slowly; even its AC ranges are only accurate within the frequency range they're rated for. Each basic measurement is connected differently:
 
 | Measuring | How to connect | Remember |
 | --- | --- | --- |
@@ -52,27 +52,29 @@ Watch the probe and the bandwidth too:
 | Bandwidth | At least 3 to 5 times the signal's highest frequency |
 
 <Warn title="Never measure mains directly with an oscilloscope">
-The probe's ground clip is connected to earth through the scope's power plug. Clip it onto a mains circuit (120 V/60 Hz in the US, 220 V/50 Hz in China) and you short that point to earth: the probe blows, the board burns, and someone may get hurt. Measuring on the mains side takes an isolation transformer or a high-voltage differential probe; as a beginner, don't touch it.
+The probe's ground clip is connected to earth through the scope's power plug. Clip it onto a mains circuit (120 V/60 Hz in the US, 220 V/50 Hz in China) and you short that point to earth: the probe blows, the board burns, and someone may get hurt.
+
+Don't "float" the scope either, by cutting its ground or running the scope itself from an isolation transformer: its case and every connector would then sit at mains voltage. The professional way is a high-voltage differential probe rated for the job, or an isolation transformer powering the **device under test**, with the scope always connected to protective earth. As a beginner, only measure the low-voltage side after the isolation, and leave the mains side alone.
 </Warn>
 
 <Quiz
-  question="The signal is a 0 to 3.3 V square wave and the trigger level is set at 4 V. What do you see on the screen?"
+  question="The signal is a 0 to 3.3 V square wave, the trigger level is set at 4 V, and the trigger mode is Auto, the default on most scopes. What do you see on the screen?"
   options={["A steady square wave", "A waveform that runs left and right and won't hold still", "A flat line"]}
   answer={1}
-  explain="The signal only reaches 3.3 V and never crosses 4 V, so the scope never gets a trigger and sweeps on its own at random. Set the trigger level between 0 and 3.3 V and it steadies."
+  explain="The signal only reaches 3.3 V and never crosses 4 V, so no trigger ever comes. In Auto mode the scope gives up waiting and sweeps on its own, each screen starting at a different point, so the waveform runs back and forth; in Normal mode the screen holds the last triggered picture, or stays empty. Set the trigger level between 0 and 3.3 V and it steadies."
 />
 
 ## Logic analyzers and bench supplies
 
 A **logic analyzer** only tells high from low, but it can record many channels at once for a long time, and decode the waveforms straight into UART bytes, I²C addresses and data, and every SPI frame. For bringing up a communication bus, it's handier than a scope. A cheap 8-channel model is enough to start.
 
-The most useful feature of an adjustable **bench supply** is its **current limit**. For the first power-up, set the limit to a few tens of milliamps: if there's a short on the board, the supply pulls its voltage down on its own, and nothing burns.
+The most useful feature of an adjustable **bench supply** is its **current limit**. Before the first power-up, check the polarity and the voltage, then set the limit from the current the board is expected to draw, often a few tens of milliamps for a small board: if there's a short on the board, the supply pulls its voltage down on its own and most damage is avoided. It isn't a fuse, though: the energy stored in the supply and the board's capacitors, reversed polarity, or a voltage set too high can still destroy parts. If the current looks wrong, switch off at once.
 
 ## The board doesn't work: what to check first
 
 Method matters more than instruments:
 
-- **Look before you measure**: inspect the solder joints, sniff for burning, feel which chip is hot.
+- **Look before you measure**: inspect the solder joints, sniff for burning, find which chip is getting hot (with an IR thermometer or thermal camera, not by pressing a finger on it).
 - **Power before signals**: if the power is wrong, nothing you see downstream can be trusted.
 - **Isolate blocks and split in half**: start measuring in the middle of the signal chain; if it's right there, look later in the chain, and if not, look earlier.
 - **Compare with the datasheet**: put the waveform you measured next to the datasheet's typical waveform.
@@ -97,5 +99,5 @@ Start with this chapter's temperature and humidity logger. Build it first with a
 - Multimeter: measure voltage in parallel, current in series, and resistance and continuity with the power off.
 - Oscilloscope, three things: time base, volts per division, trigger; the trigger level must be inside the signal's range for the waveform to hold still.
 - Use the probe on ×10 with a short ground lead; don't measure mains directly.
-- Use a logic analyzer for communication buses, and a current-limited supply for the first power-up.
+- Use a logic analyzer for communication buses; use a current-limited supply for the first power-up, and switch off as soon as the current looks wrong.
 - Fault-finding order: supply voltages → current → reset → clock → programming port → soldering.

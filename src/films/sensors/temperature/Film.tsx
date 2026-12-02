@@ -431,7 +431,10 @@ function Chip({ t, b, still }: StageProps) {
       <T x={50} y={27.5} size={2.4} color={AMP} weight={600} o={wire}>
         一根线
       </T>
-      <T x={24} y={46} size={2.6} color={MUTED} o={enter(t, b.wire + 0.6, 0.5)} className="tabular">
+      <T x={24} y={45.5} size={2.2} color={MUTED} o={enter(t, b.rng, 0.5)} className="tabular">
+        <M>−10</M> 到 <M>85 °C</M> 之间
+      </T>
+      <T x={24} y={50} size={2.6} color={MUTED} o={enter(t, b.acc, 0.5)} className="tabular">
         <M>±0.5 °C</M>
       </T>
       <T x={76} y={46} size={2.6} color={MUTED} o={enter(t, b.wire + 0.9, 0.5)}>

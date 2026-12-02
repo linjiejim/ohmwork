@@ -13,7 +13,7 @@ $$
 v(t) = \frac{4}{\pi}\left[\sin(\omega t) + \frac{1}{3}\sin(3\omega t) + \frac{1}{5}\sin(5\omega t) + \cdots\right]
 $$
 
-It has only odd harmonics, and the $n$th harmonic's amplitude is $1/n$ of the fundamental's. A 1 kHz square wave contains 1 kHz, 3 kHz, 5 kHz … but no 2 kHz.
+A square wave with a 50% duty cycle has only odd harmonics, and the $n$th harmonic's amplitude is $1/n$ of the fundamental's; a rectangular wave with any other duty cycle has even harmonics too. A 1 kHz square wave contains 1 kHz, 3 kHz, 5 kHz … but no 2 kHz.
 
 <FourierLab />
 
@@ -25,7 +25,7 @@ It has only odd harmonics, and the $n$th harmonic's amplitude is $1/n$ of the fu
 | Triangle | Odd | $1/n^2$ |
 
 <Quiz
-  question="Which of these frequencies won't show up in the spectrum of an ideal 1 kHz square wave?"
+  question="Which of these frequencies won't show up in the spectrum of an ideal 1 kHz square wave with a 50% duty cycle?"
   options={["1 kHz", "2 kHz", "3 kHz"]}
   answer={1}
   explain="A square wave contains only odd harmonics: 1 kHz, 3 kHz, 5 kHz … The even multiple, 2 kHz, has zero amplitude."
@@ -37,13 +37,13 @@ Compare the square wave with the triangle wave: a waveform with jumps has harmon
 
 **Not enough bandwidth, and a square wave stops being square.** A channel that only passes components below some frequency is like dragging the lab's slider to the left. To keep a square wave roughly square, the bandwidth needs to be at least 5 times the fundamental frequency: to look at a 10 MHz clock, you need a scope with at least 50 MHz of bandwidth.
 
-**The edge sets the highest frequency.** How high a signal's frequency content reaches depends on its rise time $t_r$, not on how often it repeats:
+**The edge sets the bandwidth.** How high a signal's frequency content reaches depends on its rise time $t_r$, not on how often it repeats. The usual estimate is:
 
 $$
-f_{max} \approx \frac{0.35}{t_r}
+BW \approx \frac{0.35}{t_r}
 $$
 
-An edge with a 1 ns rise time contains components up to 350 MHz. Even if the clock is only 1 MHz, edges that steep send harmonics all the way up to hundreds of megahertz, which radiate from the traces and interfere with other equipment. This is a common source of electromagnetic compatibility (EMC) problems, so don't use edges faster than you need.
+An edge with a 1 ns rise time has an equivalent bandwidth of about 350 MHz: a channel needs at least that much to pass the edge roughly intact. Components above it aren't zero; they just fall off faster. The 0.35 comes from a first-order low-pass: its 10%–90% rise time is about $2.2RC$, and times its bandwidth $1/(2\pi RC)$ that's about 0.35; other response shapes give a somewhat different factor. Even if the clock is only 1 MHz, edges that steep send harmonics all the way up to hundreds of megahertz, which radiate from the traces and interfere with other equipment. This is a common source of electromagnetic compatibility (EMC) problems, so don't use edges faster than you need.
 
 ## Decibels
 
@@ -93,6 +93,6 @@ When reading an FFT, remember two things: the highest frequency you can see is h
 
 - The same signal can be viewed in the time domain (voltage against time) or in the frequency domain (amplitude against frequency).
 - A periodic waveform is a fundamental plus harmonics. A square wave has only odd harmonics, falling off as $1/n$.
-- The steeper the edge, the more high-frequency content: $f_{max} \approx 0.35 / t_r$. That matters for whether the bandwidth is enough, and for EMC.
+- The steeper the edge, the more high-frequency content: equivalent bandwidth $BW \approx 0.35 / t_r$. That matters for whether the bandwidth is enough, and for EMC.
 - Decibels are the logarithm of a ratio: $10\lg$ for power ratios, $20\lg$ for voltage ratios. +6 dB doubles the voltage, +20 dB multiplies it by 10.
 - The FFT computes a spectrum from a sampled waveform, and you can use it on oscilloscopes and spectrum analyzers.

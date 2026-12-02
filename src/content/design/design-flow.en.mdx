@@ -51,6 +51,8 @@ $$
 
 Adding the sensor's 3.5 μA, that's about 22 μA in all. Battery life is capacity divided by average current: 220 mAh ÷ 0.022 mA ≈ 9900 hours, about 413 days.
 
+That's an ideal estimate: it leaves out the current for writing and erasing the Flash, and a coin cell doesn't deliver its full rated capacity in the cold or under current pulses. With only 13% to spare over a year the margin is thin; once the board exists, measure the real current of one wake-up and check again.
+
 <PowerBudgetLab />
 
 Turn on an always-on indicator LED, or keep the microcontroller from sleeping, and battery life drops from a year to a few days. Finding a problem like this on paper is far cheaper than finding it on a board.
@@ -107,7 +109,7 @@ For any circuit you're not sure of, build it first on a breadboard with a develo
   question="The first prototype board is soldered. What's the safest way to power it up the first time?"
   options={["Put in the battery and see whether it works", "Connect a current-limited bench supply and measure each supply voltage first", "Load the program first and take it from there"]}
   answer={1}
-  explain="Check the power first. A current-limited supply drops its voltage on a short, so the board won't burn; once every supply voltage is right, load the program and check the functions."
+  explain="Check the power first. A current-limited supply drops its voltage on a short, which avoids most damage but doesn't guarantee nothing breaks, so switch off as soon as the current looks wrong; once every supply voltage is right, load the program and check the functions."
 />
 
 ## Summary

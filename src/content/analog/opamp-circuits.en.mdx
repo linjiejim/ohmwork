@@ -77,7 +77,9 @@ $$
 f_c \approx \frac{\text{GBW}}{G}
 $$
 
-Example: the LM358's GBW is about 1 MHz. At a gain of 10 the bandwidth is 100 kHz; at a gain of 100 only 10 kHz is left.
+Example: the LM358's GBW is about 1 MHz (makers quote 0.7–1.2 MHz). At a non-inverting gain of 10 the bandwidth is 100 kHz; at 100 only 10 kHz is left.
+
+The $G$ in the formula is the non-inverting gain $1 + R_f / R_{in}$, also called the **noise gain**. An inverting amplifier is worked out with it too: for an inverting gain of −10, $1 + R_f / R_{in} = 11$, so the bandwidth is about 1 MHz ÷ 11 ≈ 91 kHz; an inverter with a gain of −1 has about 0.5 MHz, half that of a follower.
 
 <GainBandwidthLab />
 
@@ -90,7 +92,7 @@ Three more parameters to glance at when choosing a part:
 | **Input offset voltage** | The output isn't 0 even when the inputs are equal, as if a small voltage sat in series with the input, and it gets amplified along with the signal | About 2 mV on the LM358, which becomes 0.2 V at a gain of 100 |
 
 <Quiz
-  question="An op-amp has a gain–bandwidth product of 3 MHz and is wired as an amplifier with a gain of 30. Roughly what is the bandwidth?"
+  question="An op-amp has a gain–bandwidth product of 3 MHz and is wired as a non-inverting amplifier with a gain of 30. Roughly what is the bandwidth?"
   options={["90 MHz", "3 MHz", "100 kHz"]}
   answer={2}
   explain="Bandwidth ≈ GBW ÷ gain = 3 MHz ÷ 30 = 100 kHz."
@@ -105,5 +107,5 @@ Feedback resistors are usually 1 kΩ to 100 kΩ. Too small, and the op-amp has t
 - Inverting amplifier: gain $-R_f / R_{in}$; the inverting input is a virtual ground, and the input impedance equals $R_{in}$.
 - Non-inverting amplifier: gain $1 + R_f / R_{in}$, very high input impedance; with a gain of 1 it's a follower.
 - The output can't go beyond the supply rails, and anything past them is clipped; on a single supply, lift the signal to half the supply voltage.
-- Gain × bandwidth ≈ GBW: the higher the gain, the narrower the bandwidth.
+- Noise gain $1 + R_f / R_{in}$ × bandwidth ≈ GBW: the higher the gain, the narrower the bandwidth; inverting amplifiers use $1 + R_f / R_{in}$ too.
 - Slew rate, rail-to-rail swing and input offset voltage decide whether an op-amp is good enough.

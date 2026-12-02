@@ -107,4 +107,4 @@ The same pin can often be switched to another function: ADC input, PWM output, e
 - An input pin is high-impedance and must not float: give it a default level with a 4.7 kΩ–10 kΩ pull-up or pull-down resistor (or the internal pull-up).
 - Mechanical buttons bounce; in software, wait 10–20 ms before accepting a change.
 - **Push-pull** can actively output both high and low; **open drain** can only pull low and relies on a pull-up resistor for the high level.
-- Each pin can only supply 10–20 mA: an LED needs a current-limiting resistor, and large loads go through a transistor or MOSFET. Between 5 V and 3.3 V you need level shifting.
+- Each pin can usually supply only something on the order of 10–20 mA, and the chip has a total limit too; the datasheet has the numbers: an LED needs a current-limiting resistor, and large loads go through a transistor or MOSFET. Between 5 V and 3.3 V you need level shifting.

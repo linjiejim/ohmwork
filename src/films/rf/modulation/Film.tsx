@@ -100,7 +100,7 @@ function Why({ t, b, still }: StageProps) {
   return (
     <>
       <T x={50} y={9} size={3.4} weight={500} color={AMP} o={enter(t, b.why, 0.5)} dy={rise(b.why, 1)}>
-        1 kHz 的声音信号
+        1 kHz 信号直接发成电磁波
       </T>
       <Svg>
         <path d={sinePath(8, 92, y, 6, 84, still ? 0 : t * 0.08)} stroke={AMP} strokeWidth={0.45} opacity={enter(t, b.why, 0.6)} />

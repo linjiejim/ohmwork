@@ -76,12 +76,12 @@ A **PT100** is a resistor made of platinum: exactly 100 Ω at 0 °C, changing by
 
 ## How to choose
 
-| Sensor | Range | Typical accuracy | Cost | Interface |
+| Sensor | Range | Accuracy | Cost | Interface |
 | --- | --- | --- | --- | --- |
 | NTC thermistor | −40 to 125 °C | ±0.5 to ±1 °C | lowest | analog: divider plus ADC |
-| LM35 | −55 to 150 °C | ±0.5 °C | low | analog voltage |
-| DS18B20 | −55 to 125 °C | ±0.5 °C | low | 1-Wire |
-| TMP102 | −40 to 125 °C | ±0.5 °C | low | I²C |
+| LM35 | −55 to 150 °C | ±0.5 °C at 25 °C, about ±0.75 °C over the full range | low | analog voltage |
+| DS18B20 | −55 to 125 °C | ±0.5 °C (−10 to 85 °C) | low | 1-Wire |
+| TMP102 | −40 to 125 °C | ±0.5 °C typical, ±2 °C max (−25 to 85 °C) | low | I²C |
 | Type K thermocouple + MAX31855 | −200 to 1350 °C | about ±2 °C | medium | SPI |
 | PT100 + MAX31865 | −200 to 850 °C | ±0.15 to ±0.3 °C | high | SPI |
 

@@ -50,7 +50,7 @@ A few that aren't in the catalog are just as common on schematics:
 | --- | --- | --- |
 | LED indicator | Pin or supply → current-limiting resistor → LED → ground | About 1 kΩ when driven from 3.3 V; around 1 mA is bright enough |
 | Connector ESD protection | An ESD diode from each signal line of USB and other external connectors to ground | A low-capacitance part like the USBLC6-2 on data lines, right next to the connector |
-| Supply TVS | A TVS diode from the power input to ground | SMAJ5.0A on a 5 V input, clamping surges to a safe voltage |
+| Supply TVS | A TVS diode from the power input to ground | SMAJ5.0A on a 5 V input. It only starts to conduct at 6.4–7.0 V and clamps to at most 9.2 V at a 43.5 A surge, so whatever follows has to survive that voltage |
 | ESP32 auto-download | Two cross-coupled NPN transistors that turn the USB-to-serial chip's DTR and RTS into the timing for EN and GPIO0 | S8050 plus two 10 kΩ; the download tool enters download mode on its own, with no need to hold the BOOT button |
 
 ## Reverse protection: diode or P-MOS
@@ -85,4 +85,4 @@ When a 5 V part talks to a 3.3 V microcontroller, bidirectional signals (such as
 - A reset circuit is 10 kΩ plus 100 nF; a crystal gets one load capacitor on each side, commonly 10–22 pF.
 - Buttons get a pull-up, LEDs a current-limiting resistor; a relay coil is driven by a transistor, with a flyback diode across it.
 - Reverse protection: a diode is simple, a P-MOS drops less; external connectors get ESD or TVS protection right next to the connector.
-- Bidirectional level shifting uses a BSS138 and two pull-ups; a battery voltage goes through two 100 kΩ resistors as a divider before the ADC.
+- Bidirectional level shifting uses a BSS138 and two pull-ups; a battery voltage goes through two 100 kΩ resistors as a divider before the ADC, with 100 nF from the ADC pin to ground to supply the sampling charge.

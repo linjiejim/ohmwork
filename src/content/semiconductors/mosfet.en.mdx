@@ -114,4 +114,4 @@ The gate's insulation is very thin. A gate-source voltage beyond the datasheet m
 - $V_{GS(th)}$ is only the voltage where it starts to conduct. Whether it's fully on depends on the $R_{DS(on)}$ the datasheet gives at a specified $V_{GS}$.
 - Heating when on is $P = I_D^2 \times R_{DS(on)}$. To drive directly from 3.3 V or 5 V, choose a logic-level MOSFET.
 - Use an N-MOS as a low-side switch and a P-MOS as a high-side switch; the body diode means it blocks in only one direction.
-- Give the gate a pull-down and a series resistor, and add a flyback diode for inductive loads.
+- For an N-MOS low-side switch, give the gate a pull-down and a series resistor (a P-MOS high-side switch is pulled up to its source instead), and add a flyback diode for inductive loads.

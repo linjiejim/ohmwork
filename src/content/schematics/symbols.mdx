@@ -48,7 +48,7 @@ import { PowerGroundFigure } from "@/widgets/schematics/PowerGroundFigure"
 | 0R | 0 Ω | 零欧电阻，当跳线或预留的选择开关用 |
 | 100n | 100 nF | 电容省掉 F |
 | 10u/16V | 10 μF，耐压 16 V | 需要时把耐压、精度写在后面 |
-| NC、DNP | 不焊 | 预留位置，生产时空着 |
+| NC、DNP（写在数值栏） | 不焊 | 预留位置，生产时空着。NC 写在别处另有意思：芯片引脚上是不连接，继电器触点上是常闭 |
 
 <Quiz
   question="原理图上一只电阻标着 2K2，它的阻值是？"
@@ -119,6 +119,6 @@ import { PowerGroundFigure } from "@/widgets/schematics/PowerGroundFigure"
 
 - 符号表示功能和连接，不表示外形和位置。
 - 位号的字母说明器件种类（R、C、L、D、Q、U、J、SW、Y、F、TP、BT、K），原理图、BOM、PCB 靠位号对应。
-- 4k7、2R2、100n：前缀字母或 R 当小数点；0R 是零欧电阻，NC、DNP 是不焊。
+- 4k7、2R2、100n：前缀字母或 R 当小数点；0R 是零欧电阻；数值栏写 NC、DNP 是不焊，引脚上的 NC 则是不连接。
 - 电阻有美标折线和国标矩形两种画法；MOSFET 可能省略体二极管；多单元器件拆成 U1A、U1B。
 - 同名的电源符号、地符号都连在一起；名字不同就不连。

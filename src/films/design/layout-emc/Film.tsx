@@ -165,7 +165,7 @@ function Loop({ t, b, still }: StageProps) {
         信号电流，出去
       </T>
       <T x={50} y={42} size={2.6} weight={600} color={AMP} o={back}>
-        回流，从地回来
+        回流，再回到芯片 A
       </T>
     </>
   )

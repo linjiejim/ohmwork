@@ -74,7 +74,7 @@ The gains are typical orders of magnitude; check the datasheet for specifics.
 
 ## Putting the antenna on the circuit board
 
-- **Keep-out area.** Under and around a PCB antenna or a ceramic antenna, no layer may have copper, traces or components. Follow the datasheet for how large the area is; with modules like the ESP32, it's best to have the antenna end stick out past the board edge.
+- **Keep-out area.** Under and around the radiating part of a PCB antenna or a ceramic antenna, no layer may have copper, traces or components; keep the ground the antenna itself needs (such as an inverted-F antenna's ground pin, or the reference ground under the feed) as the reference design shows. Follow the datasheet for how large the area is; with modules like the ESP32, it's best to have the antenna end stick out past the board edge.
 - **Leave room for a pi matching network.** Put three 0402 pads on the antenna feed: one in series in the middle and one to ground on each side. On the prototype, fit 0 Ω in the series position and leave the shunt positions empty; once it's in its enclosure, measure it with a network analyzer and swap in suitable inductors and capacitors to bring the impedance back to 50 Ω.
 - **Route the feed line as 50 Ω.** The trace from the chip to the antenna is a transmission line: calculate its width, and keep it as short as possible.
 - **Keep it away from bodies and metal.** When a hand grips the device, the antenna's resonant frequency shifts down. A metal case shuts the waves inside, so the antenna has to be outside it, or face a plastic window.
@@ -84,7 +84,7 @@ Modules like the ESP32-WROOM and the nRF52 series come with the chip, matching a
 </Tip>
 
 <Quiz
-  question="What should you do with every layer directly under an onboard PCB antenna?"
+  question="On a module's PCB antenna at the board edge, what should you do with every layer directly under the radiating section?"
   options={["Fill it with ground copper to shield interference", "Run power lines there to save space", "No copper pours and no traces on any layer"]}
   answer={2}
   explain="Copper under the antenna shorts out its field: the resonant frequency drifts off and the efficiency plunges. Every layer in the keep-out area has to be cleared."

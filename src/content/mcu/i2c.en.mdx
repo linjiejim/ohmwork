@@ -16,7 +16,7 @@ Both wires are the **open-drain** outputs with pull-up resistors from the GPIO l
 
 ## Addresses
 
-Each target has a **7-bit address**. Every time the controller communicates, it calls out an address first, and only the target with that address responds. The chip model sets the address; some chips have a few pins you can use to change its lowest bits.
+Each target has an address, and nearly all devices use a **7-bit address** (the protocol also has a rarely used 10-bit form; this lesson only covers 7-bit). Every time the controller communicates, it calls out an address first, and only the target with that address responds. The chip model sets the address; some chips have a few pins you can use to change its lowest bits.
 
 | Device | What it is | 7-bit address |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ $$
 | --- | --- |
 | Usual pull-up | 4.7 kΩ; smaller for higher speeds or longer wires |
 | Smallest pull-up | About 1 kΩ at 3.3 V; any smaller and devices can't pull the line low |
-| Largest bus capacitance | 400 pF |
+| Largest bus capacitance | 400 pF (standard and fast mode; 550 pF in Fm+) |
 
 ## Common pitfalls
 
@@ -90,7 +90,7 @@ The last one is worth working out: five modules, each with 4.7 kΩ, come to only
 ## Summary
 
 - I²C connects one controller and many targets in parallel on two open-drain lines, SDA and SCL, with pull-up resistors.
-- Each target has a 7-bit address. The first byte is the address plus the read/write bit, so the 8-bit form is the 7-bit address shifted left one bit.
+- Most targets use a 7-bit address. The first byte is the address plus the read/write bit, so the 8-bit form is the 7-bit address shifted left one bit.
 - Start and stop are “SDA changes while SCL is high”; data bits change only while SCL is low; every byte is followed by an acknowledge bit.
-- The usual pull-up is 4.7 kΩ. The rise time is about 0.8473·RC: no more than 1000 ns in standard mode and 300 ns in fast mode. The bus capacitance must not exceed 400 pF.
+- The usual pull-up is 4.7 kΩ. The rise time is about 0.8473·RC: no more than 1000 ns in standard mode and 300 ns in fast mode. In those two modes the bus capacitance must not exceed 400 pF.
 - If a scan finds nothing, check the pull-ups and the address first. With several modules in parallel, watch for pull-up resistors adding up to too small a value.

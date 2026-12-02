@@ -64,7 +64,7 @@ The “104” on a ceramic capacitor uses the same code, with the unit changed t
   explain="The first two digits, 10, are significant, and the last digit 0 means add no zeros, so it's 10 Ω. A 100 Ω part is marked 101."
 />
 
-## Why you can't buy 5 kΩ
+## Why there's no 5 kΩ in the parts drawer
 
 Resistor values aren't arbitrary. They come from the **E series**, a fixed list of standard values that repeats every decade:
 
@@ -74,7 +74,7 @@ Resistor values aren't arbitrary. They come from the **E series**, a fixed list 
 | E24 | E12 plus 11 13 16 20 24 30 36 43 51 62 75 91 in the gaps | ±5% |
 | E96 | 96 three-digit values, such as 4.99 kΩ | ±1% |
 
-Neighboring values differ by a fixed ratio (about 10% in E24), so each value's tolerance range just meets its neighbors'. That's why there's no 5 kΩ part, only 4.7 kΩ or 5.1 kΩ. When you design, work out the ideal value first, then pick the nearest standard value and check the math again.
+Neighboring values differ by a fixed ratio (about 10% in E24), so each value's tolerance range just meets its neighbors'. That's why the common E24 series has no 5 kΩ: you'd normally pick 4.7 kΩ or 5.1 kΩ and redo the math with the real value. Precision series and custom parts get closer, but cost more and are harder to find. When you design, work out the ideal value first, then pick the nearest standard value and check the math again.
 
 **Tolerance** is how far the actual resistance may stray from the marked value: a 4.7 kΩ ±5% resistor passes if it measures anywhere from 4.465 kΩ to 4.935 kΩ. ±5% is plenty for current limiting and pull-ups; use ±1% where a ratio matters, such as a divider that senses a voltage.
 

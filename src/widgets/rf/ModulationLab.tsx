@@ -31,7 +31,8 @@ const COPY = {
   zh: {
     depth: "调制深度",
     bandwidth: "占用带宽",
-    twoTone: "2 × 基带频率",
+    twoTone: "两个边带：2 × 基带频率",
+    carrierOnly: "只剩载波一根谱线",
     amZero: "调制深度 0：载波的幅度纹丝不动，什么信息也没带上。",
     amOver: "过调制：深度超过 100%，包络碰到零以后翻了上去，接收机检出来的不再是原来的正弦，声音会失真。",
     am: "调幅：载波的幅度跟着基带起伏，虚线画出的包络就是原来的信号。接收机用一只二极管检出包络就能还原，但幅度上的任何干扰也会原样混进去。",
@@ -39,7 +40,7 @@ const COPY = {
     instant: "瞬时频率",
     beta: "调制指数 β",
     betaSub: "Δf ÷ 基带频率",
-    fmBandwidth: "2 × (Δf + 基带频率)",
+    fmBandwidth: "卡森估算：2 × (Δf + 基带频率)",
     fmZero: "频偏 0：只剩一个纯载波，什么信息也没带上。",
     fm: "调频：幅度始终不变，基带高的地方波挤得密，低的地方拉得疏。幅度上的干扰可以直接削掉，所以比调幅抗噪声；代价是频偏越大，占的带宽越宽。",
     zeroAmplitude: "发 0 时的幅度",
@@ -79,7 +80,8 @@ const COPY = {
   en: {
     depth: "Modulation depth",
     bandwidth: "Bandwidth",
-    twoTone: "2 × baseband frequency",
+    twoTone: "two sidebands: 2 × baseband frequency",
+    carrierOnly: "just the carrier, one spectral line",
     amZero: "Depth 0: the carrier's amplitude doesn't move at all, so it carries no information.",
     amOver: "Overmodulation: past 100% depth, the envelope hits zero and folds back up. What the receiver detects is no longer the original sine, and the sound is distorted.",
     am: "AM: the carrier's amplitude rises and falls with the baseband, and the dashed envelope is the original signal. A receiver can recover it by detecting the envelope with a single diode, but any interference on the amplitude gets mixed in just as it is.",
@@ -87,7 +89,7 @@ const COPY = {
     instant: "Instantaneous frequency",
     beta: "Modulation index β",
     betaSub: "Δf ÷ baseband frequency",
-    fmBandwidth: "2 × (Δf + baseband frequency)",
+    fmBandwidth: "Carson's rule: 2 × (Δf + baseband frequency)",
     fmZero: "Deviation 0: all that's left is a plain carrier, carrying no information.",
     fm: "FM: the amplitude never changes. Where the baseband is high the cycles crowd together, where it's low they spread out. Interference on the amplitude can simply be clipped off, so FM resists noise better than AM; the price is that the more deviation, the wider the bandwidth.",
     zeroAmplitude: "Amplitude when sending 0",
@@ -167,6 +169,8 @@ export function ModulationLab() {
 
   const bitSteps = React.useMemo(() => [...bits.map((b, i) => [i, b] as [number, number]), [bits.length, bits[bits.length - 1]] as [number, number]], [bits])
 
+  // With nothing modulated (depth, deviation or phase shift at 0) the output is a bare carrier: one line, no sidebands.
+  const carrierOnly = { label: t.bandwidth, value: formatSI(0, "Hz"), sub: t.carrierOnly }
   let slider: React.ReactNode
   let readouts: { label: string; value: string; sub?: string }[]
   let note: { tone: "neutral" | "good" | "warn" | "bad"; text: string }
@@ -174,7 +178,7 @@ export function ModulationLab() {
     slider = <SliderField label={t.depth} value={p.amDepth} onChange={set("amDepth")} min={0} max={1.5} step={0.05} format={(v) => percent(v)} color={trace.voltage} />
     readouts = [
       { label: t.depth, value: percent(p.amDepth) },
-      { label: t.bandwidth, value: formatSI(2 * TONE * 1000, "Hz"), sub: t.twoTone },
+      p.amDepth === 0 ? carrierOnly : { label: t.bandwidth, value: formatSI(2 * TONE * 1000, "Hz"), sub: t.twoTone },
     ]
     note =
       p.amDepth === 0
@@ -187,7 +191,7 @@ export function ModulationLab() {
     readouts = [
       { label: t.instant, value: `${fixed(CARRIER - p.fmDev, 2)}–${fixed(CARRIER + p.fmDev, 2)} kHz` },
       { label: t.beta, value: fixed(p.fmDev / TONE, 1), sub: t.betaSub },
-      { label: t.bandwidth, value: formatSI(2 * (p.fmDev + TONE) * 1000, "Hz"), sub: t.fmBandwidth },
+      p.fmDev === 0 ? carrierOnly : { label: t.bandwidth, value: formatSI(2 * (p.fmDev + TONE) * 1000, "Hz"), sub: t.fmBandwidth },
     ]
     note =
       p.fmDev === 0
@@ -198,7 +202,7 @@ export function ModulationLab() {
     readouts = [
       { label: t.zeroAmplitude, value: percent(1 - p.askDepth) },
       { label: t.perSymbol, value: t.oneBit },
-      { label: t.bandwidth, value: formatSI(2 * BIT_RATE * 1000, "Hz"), sub: t.twoBitRate },
+      p.askDepth === 0 ? carrierOnly : { label: t.bandwidth, value: formatSI(2 * BIT_RATE * 1000, "Hz"), sub: t.twoBitRate },
     ]
     note =
       p.askDepth === 0
@@ -212,7 +216,7 @@ export function ModulationLab() {
     readouts = [
       { label: t.fskFreqs, value: `${fixed(CARRIER - p.fskDev, 2)} / ${fixed(CARRIER + p.fskDev, 2)} kHz` },
       { label: t.h, value: fixed(h, 1), sub: t.hSub },
-      { label: t.bandwidth, value: formatSI(2 * (p.fskDev + BIT_RATE) * 1000, "Hz"), sub: t.fskBandwidth },
+      p.fskDev === 0 ? carrierOnly : { label: t.bandwidth, value: formatSI(2 * (p.fskDev + BIT_RATE) * 1000, "Hz"), sub: t.fskBandwidth },
     ]
     note =
       p.fskDev === 0
@@ -225,7 +229,7 @@ export function ModulationLab() {
     readouts = [
       { label: t.phase, value: `${fixed(p.pskShift, 0)}°` },
       { label: t.perSymbol, value: t.oneBit },
-      { label: t.bandwidth, value: formatSI(2 * BIT_RATE * 1000, "Hz"), sub: t.twoBitRate },
+      p.pskShift === 0 ? carrierOnly : { label: t.bandwidth, value: formatSI(2 * BIT_RATE * 1000, "Hz"), sub: t.twoBitRate },
     ]
     note =
       p.pskShift === 0

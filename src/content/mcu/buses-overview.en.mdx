@@ -17,21 +17,21 @@ Differential signaling also solves the ground problem along the way. When two de
 On a long cable, a signal reaching the far end bounces back like an echo and piles onto the signals that follow. The fix is to put a 120 Ω **termination resistor** across the bus at **both ends**. It equals the twisted pair's characteristic impedance, so it “absorbs” the signal and nothing reflects. Why that value is covered in the “Transmission lines and matching” lesson.
 
 <Tip title="Checking termination with a multimeter">
-With the power off, measure the resistance between the two signal wires. With 120 Ω at each end, the two in parallel should read about 60 Ω; if you read 120 Ω, one of them is missing.
+With the power off, measure the resistance between the two signal wires. With 120 Ω at each end, the two in parallel should read about 60 Ω; if you read 120 Ω, only one is visible from where you're measuring: either the one at the other end is missing, or the cable is broken somewhere in between.
 </Tip>
 
 <Quiz
   question="With a CAN bus powered off, you measure 120 Ω between CAN_H and CAN_L. What does that tell you?"
-  options={["The termination is fine", "Only one termination resistor is fitted", "The bus is shorted"]}
+  options={["The termination is fine", "Only one terminator is connected where you measure: the other end is missing one, or the cable is broken in between", "The bus is shorted"]}
   answer={1}
-  explain="One 120 Ω at each end should give 60 Ω in parallel. Reading 120 Ω means the one at the other end isn't fitted."
+  explain="One 120 Ω at each end should give 60 Ω in parallel. Reading 120 Ω means only one is connected where you measure: the one at the other end may be missing, or the cable may be broken in between. Next, measure again at the other end and check the harness for continuity."
 />
 
 ## RS-485
 
-**RS-485** can be thought of as a differential serial port: the frame format is the same as UART's, but a transceiver chip (MAX485) turns TX and RX into a differential pair, A and B.
+**RS-485** itself only defines the electrical side: differential levels, drive strength, how many nodes can hang on the bus; it says nothing about frame format. The most common use carries a serial port over it unchanged, with UART frames, and a transceiver chip (MAX485) turning TX and RX into a differential pair, A and B.
 
-- **Half duplex**: sending and receiving share this one pair, so only one node can send at a time. The microcontroller needs one more pin to switch the direction.
+- **Half duplex**: in the most common two-wire setup, sending and receiving share this one pair (there's also a four-wire full-duplex setup with a pair each way), so only one node can send at a time. The microcontroller needs one more pin to switch the direction.
 - **Multidrop**: dozens of nodes can hang on one bus, told apart by addresses in the protocol.
 - **Modbus**, the most common protocol on industrial instruments, mostly runs on RS-485.
 
@@ -66,7 +66,7 @@ The table gives typical values, for orders of magnitude only. Speed and distance
 | SPI | 3 + chip selects | 1–50 Mbit/s | On the board | One controller, several peripherals, by chip select | Flash, SD cards, displays |
 | CAN | 1 differential pair | 100 k–1 Mbit/s | Tens to hundreds of meters | Multi-master bus | Cars, industrial equipment |
 | RS-485 | 1 differential pair | 10 k–10 Mbit/s | Up to about 1 km | Multidrop bus, half duplex | Industrial instruments, Modbus |
-| USB 2.0 | 1 differential pair | 12–480 Mbit/s | A few meters | One host, many devices | Computers, all kinds of peripherals |
+| USB 2.0 | 1 differential pair | 1.5–480 Mbit/s | A few meters | One host, many devices | Computers, all kinds of peripherals |
 | 1-Wire | 1 | About 16 kbit/s | A few meters to tens of meters | One controller, many devices | DS18B20 |
 
 <Quiz
@@ -78,8 +78,8 @@ The table gives typical values, for orders of magnitude only. Speed and distance
 
 ## Summary
 
-- Differential signaling sends opposite voltages on two wires, and the receiver only looks at the difference, so common-mode interference and ground offsets cancel out. Use it with twisted pair.
+- Differential signaling sends opposite voltages on two wires, and the receiver only looks at the difference, so common-mode interference and ground offsets cancel out, as long as they stay within the transceiver's common-mode range. Use it with twisted pair.
 - On a long cable, put a 120 Ω termination resistor across each end to stop reflections.
-- RS-485: a differential serial port, half duplex and multidrop, often running Modbus, with transceivers such as the MAX485.
+- RS-485: usually carries a serial port differentially, two-wire half duplex and multidrop, often running Modbus, with transceivers such as the MAX485.
 - CAN: dominant overrides recessive, and arbitration lets many nodes share the bus. It needs a transceiver such as the TJA1050 or SN65HVD230.
 - USB is a high-speed differential bus with a host–device structure; taking power from USB-C needs 5.1 kΩ pull-down resistors on the CC pins.

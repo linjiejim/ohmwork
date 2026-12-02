@@ -64,7 +64,7 @@ function Stage({ t, b, still }: StageProps) {
           动手试试
         </T>
         <T x={50} y={32.5} size={2.8} color={MUTED} o={enter(t, b.try)} dy={rise(b.try, 1)}>
-          拖动下面万用表的表笔，看读数怎么变
+          切换下面万用表的档位，看表笔该接在哪儿
         </T>
         <Svg>
           <g opacity={enter(t, b.try + 0.3)} transform={`translate(0 ${still ? 0 : Math.sin(t * 3.2) * 0.6})`} strokeWidth={0.45}>

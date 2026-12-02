@@ -115,7 +115,7 @@ The simplest way is to measure the voltage. But the middle of the discharge curv
 
 ### Powering from USB
 
-A USB port supplies 5 V, which can power a chip like the TP4056 directly. A computer's USB 2.0 port is specified for 500 mA; chargers can usually give 1–3 A. To draw power from a USB-C connector, connect a 5.1 kΩ resistor from each of the CC1 and CC2 pins to ground; only when a USB-C charger detects them does it put out 5 V. Higher voltages are negotiated over the **USB PD** protocol: 9 V, 15 V, 20 V, up to 100 W (PD 3.1 extends this to 240 W).
+A USB port supplies 5 V, which can power a chip like the TP4056 directly, but how much current you may draw depends on the other end. On a computer's USB 2.0 port, the standard only allows a device 500 mA after the computer has configured it, and 100 mA before that; the TP4056 never talks to the computer, so while many ports will deliver 500 mA anyway, the standard doesn't promise it. Chargers can usually give 1–3 A. The charge current plus whatever the rest of the board draws must stay within what the input can supply. To draw power from a USB-C connector, connect a 5.1 kΩ resistor from each of the CC1 and CC2 pins to ground; only when a USB-C source detects them does it put out 5 V, and how much current you may take is set by the level the source advertises on the CC line: default USB current, 1.5 A or 3 A. Higher voltages are negotiated over the **USB PD** protocol: 9 V, 15 V, 20 V, up to 100 W (PD 3.1 extends this to 240 W).
 
 ## Summary
 

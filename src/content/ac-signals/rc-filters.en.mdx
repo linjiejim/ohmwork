@@ -83,5 +83,5 @@ Keep the signal you want below 1/5 of $f_c$, and the interference you want to re
 
 - An RC filter is a voltage divider whose ratio changes with frequency: output across the capacitor is low-pass, across the resistor is high-pass.
 - The cutoff frequency is $f_c = 1/(2\pi RC)$; there the output is 0.707 times the input, or −3 dB.
-- Past the cutoff frequency it falls by 20 dB per decade: the amplitude shrinks to 1/10.
+- Well above the cutoff frequency it falls by 20 dB per decade: the amplitude shrinks to 1/10; from $f_c$ to $10f_c$ it only drops about 17 dB more (−3 dB to −20 dB).
 - A first-order filter has a gentle transition and is sensitive to loading; it's commonly used to smooth PWM, remove noise, block DC and debounce buttons.

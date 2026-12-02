@@ -123,7 +123,7 @@ Noise is the price of a switching supply: the output always carries tens of mill
 ## Summary
 
 - The switching transistor is either fully on or fully off, so it hardly heats up; the inductor and capacitor smooth the square wave into DC.
-- Buck steps down: $V_{out} = D \cdot V_{in}$. Boost steps up: $V_{out} = V_{in} / (1 - D)$.
+- Ideal, in steady state, with continuous inductor current: buck steps down, $V_{out} = D \cdot V_{in}$; boost steps up, $V_{out} = V_{in} / (1 - D)$.
 - The inductor current is a triangle wave, with a ripple $\Delta I$ inversely proportional to $L \cdot f$; too light a load drops it into discontinuous mode.
 - Choose the inductor by ripple ratio and saturation current; in layout, keep the switching loop's area as small as possible.
 - Switching supplies are efficient and can step up, but they're noisy; follow them with an LDO for noise-sensitive circuits.
