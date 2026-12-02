@@ -46,6 +46,7 @@ Data is sampled on one edge and changes to the next bit on the other. The contro
   options={["Mode 0", "Mode 1", "Mode 3"]}
   answer={0}
   explain="Idling low is CPOL = 0. Starting from low, the first edge is a rising edge, and sampling on the first edge is CPHA = 0. So it's mode 0."
+  hints={["", "Mode 1 does idle low, but it samples on the second edge, and from low the second edge is falling.", "Mode 3 also samples on the rising edge, but its clock idles high, which isn't what the datasheet asks for."]}
 />
 
 ## Chip select, speed and limits
@@ -71,6 +72,7 @@ Data is sampled on one edge and changes to the next bit on the other. The contro
   options={["Just receive; no need to send anything", "Send the peripheral's address first and wait for it to acknowledge", "Send a placeholder byte, and get the peripheral's byte back at the same time"]}
   answer={2}
   explain="SPI's receive and send share the same clock: for every 8 clocks the controller sends, it shifts one byte out and one byte in. SPI has no addresses and no acknowledgement."
+  hints={["The controller makes the clock, and sending and receiving happen together; if nothing shifts out, nothing shifts back in.", "Sending an address and waiting for an acknowledgement is how I²C works; SPI picks a peripheral with chip select and has no acknowledgement.", ""]}
 />
 
 ## Summary

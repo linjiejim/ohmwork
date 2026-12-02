@@ -30,6 +30,7 @@ The Uno uses a linear regulator to bring 7–12 V down to 5 V. The Pico does it 
   options={["It falls with it, from 4.2 V to 3.0 V", "It stays at 3.3 V", "The board shuts off once it drops below 3.3 V"]}
   answer={1}
   explain="It stays at 3.3 V. U2 is a buck-boost chip: when VSYS is above 3.3 V it steps down, and when VSYS is below 3.3 V it steps up."
+  hints={["Between VSYS and 3V3 sits U2, a regulator chip; its output doesn't simply follow its input.", "", "Losing regulation once the input falls below the output is what a step-down-only LDO does. Check the input range the intro gives for U2."]}
 />
 
 <PicoPowerWalk />
@@ -55,6 +56,7 @@ Find these on the schematic in Appendix B of the Pico datasheet (printed page 25
   options={["GPIO29 (ADC3)", "GPIO24", "3V3_EN"]}
   answer={0}
   explain="GPIO29, which is ADC input 3. It reads one third of VSYS; multiply by 3 and you have the battery voltage. GPIO24 only tells you whether USB is plugged in."
+  hints={["", "GPIO24 only reads high or low, and it just watches VBUS for USB. A charge level needs a pin that reads a value.", "Grounding 3V3_EN switches the whole board off; it's a control, not a measurement. Which pins go to the ADC?"]}
 />
 
 <PicoSenseWalk />
@@ -72,6 +74,7 @@ On the schematic, find R10 and R1 between VBUS and GPIO24, and R5, R6, C3 and Q1
   options={["Two: one for 3.3 V and one for 1.1 V", "Three", "One: U2"]}
   answer={2}
   explain="One. The 1.1 V comes from a regulator inside the RP2040; the board only gives it 3.3 V."
+  hints={["The 1.1 V doesn't have to come from a separate chip on the board. Look for RP2040 pins with VREG in their names.", "The board has no regulated 5 V. Besides 3V3, only the 1.1 V core supply is needed; what would a third chip do?", ""]}
 />
 
 <PicoCoreWalk />
@@ -87,6 +90,7 @@ Find the RP2040's VREG_VIN (pin 44), VREG_VOUT (pin 45) and DVDD (pins 23 and 50
   options={["15 pF each", "5 pF each", "10 pF each"]}
   answer={0}
   explain="15 pF each. As the crystal sees them, the two are in series: 15 pF and 15 pF in series make 7.5 pF, and about 3 pF of stray capacitance brings it to roughly 10 pF."
+  hints={["", "Splitting 10 pF in half treats them as parallel. To the crystal they're in series, which gives less than either one alone.", "Load capacitance is the total the crystal sees. Two 10 pF capacitors in series give how much? Then add the stray capacitance."]}
 />
 
 <PicoClockWalk />
@@ -102,6 +106,7 @@ Find X1, C16, C17, R14 and R15, marked NO-FIT, connected to the RP2040's XIN (pi
   options={["Nothing", "A USB drive", "A serial port"]}
   answer={1}
   explain="A USB drive. There's no usable program in the flash, so after 0.5 s without finding one, the bootrom goes into USB boot on its own."
+  hints={["Empty flash doesn't mean nothing runs. The RP2040 has a bootrom built in, and it runs first at power-up.", "", "On a Pico the serial port comes from your program, and a new board has none. Only the bootrom runs; what does it do?"]}
 />
 
 <PicoFlashWalk />
@@ -121,6 +126,7 @@ Find the flash U3 W25Q16 and its decoupling capacitors C15 and C18; the BOOTSEL 
   options={["R12", "The Pico doesn't need one", "Inside the RP2040"]}
   answer={2}
   explain="Inside the RP2040. R12 and R13 on the board are 27 Ω resistors in series with the lines, not pull-ups."
+  hints={["R12 sits in series on D+, between the connector and the RP2040, with no tie to a supply. Where does a pull-up connect?", "Every USB device needs this pull-up, the Pico included. If it isn't on the board, where else could it be?", ""]}
 />
 
 <PicoUsbWalk />
@@ -152,6 +158,7 @@ Find J1, R12, R13 and test points TP2 and TP3, connected to the RP2040's USB_DP 
   options={["The board uses them itself: PS, USB sensing, the LED, VSYS sensing", "Nowhere: they're left unconnected", "They go to the flash"]}
   answer={0}
   explain="The board uses them itself: GPIO23 drives U2's PS, GPIO24 watches VBUS, GPIO25 lights the LED, and GPIO29 measures VSYS. The flash uses the RP2040's separate QSPI pins and takes no GPIOs."
+  hints={["", "Several GPIO numbers came up in the earlier blocks, and they aren't on the headers. Go back and list which ones and what each does.", "The flash's six lines are QSPI_SS, QSPI_SCLK and so on: dedicated RP2040 pins, not part of GPIO0–29."]}
 />
 
 ## Change something
@@ -163,6 +170,7 @@ The best test of understanding a board is to imagine what a change would do.
   options={["Battery positive straight to VSYS", "Through a Schottky diode in series, then to VSYS", "To the 3V3 pin on the header"]}
   answer={1}
   explain="Through a Schottky diode. The battery and USB each reach VSYS through a diode, whichever is higher supplies the board, and USB can't push current into the battery. Wired straight to VSYS, plugging in USB lets VBUS push current through D1 into the battery; wiring it to 3V3 feeds back into U2's output, which the datasheet says plainly not to do."
+  hints={["D1 only stops VSYS from flowing back into USB. With USB plugged in, VBUS reaches VSYS through D1; where does it go from there?", "", "3V3 is U2's output, and the lesson says not to feed power in through that pin. Which side of U2 should the battery come in on?"]}
 />
 
 <Quiz
@@ -170,6 +178,7 @@ The best test of understanding a board is to imagine what a change would do.
   options={["No difference", "It can never enter USB boot again", "Pressing BOOTSEL while a program is running shorts the SS output to ground"]}
   answer={2}
   explain="SS gets shorted to ground. Once the chip has booted, SS is the RP2040's output driving the flash's chip select, and a button straight to ground shorts that output; with R11 in place, the button is just a 1 kΩ pull-down, and SS can still drive the line. Holding the button at power-up still enters USB boot, so that part is unaffected."
+  hints={["At power-up it really makes no difference. Once the program is running, what drives SS, and where would the button connect it?", "Wired straight to ground, the button pulls SS low even harder, so the bootrom still sees it at power-up. The trouble comes after boot.", ""]}
 />
 
 ## Summary

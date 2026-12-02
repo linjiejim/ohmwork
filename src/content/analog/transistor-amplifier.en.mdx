@@ -55,6 +55,7 @@ With the bias near 1.2 V the Q point is in the middle of the load line and the o
   options={["The bias is too low and the transistor goes into cut-off", "The bias is too high and the transistor goes into saturation", "The coupling capacitor is too large"]}
   answer={1}
   explain="The bottom is where the collector voltage is lowest, which is when the current is largest. Once the voltage is only 0.2 V above the emitter it can't go any lower. That's saturation distortion, and it means the quiescent current is too high."
+  hints={["In cut-off the collector rises to the supply voltage, which flattens the top; think about what the bottom corresponds to.", "", "A larger coupling capacitor only passes low frequencies more easily; it won't flatten one side of the wave."]}
 />
 
 ## Coupling and bypass capacitors
@@ -86,6 +87,7 @@ The common-collector circuit is the transistor version of the voltage follower: 
   options={["200 mV peak, in phase with the input", "20 mV peak, inverted relative to the input", "200 mV peak, inverted relative to the input"]}
   answer={2}
   explain="Gain ≈ −Rc / Re = −10: the amplitude is 10 times larger, and the minus sign means it's inverted."
+  hints={["Common-emitter gain carries a minus sign; when the base voltage rises, which way does the collector go?", "An unchanged amplitude means a gain of 1, which is the emitter follower; common-emitter gain comes from Rc over Re.", ""]}
 />
 
 ## Using it in real circuits

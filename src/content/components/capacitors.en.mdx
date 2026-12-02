@@ -54,6 +54,7 @@ In practice, 5τ counts as fully charged or fully discharged.
   options={["4.7 s", "0.47 s", "47 ms"]}
   answer={1}
   explain="τ = RC = 47 kΩ × 10 μF = 0.47 s, and after 1τ it reaches 63%. Kilohms times microfarads gives milliseconds: 47 × 10 = 470 ms."
+  hints={["Convert to base units and multiply: 47000 Ω × 0.00001 F. Count the decimal places carefully.", "", "Kilohms times microfarads gives milliseconds. Did both the 47 and the 10 go into the product?"]}
 />
 
 <Quiz
@@ -61,6 +62,7 @@ In practice, 5τ counts as fully charged or fully discharged.
   options={["Still 5 V, and only then does it fall gradually", "It drops to 0 V at once", "It becomes −5 V"]}
   answer={0}
   explain="The voltage across a capacitor can't change instantly. Discharging starts at 5 V and falls gradually to 0 with the same τ."
+  hints={["", "Changing the voltage means moving charge, and that takes time. Can a bucket's water level drop to zero instantly?", "Discharging just lets the stored charge out; nothing charges it the other way. And the voltage can't jump anyway."]}
 />
 
 ## Three common kinds of capacitor

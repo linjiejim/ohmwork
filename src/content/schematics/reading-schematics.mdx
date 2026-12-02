@@ -43,6 +43,7 @@ import { SchematicWalkLab } from "@/widgets/schematics/SchematicWalkLab"
   options={["相连", "看线的颜色", "不相连"]}
   answer={2}
   explain="没有圆点的交叉只是一根线从另一根上面跨过去。交叉处要相连，就一定要点圆点，规范的图纸还会把它错开成两个 T 形。"
+  hints={["交叉处要表示相连，图上得多画一样记号。这个交点上有吗？", "线的颜色只是软件的显示风格，没有电气含义。判断连没连，看交点上的记号。", ""]}
 />
 
 ## 按功能块读
@@ -69,6 +70,7 @@ import { SchematicWalkLab } from "@/widgets/schematics/SchematicWalkLab"
   options={["不相连，图上没画线", "相连，两边挂着同名的 SDA 标号", "要看 PCB 才知道"]}
   answer={1}
   explain="同名网络标号就是相连。引脚名（PC1）说明是芯片的哪个脚，网络名（SDA）说明这根线是干什么的。"
+  hints={["原理图上相连不一定要画线。回想网络标号那一节：名字相同的标号意味着什么？", "", "连接关系由原理图决定，PCB 是照着它布线的。在图上找找这两个脚各挂着什么名字。"]}
 />
 
 ## 画图的习惯

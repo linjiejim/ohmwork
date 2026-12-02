@@ -51,6 +51,7 @@ The readings need the two-point calibration from the first lesson: record a valu
   options={["2 mV", "5 V", "10 mV"]}
   answer={2}
   explain="mV/V means how many millivolts it puts out at full load per volt of excitation: 2 mV/V × 5 V = 10 mV."
+  hints={["Don't drop the “/V” in 2 mV/V: it's output per volt of excitation, and the excitation here isn't 1 V.", "5 V is the excitation itself; a strain gauge changes by only about a thousandth, so the output is in millivolts.", ""]}
 />
 
 <Note title="Force-sensing resistors (FSR)">
@@ -92,6 +93,7 @@ An MQ module can't be used as a gas alarm or a carbon monoxide alarm. Where peop
   options={["With direct current on them in wet soil, the electrodes corrode by electrolysis", "The soil is so wet it shorts it out", "The resistance goes beyond the ADC's range"]}
   answer={0}
   explain="Bare electrodes carrying direct current in damp soil make an electrolytic cell. A capacitive probe's electrodes don't touch the soil, so it lasts."
+  hints={["", "Wet soil just lowers the resistance between the electrodes, which is what it measures; think about what happens to the electrodes themselves.", "An out-of-range reading just pins at full scale; it doesn't wear out the probe. Look at the part sitting in the soil."]}
 />
 
 ## Summary

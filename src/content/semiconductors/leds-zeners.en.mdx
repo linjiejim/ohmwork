@@ -52,6 +52,7 @@ To drive a red or yellow-green LED from a 3.3 V pin, a 1 kΩ resistor in series 
   options={["200 Ω", "680 Ω", "1.5 kΩ"]}
   answer={1}
   explain="R = (12 − 3.0) V ÷ 15 mA = 600 Ω; round up to the standard 680 Ω, which gives about 13 mA. That resistor dissipates 9 V × 13 mA ≈ 0.12 W, too much for an 0603 chip resistor (0.1 W), so use the next size up."
+  hints={["With 200 Ω, the 9 V across the resistor drives 45 mA, three times the target.", "", "1.5 kΩ lets only about 6 mA through; rounding up means the nearest standard value above the calculated one."]}
 />
 
 ## Wiring several LEDs
@@ -68,6 +69,7 @@ In series, replace $V_f$ in the formula with the sum. Three white LEDs in series
   options={["One is noticeably brighter and takes most of the current", "Both are equally bright, each taking half the current", "Neither lights"]}
   answer={0}
   explain="LEDs' Vf varies from part to part. In parallel both are forced to the same voltage, and on the steep exponential curve, the one with a slightly lower Vf draws far more current. Giving each its own resistor avoids the problem."
+  hints={["", "That would need identical Vf; real parts differ slightly, and the steep curve magnifies the difference.", "The supply and resistor are still there and the loop is closed; the question is how the current splits."]}
 />
 
 ## Zener diodes
@@ -109,6 +111,7 @@ So a Zener only suits milliamp-level jobs: providing a reference voltage for a c
   options={["It stays at 5.1 V", "It drops below 5.1 V and the Zener comes out of breakdown", "It rises to 9 V"]}
   answer={1}
   explain="To hold the output at 5.1 V, the resistor can deliver at most (9 − 5.1) V ÷ 1 kΩ = 3.9 mA, short of the load's 10 mA. The output voltage has to fall, the Zener no longer breaks down, and it stops doing anything."
+  hints={["Work out how much current 1 kΩ can deliver while the output sits at 5.1 V, and whether that covers the load.", "", "The load draws current, so there's always a drop across the resistor; the output can only sit below 9 V."]}
 />
 
 ## Summary

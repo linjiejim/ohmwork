@@ -46,6 +46,7 @@ The reference voltage decides where the output flips; move the signal to the inv
   options={["−5 V", "+5 V", "−0.1 V"]}
   answer={0}
   explain="The non-inverting input is 0.1 V below the inverting one. Multiplied by 100,000, that's far beyond the supply, so the output sits at the negative rail, −5 V."
+  hints={["", "Check which input is higher: here the inverting input sits above the non-inverting one.", "−0.1 V is only the difference between the inputs; open loop, it gets multiplied by about 100,000."]}
 />
 
 ## Negative feedback: connect the output back to the inverting input
@@ -91,6 +92,7 @@ Two 10 kΩ resistors turn 5 V into 2.5 V. Connect a 1 kΩ load directly and R2 i
   options={["The op-amp is wired as a voltage follower and its output is within the supply range", "The input is an AC signal", "The op-amp runs open loop as a comparator"]}
   answer={2}
   explain="The virtual short relies on negative feedback to pull the two inputs together. Open loop there's no negative feedback, so the inputs can be as far apart as they like."
+  hints={["A follower has negative feedback and its output isn't at a rail, so both conditions for the virtual short hold.", "The virtual short depends on negative feedback and an unsaturated output, not on whether the signal is AC or DC.", ""]}
 />
 
 ## Using it in real circuits

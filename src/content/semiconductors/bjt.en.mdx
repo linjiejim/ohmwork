@@ -57,6 +57,7 @@ As a switch, you want only cutoff and saturation, and you avoid the active regio
   options={["50 mA, saturation", "100 mA, saturation", "10 mA, active"]}
   answer={2}
   explain="β × Ib = 100 × 0.1 mA = 10 mA, below the 50 mA the load can provide, so the transistor sets the current and it's in the active region. To saturate it, the base current would have to exceed 0.5 mA."
+  hints={["50 mA is the most the load allows; work out β × Ib first to see how much the transistor itself lets through.", "β × Ib has to include the 0.1 mA; besides, the collector current can never exceed the 50 mA the load allows.", ""]}
 />
 
 ## Working out the base resistor
@@ -84,6 +85,7 @@ The standard value 270 Ω is the bench's starting value.
   options={["22 Ω", "220 Ω", "2.2 kΩ"]}
   answer={1}
   explain="Ib = 200 mA ÷ 10 = 20 mA, so Rb = (5 − 0.7) V ÷ 20 mA = 215 Ω; use 220 Ω."
+  hints={["22 Ω would push nearly 200 mA into the base, as much as the load itself; no pin can supply that.", "", "2.2 kΩ gives only about 2 mA of base current, 1/100 of the load, far short of the 1/10 rule."]}
 />
 
 ## Low-side and high-side switches

@@ -48,6 +48,7 @@ A **solid-state relay** (SSR) replaces the coil and contacts with an optocoupler
   options={["A shared ground wire", "A current-limiting resistor", "Mechanical motion driven by magnetism"]}
   answer={2}
   explain="The coil's magnetic pull draws in the armature, and the armature moves the contacts. No wire connects the two sides, so the low-voltage control circuit is isolated from the high-voltage load."
+  hints={["If the two sides shared a wire, there'd be no electrical isolation. What does the coil produce when it's energized?", "A resistor conducts, so it would join the two sides. Think about why the armature moves.", ""]}
 />
 
 ## What each protection part guards against
@@ -84,6 +85,7 @@ The lab uses a simplified heating model; for real times, look up the time–curr
   options={["A fuse, in series with the line", "An ESD diode, between the line and ground", "A varistor, in series with the line"]}
   answer={1}
   explain="Static is a brief overvoltage. Overvoltage protection goes in parallel: it doesn't conduct normally, and as soon as the voltage passes its threshold it sends the spike to ground."
+  hints={["A fuse guards against overcurrent. Is static a problem of too much current, or a brief spike of voltage?", "", "A varistor is meant for mains surges. And check again: how is an overvoltage part connected?"]}
 />
 
 <Quiz
@@ -91,6 +93,7 @@ The lab uses a simplified heating model; for real times, look up the time–curr
   options={["Find the cause of the overcurrent, fix it, then fit one of the same rating", "Fit a 10 A fuse so it stops blowing", "Bridge it with a piece of copper wire"]}
   answer={0}
   explain="A blown fuse means the current really did go too high. Fit a bigger one or bridge it, and next time it's the wiring and the supply that fail."
+  hints={["", "A bigger fuse doesn't remove whatever is drawing too much current; it just stops catching it.", "Copper wire means no fuse at all. On the next overcurrent, the wiring is what heats up and can catch fire."]}
 />
 
 ## Summary

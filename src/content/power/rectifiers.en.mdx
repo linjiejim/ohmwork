@@ -68,6 +68,7 @@ Two more things to notice:
   options={["About 15.6 V", "12 V", "About 17 V"]}
   answer={0}
   explain="The peak is 12 V × 1.414 ≈ 17 V; subtract the 1.4 V drop of two diodes and you get about 15.6 V."
+  hints={["", "12 V is the RMS value; the capacitor charges to near the peak of the sine wave.", "17 V is the secondary's peak, but the current passes through bridge diodes before reaching the capacitor."]}
 />
 
 <Quiz
@@ -75,6 +76,7 @@ Two more things to notice:
   options={["470 μF", "4700 μF", "1000 μF"]}
   answer={1}
   explain="C ≈ I ÷ (f × ΔV) = 0.5 A ÷ (100 Hz × 1 V) = 5000 μF. Choose the nearest standard value, 4700 μF, or larger."
+  hints={["470 μF was for the 105 mA example; with nearly five times the current, the ripple would be around 10 V.", "", "Plug it back into ΔV ≈ I / (f · C): with 1000 μF the ripple is about 5 V, still too much."]}
 />
 
 ## Using it in real circuits

@@ -33,6 +33,7 @@ One byte is exactly two hex digits. Take `0x3C`: 3 is 0011 and C is 1100, togeth
   options={["1001 0101", "0101 1010", "1010 0101"]}
   answer={2}
   explain="A is 10, written 1010; 5 is written 0101. Turn each of the two hex digits into 4 bits, then put them side by side."
+  hints={["1001 is 9, not A; check the table for the four bits of A.", "The two halves are swapped; the upper four bits come from the first hex digit.", ""]}
 />
 
 ## Adding with gates
@@ -97,6 +98,7 @@ They aren't instantaneous either. Each gate a signal passes through delays it by
   options={["Sum 0, carry 1", "Sum 1, carry 1", "Sum 1, carry 0"]}
   answer={1}
   explain="1 + 1 + 1 = 3, which is 11 in binary: the sum for this bit is 1, and 1 is carried to the next bit up."
+  hints={["That's what two 1s add up to; there's a third 1 here, the carry in.", "", "1 + 1 + 1 is more than a single bit can hold, so there has to be a carry out."]}
 />
 
 ## Summary

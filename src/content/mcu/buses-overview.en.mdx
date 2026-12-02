@@ -25,6 +25,7 @@ With the power off, measure the resistance between the two signal wires. With 12
   options={["The termination is fine", "Only one terminator is connected where you measure: the other end is missing one, or the cable is broken in between", "The bus is shorted"]}
   answer={1}
   explain="One 120 Ω at each end should give 60 Ω in parallel. Reading 120 Ω means only one is connected where you measure: the one at the other end may be missing, or the cable may be broken in between. Next, measure again at the other end and check the harness for continuity."
+  hints={["What do two 120 Ω resistors in parallel give? Compare that with the 120 Ω you measured.", "", "A short would read close to 0 Ω; 120 Ω is nowhere near that."]}
 />
 
 ## RS-485
@@ -74,6 +75,7 @@ The table gives typical values, for orders of magnitude only. Speed and distance
   options={["RS-485", "I²C", "SPI"]}
   answer={0}
   explain="I²C and SPI are on-board interfaces and can't run hundreds of meters. RS-485 uses differential signals and can carry many nodes; a few hundred meters is exactly what it's for."
+  hints={["", "I²C is an on-board interface; long wires add bus capacitance and slow the rising edges far too much for hundreds of meters.", "SPI is a fast single-ended interface, meant for on-board links or a ribbon cable of a dozen centimeters or so."]}
 />
 
 ## Summary

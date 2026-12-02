@@ -66,6 +66,7 @@ import { WaterCircuitLab } from "@/widgets/basics/WaterCircuitLab"
   options={["会亮，只是比较暗", "不会亮，没有形成回路", "会亮，电压还在"]}
   answer={1}
   explain="电流必须从正极出发再回到负极。只接一端，电荷无路可走，电流为 0。"
+  hints={["暗说明电流小，可这里有电流吗？看看电荷从正极出发，能不能绕回负极。", "", "开关断开时电池的电压也还在。电压只是推力，电荷还得有路可走。"]}
 />
 
 ## 电流的方向
@@ -92,6 +93,7 @@ import { WaterCircuitLab } from "@/widgets/basics/WaterCircuitLab"
   options={["4.7 mA", "47 mA", "470 μA"]}
   answer={0}
   explain="0.0047 A = 4.7 × 10⁻³ A = 4.7 mA。"
+  hints={["", "47 mA 是 0.047 A，是题目的 10 倍。按 1 mA = 0.001 A 再换一次。", "470 μA 是 0.00047 A，只有题目的十分之一。数一数小数点后有几个零。"]}
 />
 
 <Warn title="先说安全">

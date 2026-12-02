@@ -89,6 +89,7 @@ You can't use the margin all the way down to 0. Indoors there are reflections ev
   options={["About 200 m", "About 130 m", "About 400 m"]}
   answer={0}
   explain="The two ends gain 6 dB in total. In free space every 6 dB doubles the distance, so it's 200 m."
+  hints={["", "Each end adds 3 dB, so the total is more than 3 dB; in free space, how many dB double the distance?", "400 m is the distance doubled twice, which takes 12 dB; check how much you actually gained."]}
 />
 
 ## Choosing a common wireless technology
@@ -125,6 +126,7 @@ A product that transmits radio has to pass radio certification before it goes on
   options={["Wi-Fi", "Bluetooth LE", "LoRa"]}
   answer={2}
   explain="Very little data, a long distance and a need to save power: that's exactly LoRa's place. It trades a very low data rate for a sensitivity of about −137 dBm. Wi-Fi and BLE fall tens of dB short in the link budget."
+  hints={["Wi-Fi draws a lot of power and its sensitivity is only about −75 dBm; it's made for tens of meters indoors, and batteries won't last.", "BLE saves power, but with about −95 dBm sensitivity it typically reaches 10 to 100 m, far short of 3 km.", ""]}
 />
 
 ## Summary

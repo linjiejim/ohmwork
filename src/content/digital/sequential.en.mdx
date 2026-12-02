@@ -31,6 +31,7 @@ For a flip-flop to copy correctly, D has to be stable for a short time before th
   options={["It isn't affected at all", "It goes to 1 and back to 0 along with D", "It goes to 1 and stays there"]}
   answer={0}
   explain="A flip-flop samples D only at the moment of a rising clock edge. It can't see changes that happen between two edges."
+  hints={["", "That's how a D latch behaves while enable is high; a flip-flop only looks at D on the rising edge.", "Q only updates on a clock edge, and no edge arrives while D is 1."]}
 />
 
 ## The clock: a digital system's heartbeat
@@ -84,6 +85,7 @@ Flip-flops hold the “current state”, combinational logic works out the “ne
   options={["9", "3", "24"]}
   answer={1}
   explain="The data runs from one chip's Q7S into the next one's DS, and all the chips share the shift clock and the latch clock, so it's 3 wires however many chips are chained."
+  hints={["Cascading means chaining: think about where the next chip's DS connects, and whether all the chips can share the clocks.", "", "The point of the 595 is saving pins; 24 wires would mean one pin per LED, saving nothing."]}
 />
 
 ## Summary

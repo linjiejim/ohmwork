@@ -67,6 +67,7 @@ So an analog low-pass filter **before** the ADC has to remove the components abo
   options={["5 kHz", "4 kHz", "3 kHz"]}
   answer={2}
   explain="The Nyquist frequency is 4 kHz. 5 kHz is above it, so it aliases: |5 − 8| = 3 kHz."
+  hints={["5 kHz is above half the sample rate, so the samples can't keep up with it; it won't still look like 5 kHz.", "4 kHz is the Nyquist frequency, just the limit; work out how far 5 kHz is from 8 kHz.", ""]}
 />
 
 ## Two common kinds of ADC
@@ -96,6 +97,7 @@ There's also a homemade way that needs no DAC: output a square wave with an adju
   options={["About 2.5 V", "About 1.25 V", "About 5 V"]}
   answer={0}
   explain="LSB = 5 V ÷ 1024 ≈ 4.88 mV, and 512 × 4.88 mV ≈ 2.5 V. The reading is exactly half of full scale."
+  hints={["", "1.25 V is what a reading of 256 means; 10 bits give 1024 steps, so see what fraction 512 is.", "5 V is full scale, which takes a reading near 1023; 512 is nowhere near the top."]}
 />
 
 ## Summary

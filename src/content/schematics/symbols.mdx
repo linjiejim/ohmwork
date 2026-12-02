@@ -55,6 +55,7 @@ import { PowerGroundFigure } from "@/widgets/schematics/PowerGroundFigure"
   options={["22 Ω", "2.2 kΩ", "22 kΩ"]}
   answer={1}
   explain="K 占的是小数点的位置：2K2 = 2.2 kΩ。同理 4R7 = 4.7 Ω，1M5 = 1.5 MΩ。"
+  hints={["这里的 K 是千的意思，不能直接丢掉。再想想它为什么夹在两个数字中间。", "", "把 K 当成写在末尾的单位了。它夹在两个 2 中间，占的是哪个符号的位置？"]}
 />
 
 ## 极性和 1 号引脚
@@ -99,6 +100,7 @@ import { PowerGroundFigure } from "@/widgets/schematics/PowerGroundFigure"
   options={["一颗", "两颗", "三颗，还有一个电源单元"]}
   answer={0}
   explain="位号相同（U3），后面的字母只是同一颗芯片里的第几个单元。"
+  hints={["", "一个符号不一定是一颗芯片。比一比 U3A 和 U3B 的位号，字母前面那部分一样吗？", "电源单元只是把电源脚单独画出来，不是另一颗器件。再看看这些单元位号里的数字。"]}
 />
 
 ## 电源和地的符号

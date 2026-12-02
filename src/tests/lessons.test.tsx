@@ -77,6 +77,15 @@ describe("lessons", () => {
         checkLanguage()
         expect(texErrors(container), `formulas KaTeX could not parse, after clicking ${el.getAttribute("aria-label") ?? el.textContent}`).toEqual([])
       }
+      // answer every quiz with each option in turn: the hint for a wrong pick and the explanation for the right one
+      for (const el of container.querySelectorAll<HTMLElement>("[role=radiogroup] [role=radio]")) {
+        if (el.closest("[data-lab]")) continue
+        act(() => {
+          fireEvent.click(el)
+        })
+        expect(container.textContent, `after answering ${el.textContent}`).not.toMatch(BROKEN)
+        checkLanguage()
+      }
       // nothing in the pictures may be drawn at NaN coordinates
       const bad = [...container.querySelectorAll("svg *")].filter((n) => [...n.attributes].some((a) => /NaN|undefined/.test(a.value)))
       expect(bad.map((n) => n.outerHTML.slice(0, 120)), "SVG attributes with NaN").toEqual([])

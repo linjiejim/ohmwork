@@ -49,7 +49,7 @@ $$
 I_{avg} = 5\ \text{mA} \times \frac{0.2}{60} + 2\ \mu\text{A} \approx 16.7\ \mu\text{A} + 2\ \mu\text{A} = 18.7\ \mu\text{A}
 $$
 
-Adding the sensor's 3.5 μA, that's about 22 μA in all. Battery life is capacity divided by average current: 220 mAh ÷ 0.022 mA ≈ 9900 hours, about 413 days.
+The sensor draws about 1 mA while working and about 0.2 μA asleep, which averages out the same way to about 3.5 μA, so the total is about 22 μA. Battery life is capacity divided by average current: 220 mAh ÷ 0.022 mA ≈ 9900 hours, about 413 days.
 
 That's an ideal estimate: it leaves out the current for writing and erasing the Flash, and a coin cell doesn't deliver its full rated capacity in the cold or under current pulses. With only 13% to spare over a year the margin is thin; once the board exists, measure the real current of one wake-up and check again.
 
@@ -65,7 +65,8 @@ The common AMS1117 has a quiescent current of about 5 mA, over a thousand times 
   question="The logger wakes for 0.2 s every 60 s and averages about 22 μA. Stretch the wake interval to 10 minutes and change nothing else. Roughly how many times longer does the battery last?"
   options={["10 times: the battery lasts as many times longer as the interval", "No change", "About 5 times: the sleep current doesn't go away"]}
   answer={2}
-  explain="The working part drops to a tenth (about 2 μA), but the 2.2 μA sleep current is still there, so the average is about 4.2 μA, a fifth of before. Stretch the interval further and the sleep current is all that matters."
+  explain="The working part, about 20 μA for the microcontroller and sensor together, drops to a tenth, about 2 μA; but their combined 2.2 μA of sleep current is still there, so the average is about 4.2 μA, a fifth of before. Stretch the interval further and the sleep current is all that matters."
+  hints={["A longer interval only thins out the working part. The sleep current flows all the time; does it shrink to a tenth too?", "Waking a tenth as often shrinks the working part's share too, so the average current can't stay the same.", ""]}
 />
 
 ## Draw the schematic, check it item by item
@@ -110,6 +111,7 @@ For any circuit you're not sure of, build it first on a breadboard with a develo
   options={["Connect a current-limited bench supply and measure each supply voltage first", "Put in the battery and see whether it works", "Load the program first and take it from there"]}
   answer={0}
   explain="Check the power first. A current-limited supply drops its voltage on a short, which avoids most damage but doesn't guarantee nothing breaks, so switch off as soon as the current looks wrong; once every supply voltage is right, load the program and check the functions."
+  hints={["", "A battery doesn't limit current. If something on the board is shorted, how big is the current, and would you catch it in time?", "Before loading a program, the chip needs the right supply. With the voltages unchecked, you can't tell a power problem from a program problem."]}
 />
 
 ## Summary

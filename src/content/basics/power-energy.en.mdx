@@ -64,6 +64,7 @@ The bench starts at Example 1: 250 mW, right on the 1/4 W line. The curve on the
   options={["The power is 0.144 W, under the rating, so it's fine", "The power is 1.44 W, and it soon burns out", "The power is 12 mW, so it barely warms up"]}
   answer={0}
   explain="P = V² / R = 144 ÷ 1000 = 0.144 W, which is 58% of 1/4 W. It works, but it's past half, so it will feel warm to the touch."
+  hints={["", "12² is 144; now divide by 1000 Ω. Check where the decimal point lands.", "12 V ÷ 1 kΩ gives the current, 12 mA, not the power. Multiply by the voltage once more."]}
 />
 
 <Warn title="Why short circuits are dangerous">
@@ -118,6 +119,7 @@ The calculation gives an ideal value. A device shuts off once the voltage falls 
   options={["4 hours", "100 hours", "40 hours"]}
   answer={2}
   explain="Runtime ≈ capacity ÷ average current = 2000 mAh ÷ 50 mA = 40 hours."
+  hints={["Redo 2000 ÷ 50 in your head: 50 × 4 is only 200.", "100 hours would mean an average of only 20 mA. Divide the capacity by 50 mA again.", ""]}
 />
 
 ## Summary

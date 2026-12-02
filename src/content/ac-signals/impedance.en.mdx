@@ -34,6 +34,7 @@ On log-log axes both are straight lines: every time the frequency goes up 10 tim
   options={["It rises 10 times", "It stays the same", "It drops to 1/10"]}
   answer={2}
   explain="Xc = 1 / (2πfC), with frequency in the denominator: raise the frequency 10 times and the capacitive reactance drops to 1/10."
+  hints={["That's how an inductor behaves. In Xc = 1 / (2πfC), is the frequency on top or on the bottom?", "Only a resistor ignores frequency. When a capacitor's voltage changes faster, what happens to the charging current?", ""]}
 />
 
 ## Current and voltage fall out of step
@@ -77,6 +78,7 @@ Textbooks write impedance as a complex number, $Z = R + jX$. It's just a way to 
   options={["7 kΩ", "5 kΩ", "1 kΩ"]}
   answer={1}
   explain="The resistance and the capacitive reactance are 90° apart, so they combine like a right triangle: √(3² + 4²) = 5 kΩ."
+  hints={["The voltages across R and C are 90° apart and don't peak together, so the ohms don't simply add.", "", "Cancelling happens between inductive and capacitive reactance, which point opposite ways. R and Xc are 90° apart."]}
 />
 
 ## Using it in real circuits

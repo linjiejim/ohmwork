@@ -34,6 +34,7 @@ The two most easily confused are resolution and accuracy. One step of a DS18B20 
   options={["Certainly between 25.2 and 25.4 °C", "Exactly 25.3 °C", "Anywhere from 23.3 to 27.3 °C"]}
   answer={2}
   explain="An accuracy of ±2 °C means the reading can differ from the true value by up to 2 °C. The 0.1 °C resolution only says the reading changes in steps of 0.1 °C."
+  hints={["That ±0.1 °C range comes from the resolution, which says how fine the steps are, not how accurate the reading is.", "A reading isn't the true value; look for the spec that says how far a reading can be off.", ""]}
 />
 
 ## Signal conditioning: getting the signal into shape for the ADC
@@ -87,6 +88,7 @@ Averaging has two costs. First, it's slow: you wait for $N$ samples to get one s
   options={["16", "4", "64"]}
   answer={0}
   explain="Noise falls as 1/√N. To bring it down to 1/4, you need N = 16."
+  hints={["", "Averaging 4 only halves the noise, taking ±0.4 °C to ±0.2 °C, which isn't enough.", "64 brings it down to 1/8, more than you need; the question asks for the minimum."]}
 />
 
 ## What to check first in a sensor's datasheet

@@ -27,6 +27,7 @@ As you drag the duty cycle, the period stays the same; only the width of the hig
   options={["2 V", "4 V", "1 V"]}
   answer={2}
   explain="Average voltage = duty cycle × high-level voltage = 0.2 × 5 V = 1 V."
+  hints={["2 V is the average at 40% duty; double-check what 20% is as a decimal.", "4 V comes from the 80% of the time spent low; the average depends on how long the output is high.", ""]}
 />
 
 ## Why it's efficient
@@ -94,6 +95,7 @@ The price is a slower response: after the duty cycle changes, the output takes a
   options={["To stay out of the range human ears can hear, so the motor doesn't whine", "To make the motor spin faster", "To improve the duty cycle's resolution"]}
   answer={0}
   explain="The motor's windings vibrate at the PWM frequency and make a sound. Above 20 kHz, people can't hear it. The higher the frequency, the harder it actually is to get high resolution."
+  hints={["", "Speed follows the average voltage, which the duty cycle sets; frequency only changes how fast it switches.", "With a fixed clock, a higher PWM frequency leaves fewer steps per period, so resolution actually drops."]}
 />
 
 ## Summary

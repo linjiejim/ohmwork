@@ -72,6 +72,7 @@ The other way to wire a 555 is **monostable**: trigger it once and it puts out o
   options={["The frequency becomes 10 times higher; the duty cycle stays the same", "The frequency becomes 1/10; the duty cycle stays the same", "The frequency stays the same; the duty cycle increases"]}
   answer={1}
   explain="Both the charging and discharging times are proportional to C, so the period becomes 10 times longer and the frequency 1/10. The duty cycle depends only on the ratio of the two resistors."
+  hints={["With a bigger capacitor, does charging from 1/3 to 2/3 of the supply take more time or less?", "", "C sets both the charge and discharge times, so changing it can't leave the frequency alone."]}
 />
 
 ## The Schmitt trigger: hysteresis
@@ -110,6 +111,7 @@ Example: a ±20 ppm crystal drifts at most 86,400 × 20 ÷ 1,000,000 ≈ 1.7 sec
   options={["About 5 seconds", "About 9 minutes", "About 52 seconds"]}
   answer={2}
   explain="30 days = 2,592,000 seconds; times twenty parts per million, that's about 52 seconds."
+  hints={["The lesson worked out up to about 1.7 s per day; a month has 30 days, so 5 s is far too little.", "ppm means parts per million; 9 minutes is roughly ten times too much.", ""]}
 />
 
 ## Summary

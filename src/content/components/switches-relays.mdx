@@ -48,6 +48,7 @@ import { RelayDriverFigure } from "@/widgets/components/RelayDriverFigure"
   options={["一根公共的地线", "一只限流电阻", "磁力带动的机械动作"]}
   answer={2}
   explain="线圈产生磁力吸动衔铁，衔铁带动触点。两侧没有导线相连，所以低压控制电路和高压负载是隔离的。"
+  hints={["两侧要是有导线相连，就谈不上电气隔离了。线圈通电后产生的是什么？", "电阻也导电，接上就把两侧连通了。想想衔铁为什么会动。", ""]}
 />
 
 ## 保护元件各防什么
@@ -84,6 +85,7 @@ import { RelayDriverFigure } from "@/widgets/components/RelayDriverFigure"
   options={["保险丝，串在线上", "ESD 管，并在线和地之间", "压敏电阻，串在线上"]}
   answer={1}
   explain="静电是瞬间过压。防过压的元件并联：平时不导通，电压一超过阈值就把尖峰导到地。"
+  hints={["保险丝防的是过流。静电是电流太大，还是瞬间电压太高？", "", "压敏电阻是给市电防浪涌的。再核对一下：防过压的元件该怎么接？"]}
 />
 
 <Quiz
@@ -91,6 +93,7 @@ import { RelayDriverFigure } from "@/widgets/components/RelayDriverFigure"
   options={["找出过流的原因，排除后换同规格的", "换成 10 A 的，就不会再烧", "用一段铜丝接上"]}
   answer={0}
   explain="保险丝烧断说明电流确实超了。换大的或短接，下一次出事的就是导线和电源。"
+  hints={["", "换大保险丝不会让过流的原因消失，只是不再拦住它。", "铜丝等于没装保险丝，下次过流时最先发烫起火的是导线。"]}
 />
 
 ## 小结

@@ -46,6 +46,7 @@ An antenna is passive: gain isn't amplification but **concentration**, squeezing
   options={["It goes up 4 times", "It goes down, because the antenna is longer and loses more", "It stays the same, just more concentrated in some directions"]}
   answer={2}
   explain="An antenna doesn't amplify power. 6 dB more gain means the same power is squeezed into a narrower beam: the strongest direction is 4 times stronger, and other directions get weaker to match."
+  hints={["6 dB is indeed 4 times, but that's in the strongest direction; an antenna is passive and can't create power.", "Gain isn't about loss; dBi compares the strongest direction with radiating evenly, so it's about where the power goes.", ""]}
 />
 
 ## Polarization, impedance and bandwidth
@@ -88,6 +89,7 @@ Modules like the ESP32-WROOM and the nRF52 series come with the chip, matching a
   options={["Fill it with ground copper to shield interference", "No copper pours and no traces on any layer", "Run power lines there to save space"]}
   answer={1}
   explain="Copper under the antenna shorts out its field: the resonant frequency drifts off and the efficiency plunges. Every layer in the keep-out area has to be cleared."
+  hints={["Ground copper helps elsewhere, but under the antenna it shorts out the field; recall the keep-out rule.", "", "Power traces are copper too; under the radiating section they detune the antenna just as a ground pour would."]}
 />
 
 ## Summary

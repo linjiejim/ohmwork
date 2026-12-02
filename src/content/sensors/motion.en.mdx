@@ -40,6 +40,7 @@ $\omega$ is the gyroscope reading, $\Delta t$ is the sampling interval, and $\th
   options={["It's very accurate; the direction of gravity doesn't change", "When the motors vibrate or the scooter speeds up, the angle jumps around", "The angle slowly drifts away over time"]}
   answer={1}
   explain="The accelerometer treats vibration and speeding up or slowing down as part of gravity. Slowly drifting away is the gyroscope integral's problem, which is why the two are fused."
+  hints={["Gravity doesn't change, but the accelerometer feels more than gravity; think about what it reads when the scooter jolts or speeds up.", "", "Slow drift comes from integrating errors over time; the accelerometer doesn't integrate, so its trouble is short-term."]}
 />
 
 ## Magnetometers and IMUs
@@ -86,6 +87,7 @@ An incremental encoder only knows “how far it has turned since power-up”. It
   options={["2400", "600", "1200"]}
   answer={0}
   explain="A and B each have a rising and a falling edge, so there are 4 edges per cycle: 600 × 4 = 2400, and each count is 0.15°."
+  hints={["", "600 is just the line count, one edge per cycle; ×4 decoding counts more than that.", "1200 is what ×2 decoding gives, only half the edges; count how many edges A and B have per cycle together."]}
 />
 
 ## Summary

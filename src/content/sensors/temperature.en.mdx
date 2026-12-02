@@ -54,6 +54,7 @@ With the NTC to the supply and the fixed resistor to ground, the voltage rises a
   options={["100 kΩ", "1 kΩ", "10 kΩ"]}
   answer={1}
   explain="Choose a fixed resistor near the NTC's resistance at the temperature being measured; that's where the curve is steepest. The cost is a larger current and more noticeable self-heating."
+  hints={["100 kΩ is about a hundred times the NTC's resistance here, so the divider sits on a flat end of the curve.", "", "10 kΩ is the NTC's resistance at 25 °C, right for room temperature; this water is much hotter."]}
 />
 
 <Warn title="Self-heating">
@@ -90,6 +91,7 @@ A **PT100** is a resistor made of platinum: exactly 100 Ω at 0 °C, changing by
   options={["Type K thermocouple", "DS18B20", "NTC thermistor"]}
   answer={0}
   explain="The DS18B20 goes up to 125 °C, and an ordinary NTC can't reach 250 °C either. A thermocouple can measure over a thousand degrees, and with a MAX31855 you read the temperature directly."
+  hints={["", "The DS18B20 tops out at 125 °C; a 250 °C oven is beyond its range.", "An NTC is the cheapest, but common ones only go to about 125 °C, well short of 250 °C."]}
 />
 
 ## Summary

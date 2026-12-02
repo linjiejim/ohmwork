@@ -36,6 +36,7 @@ In the simulation, bigger is always better, because the model treats the capacit
   options={["10 times larger", "No change", "One tenth as large"]}
   answer={2}
   explain="The same charge comes from 10 times the capacitance, so the voltage drops only a tenth as much. That assumes the capacitor's parasitic inductance is small enough too, right at the pin."
+  hints={["C is in the denominator. When the capacitance goes up, does ΔV go up or down?", "I and t stay the same, but C changes. How many times 100 nF is 1 μF? Put that in the denominator.", ""]}
 />
 
 ## Building block catalog
@@ -77,6 +78,7 @@ When a 5 V part talks to a 3.3 V microcontroller, bidirectional signals (such as
   options={["The pull-up on the 3.3 V side disconnects", "The body diode first pulls the 3.3 V side to about 0.7 V, and the gate-source voltage then turns the transistor on", "The gate voltage drops to 0 V"]}
   answer={1}
   explain="The gate is tied to 3.3 V. Once the body diode pulls the source down, the gate-source voltage is close to 2.6 V, so the transistor turns on and pulls the source down to near 0 V as well."
+  hints={["The pull-up stays connected; a resistor doesn't switch itself off. When the 5 V side goes low, which part of the MOSFET conducts first?", "", "In this circuit the gate is tied to 3.3 V and never follows the signal. Which pin's voltage changes instead?"]}
 />
 
 ## Summary

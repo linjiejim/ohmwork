@@ -44,6 +44,7 @@ A remote control uses an infrared LED too, but its light has to cross the whole 
   options={["To save power", "So the receiver can tell it apart from sunlight and lamplight", "Infrared at 38 kHz travels farther"]}
   answer={1}
   explain="Infrared light in the surroundings is constant or changes slowly. The receiver responds only to the 38 kHz component, so it keeps all of that out."
+  hints={["Saving power isn't the point; think about what the receiver's 38 kHz band-pass filter keeps out.", "", "38 kHz is how fast the LED blinks, not the frequency of the light; the infrared itself is unchanged."]}
 />
 
 ## Ultrasonic ranging: the HC-SR04
@@ -94,6 +95,7 @@ A **PIR** (passive infrared) module doesn't emit anything itself. It senses **ch
   options={["About 100 cm", "About 25 cm", "About 50 cm"]}
   answer={2}
   explain="343 m/s × 2.9 ms ≈ 0.99 m is the round trip; divide by 2 for about 50 cm. A shortcut for mental math: the time in microseconds divided by 58 is the distance in centimeters."
+  hints={["343 m/s × 2.9 ms is the round trip the sound travels; you haven't divided by 2 yet.", "That looks like dividing by 2 twice; the Echo width is the round-trip time, so divide once.", ""]}
 />
 
 ## Summary

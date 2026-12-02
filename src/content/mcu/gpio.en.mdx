@@ -50,6 +50,7 @@ Most pins have a pull-up resistor inside that the program can switch on, usually
   options={["0", "1", "Nothing definite: it jumps around"]}
   answer={1}
   explain="The pull-up resistor holds the pin high, so it reads 1. Pressing the button connects the pin to ground and it reads 0. This wiring is “pressed reads 0”."
+  hints={["With the button released, the pin isn't connected to ground; think about which way the pull-up pulls it.", "", "The internal pull-up is on, so the pin isn't floating; it has a default level."]}
 />
 
 ## Buttons bounce
@@ -99,6 +100,7 @@ The same pin can often be switched to another function: ADC input, PWM output, e
   options={["The pin drives a transistor through a resistor, the transistor switches the coil, and a flyback diode goes across the coil", "Connect the pin straight to the relay coil", "Tie three pins together to drive the coil"]}
   answer={0}
   explain="The pin only has 3.3 V and can't supply 40 mA either. Let a transistor or MOSFET switch the 12 V coil, and since the coil is an inductive load, don't forget the flyback diode."
+  hints={["", "A pin gives only 3.3 V and something like 10–20 mA; a 12 V, 40 mA coil is beyond it.", "However many pins you tie together, they still only reach 3.3 V, not the 12 V the coil needs."]}
 />
 
 ## Summary

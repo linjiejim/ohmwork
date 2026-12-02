@@ -23,6 +23,7 @@ The area enclosed by the outgoing and returning paths is the **loop area**. The 
   options={["It jumps straight across the slot", "It detours to the end of the slot and back, and the loop area grows", "It returns through the power trace instead, with no effect"]}
   answer={1}
   explain="High-frequency return current wants to follow the signal trace, but there's no copper in the slot, so it has to go around. The extra loop both radiates and picks up interference."
+  hints={["There's no copper in the slot, so the return current has nothing to flow through there. Which way can it get back instead?", "", "Whatever other route the return current takes has a cost. The farther it runs from the signal trace, what happens to the loop area?"]}
 />
 
 ## Where the decoupling capacitor goes
@@ -55,6 +56,7 @@ Placement comes down to four rules:
   options={["The inductance of that trace is too large, so the supply pin spikes when the current changes suddenly", "Its capacitance is too small", "The capacitor will get hot"]}
   answer={0}
   explain="20 mm is about 20 nH. When the current steps within a few nanoseconds, V = L·ΔI/Δt can reach several tenths of a volt. The problem isn't the capacitance; it's the distance."
+  hints={["", "100 nF is the usual decoupling value; what changed here is the position, not the capacitance. What does a 20 mm trace add?", "A decoupling capacitor only covers brief gulps of current, so it barely warms up. In V = L·ΔI/Δt, which term does distance affect?"]}
 />
 
 ## Place first, route later
@@ -90,7 +92,8 @@ When routing, remember two more things:
   question="A sensor's readings are disturbed by a nearby motor. Which of these cuts the coupling path?"
   options={["Put a flyback diode and a capacitor across the motor", "Average the readings in software", "Route the sensor's signal wires away from the motor wires and switch to shielded cable"]}
   answer={2}
-  explain="The first acts on the source and the third patches things up on the victim's side; only the second deals with the path between them. You can work on any of the three, and the closer to the source, the more effective it usually is."
+  explain="The diode and capacitor act on the source and averaging patches things up on the victim's side; only rerouting and shielding the wires deals with the path between them. You can work on any of the three, and the closer to the source, the more effective it usually is."
+  hints={["This works on the motor itself, which is the source. The coupling path is the stretch between the source and the victim.", "Averaging patches the readings after they've been disturbed, on the victim's side. What lies between the source and the victim?", ""]}
 />
 
 ## Common mistakes

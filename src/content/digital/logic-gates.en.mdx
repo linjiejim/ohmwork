@@ -67,6 +67,7 @@ Dedicated level-shifting circuits are covered in the lesson “Common building b
   options={["The voltage is too high and burns out the 74HC", "Nothing: 3.3 V always counts as high", "The high level isn't high enough, so the 74HC may not read it as 1"]}
   answer={2}
   explain="A 74HC on 5 V needs at least 3.5 V at its input to guarantee a 1; 3.3 V falls in the indeterminate region."
+  hints={["Overvoltage is the risk when 5 V drives a 3.3 V pin; here it runs the other way.", "Look up VIH for a 74HC on 5 V and see whether 3.3 V reaches it.", ""]}
 />
 
 ## The seven logic gates
@@ -112,6 +113,7 @@ It lets AND and OR be converted into each other. That's why NAND gates alone can
   options={["NAND", "NOR", "XOR"]}
   answer={1}
   explain="An OR gate outputs 0 only when both inputs are 0, and a NOR gate inverts that result."
+  hints={["A NAND outputs 0 only when both inputs are 1; the other three cases all give 1.", "", "An XOR outputs 0 when its inputs match, and both being 0 counts as a match."]}
 />
 
 ## Using it in real circuits

@@ -27,6 +27,7 @@ The current range has a very low resistance. Measure a supply voltage with the r
   options={["Set it to current and put both leads across the LED", "Open the LED's branch and put the meter in series across the gap", "Set it to resistance, measure the LED's resistance, then calculate"]}
   answer={1}
   explain="An ammeter goes in series so that all the current being measured flows through it. Across the LED, the current takes a shortcut through the meter and the LED is shorted out."
+  hints={["The current range has very low resistance. Put it across the LED and which way does the current go? Does the LED stay lit?", "", "Resistance has to be measured with the power off, and an LED isn't a fixed resistor: its current isn't proportional to its voltage."]}
 />
 
 ## The oscilloscope
@@ -62,6 +63,7 @@ Don't "float" the scope either, by cutting its ground or running the scope itsel
   options={["A steady square wave", "A flat line", "A waveform that runs left and right and won't hold still"]}
   answer={2}
   explain="The signal only reaches 3.3 V and never crosses 4 V, so no trigger ever comes. In Auto mode the scope gives up waiting and sweeps on its own, each screen starting at a different point, so the waveform runs back and forth; in Normal mode the screen holds the last triggered picture, or stays empty. Set the trigger level between 0 and 3.3 V and it steadies."
+  hints={["The trigger level must sit between the signal's highest and lowest points. Does a 0 to 3.3 V square wave ever reach 4 V?", "The signal is still switching between 0 and 3.3 V. When Auto mode gets no trigger, does it stop drawing or sweep on its own?", ""]}
 />
 
 ## Logic analyzers and bench supplies

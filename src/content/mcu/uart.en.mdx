@@ -59,6 +59,7 @@ That's the theoretical limit for the two sides' errors combined. In practice, le
   options={["About 83 ms", "About 10 ms", "About 104 ms"]}
   answer={2}
   explain="Each byte with its start and stop bits is 10 bits, so 100 bytes are 1000 bits, and 1000 ÷ 9600 ≈ 104 ms."
+  hints={["83 ms counts only the 8 data bits; each byte also has a start bit and a stop bit.", "10 ms is about one bit time per byte; first count how many bits one byte takes on the line.", ""]}
 />
 
 ## Levels: TTL, RS-232 and USB
@@ -89,6 +90,7 @@ RS-232 voltages are both positive and negative, can reach more than ten volts, a
   options={["The value of the pull-up resistors", "Whether the two baud rates match", "Whether the cable is too long"]}
   answer={1}
   explain="Garbage means every bit is being sampled in the wrong place, and the most common cause is mismatched baud rates. Only when no data arrives at all should you check whether TX and RX are swapped and whether the grounds are shared."
+  hints={["A UART's TX drives high and low by itself, no pull-up needed; garbage means data arrives but is sampled in the wrong places.", "", "Debug cables are usually short, and a long cable causes occasional errors, not garbage on every character."]}
 />
 
 ## Summary

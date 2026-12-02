@@ -28,6 +28,7 @@ The method is the same as in the Uno lesson: predict first for each block, then 
   options={["0 Ω resistors, the same as a direct connection", "1 kΩ resistors, like on the Uno", "A level-shifter chip"]}
   answer={0}
   explain="0 Ω. The CP2102N and the ESP32 both run at 3.3 V, so there's no level to shift; the 0 Ω resistors just leave a spot where the link can be broken. So an external serial device on these pins fights the CP2102N directly for the two lines."
+  hints={["", "On the Uno, the 1 kΩ lets an external device win over the 16U2. Check the values marked on R17 and R18 in the schematic.", "A level shifter is only needed when the two sides run at different voltages. What does the CP2102N run from, and the ESP32?"]}
 />
 
 <Esp32UsbWalk />
@@ -43,6 +44,7 @@ Look in the “Micro USB 5V&USB-UART” frame at the bottom left of the original
   options={["It resets once", "Nothing happens", "It enters download mode"]}
   answer={1}
   explain="Nothing happens. The two transistors are cross-coupled: with both lines equally low, neither base is above its emitter, so neither conducts, and EN and IO0 stay where they are."
+  hints={["Q1's base is on DTR and its emitter on RTS. With both lines at 0 V, is this NPN's base any higher than its emitter?", "", "Download mode takes two steps: EN low first, then IO0 low before EN comes back up. If both lines change together, is there any order?"]}
 />
 
 <Esp32AutoWalk />
@@ -73,6 +75,7 @@ The bottom-left corner of the same frame, zone 5B: Q1 and Q2 (SS8050) and R21, R
   options={["A few milliseconds later", "Yes, immediately", "After about a second"]}
   answer={0}
   explain="A few milliseconds later. Once you let go, EN charges 0.2 μF through 10 kΩ, and the chip leaves reset only when EN passes 75% of 3.3 V, after about 2.8 ms."
+  hints={["", "Besides the pull-up, EN has capacitors on it. Charging them takes time, so EN doesn't jump high the moment you let go.", "Estimate the RC: 10 kΩ with a few tenths of a microfarad. Is that time constant milliseconds or seconds?"]}
 />
 
 <Esp32EnWalk />
@@ -102,6 +105,7 @@ R11 and C9 are at the bottom left of the “ESP32 Module” frame (zone 3C), nex
   options={["No effect", "IO12 burns out", "The board won't boot, and you can't upload to it either"]}
   answer={2}
   explain="It won't boot. IO12 is a strapping pin: if the chip reads it high at boot, it sets the flash voltage to 1.8 V, and the WROOM-32E's flash needs 3.3 V."
+  hints={["IO12 has an on-chip pull-down, so the chip wants it low at boot. What does an external pull-up turn it into?", "A pull-up only supplies a small current, not enough to hurt the pin. At boot, IO12's level sets the voltage of what inside the module?", ""]}
 />
 
 <Esp32BootWalk />
@@ -127,6 +131,7 @@ The BOOT button SW1 and C15 are in the left half of the “SWITCH BUTTON” fram
   options={["It's on", "It's off", "It glows faintly"]}
   answer={1}
   explain="It's off. The red LED hangs off the 5 V section (EXT_5V), and the 3V3 pin is after the regulator, so its power can't reach the LED."
+  hints={["A power LED only sees the segment it hangs on, not every live rail. Is the red LED on the regulator's input side or output side?", "", "Even a faint glow needs current through the LED. The 3V3 pin is after the regulator; power would have to flow back through it."]}
 />
 
 <Esp32PowerWalk />
@@ -146,6 +151,7 @@ The “Power Supply” frame at the top left (zones 4D–5D): the red LED D1, R2
   options={["There must be no copper under the antenna", "For cooling", "To make the header spacing line up"]}
   answer={0}
   explain="For the antenna. That end is a PCB antenna; copper under it detunes it, and the Wi-Fi range gets shorter."
+  hints={["", "The part that sticks out is outside the metal can, and the chip is under the can. What's drawn in that top section?", "The headers run along the long sides, so the module's top end doesn't affect them. Look at the shape of the copper up there."]}
 />
 
 <Esp32ModuleWalk />
@@ -173,6 +179,7 @@ Two rows of 19 pins each: J2 and J3 on the original, in the “Connector” fram
   options={["Yes, every GPIO has a pull-up", "Yes, but only with the pull-down", "No: IO34–IO39 have no on-chip pull-up, so you need an external one"]}
   answer={2}
   explain="No. IO34–IO39 are input only and have no on-chip pull-up or pull-down. To connect a button, add your own pull-up resistor, such as 10 kΩ to 3.3 V; see [Microcontrollers and GPIO](/learn/mcu/gpio)."
+  hints={["Not every pin is the same. IO34–IO39 get a special note in the header table; take another look.", "A pull-down would still rely on an on-chip resistor. Do these input-only pins have on-chip pull-ups or pull-downs at all?", ""]}
 />
 
 ## Change something
@@ -182,6 +189,7 @@ Two rows of 19 pins each: J2 and J3 on the original, in the “Connector” fram
   options={["You can't: IO0 is a dedicated pin", "You can, but don't hold it down at power-up or reset", "You have to remove the BOOT button first"]}
   answer={1}
   explain="You can; the BOOT button on the board is exactly that kind of button. But if it's held down the moment the chip leaves reset, IO0 is low and the chip goes into download mode, which looks as if “the program didn't run”."
+  hints={["Strapping pins are read only at the moment reset ends; after that they're ordinary GPIO. Which pin is the board's own BOOT button on?", "", "The BOOT button just connects IO0 to ground, the same thing your button would do. Would two buttons in parallel conflict?"]}
 />
 
 ## Summary

@@ -59,6 +59,7 @@ The 2.54 mm pitch of pin headers is 100 mil; an 0603 is about 0.06 inch long and
   options={["0.5 mm", "5 mm", "1.27 mm"]}
   answer={2}
   explain="50 mil × 0.0254 mm = 1.27 mm, exactly the SOIC pitch, and half the 2.54 mm pin-header pitch."
+  hints={["A mil is a thousandth of an inch, not a hundredth of a millimeter. Multiply by 0.0254 mm per mil again.", "Check against the pin-header pitch: 2.54 mm is 100 mil. Is 50 mil more or less than that?", ""]}
 />
 
 ## How wide should a trace be
@@ -100,6 +101,7 @@ These are only orders of magnitude. Before ordering, go by the capabilities the 
   options={["It must be wider, because an inner layer sheds heat poorly", "It can be narrower, since the board material protects it", "No change"]}
   answer={0}
   explain="On an inner layer k drops from 0.048 to 0.024. For the same 1 A and 10°C rise, an outer layer needs about 0.3 mm and an inner layer about 0.78 mm."
+  hints={["", "The board material around the trace blocks more than knocks; it also traps heat. What does that do to the temperature rise?", "The formula uses a different k for inner and outer layers. Check the inner k and see how the area A changes."]}
 />
 
 ## Files for the fab

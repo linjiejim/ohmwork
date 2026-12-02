@@ -55,6 +55,7 @@ Switch the signal to a continuous sine wave: the incident and reflected waves ad
   options={["The pulse reflects back unchanged (in phase)", "The pulse radiates out of the end and disappears", "The pulse reflects back inverted"]}
   answer={0}
   explain="An open circuit has Γ = +1: the current has nowhere to go, and the pulse bounces back in phase at full size. It's a short circuit that inverts it."
+  hints={["", "A coaxial cable keeps its fields inside the shield, so an open end barely radiates; work out Γ for an open circuit.", "An inverted reflection is what a short gives; an open has infinite load impedance, so check the sign of Γ."]}
 />
 
 ## Numbers that measure a match
@@ -106,6 +107,7 @@ Wi-Fi routers and many modules use reverse-polarity RP-SMA, where the pin and so
   options={["About 2%", "About 50%", "About 11%"]}
   answer={2}
   explain="VSWR 2.0 corresponds to |Γ| = 1/3, so the reflected power is (1/3)² ≈ 11%, and the return loss is 9.5 dB."
+  hints={["A VSWR of 1.5 already reflects about 4%; 2.0 reflects more.", "A VSWR of 2.0 doesn't mean half comes back; find |Γ| from the formula, then square it for power.", ""]}
 />
 
 ## Summary

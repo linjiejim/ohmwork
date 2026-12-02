@@ -30,6 +30,7 @@ The Uno has two power inputs: the USB port and the DC jack. What happens when bo
   options={["USB", "The 9 V adapter", "Both together"]}
   answer={1}
   explain="The adapter. Read on: a comparator on the board watches the voltage on the adapter side and, when it's high enough, disconnects the USB side."
+  hints={["USB reaches +5V only through the switch T1, and a comparator controls T1. Which supply is it watching?", "", "Two supplies tied straight together would push current into each other, so the USB path has a switch in it. When would it open?"]}
 />
 
 <UnoPowerWalk />
@@ -49,6 +50,7 @@ Find these on the official schematic (one A3 page): the DC jack, D1 and U1 in zo
   options={["Hard to say; it may glow faintly", "It's always off", "It's always on"]}
   answer={0}
   explain="Hard to say. When D13 isn't set as an output it floats, and the L LED sits behind an op-amp follower, so when the input drifts, the output drifts with it."
+  hints={["", "An unconfigured pin is an input and doesn't drive low. Is there a pull-down on D13? What sits in front of the L LED?", "To be on for sure, something must hold D13 high. Untouched by the program it's just an input; what's pulling it up?"]}
 />
 
 <UnoLedWalk />
@@ -60,6 +62,7 @@ Find these on the official schematic (one A3 page): the DC jack, D1 and U1 in zo
   options={["No effect", "It will damage the computer's USB port", "It will most likely fail"]}
   answer={2}
   explain="It will most likely fail. D0 is also the line the USB-to-serial chip sends data in on, and that chip sits behind a 1 kΩ resistor, so it can't win against a GPS module driving D0 directly."
+  hints={["D0 isn't just a header pin; the USB-to-serial chip sends its data on that same line. What happens when two transmitters drive one wire?", "D0 reaches the computer only through the 16U2 and a 1 kΩ resistor, so the current stays small. Does the hardware suffer, or the data?", ""]}
 />
 
 <UnoSerialWalk />
@@ -75,6 +78,7 @@ The 16U2 (designator U3) is in zones 3C–4E, and its crystal Y1 in zone 2D; the
   options={["It keeps running", "It starts over from the beginning", "It freezes"]}
   answer={1}
   explain="It starts over. When the computer opens the serial port, DTR falls and the 328P gets reset once. That's so you don't have to press the reset button to upload a program; the price is that the program restarts every time you open the serial monitor."
+  hints={["Opening the port makes the computer toggle the DTR control line. On the Uno, which 328P pin does DTR reach through a capacitor?", "", "Staying stopped would need something holding it there. Opening the port drops DTR just once, through a capacitor, and a capacitor passes only changes."]}
 />
 
 <UnoResetWalk />
@@ -108,6 +112,7 @@ Each I/O pin can supply 20 mA at most, and must never exceed 40 mA; see [Microco
   options={["They're the same lines, brought out again in another spot", "They're a second I²C bus", "They're only for 3.3 V shields"]}
   answer={0}
   explain="The same lines. On the schematic they carry the same net names, so on the board they're connected: if you use A4 and A5 as analog inputs, you can't use I²C as well."
+  hints={["", "The 328P has only one hardware I²C. Compare the net names on these two pins with those on A4 and A5.", "SDA and SCL don't depend on the shield's voltage, and the Uno's IOREF is 5 V anyway. Which chip pins do they come from?"]}
 />
 
 ## Change something
@@ -119,6 +124,7 @@ The best test of understanding a board is to imagine what a change would do.
   options={["Yes, VIN takes any voltage", "Yes, the comparator switches to the battery automatically", "No: VIN feeds a 5 V linear regulator, and 3.7 V isn't enough for it to make 5 V"]}
   answer={2}
   explain="No. U1 needs its input at least about 1 V above its output to regulate; put 3.7 V in and +5V gets less than 3 V, at which the 328P won't run reliably at 16 MHz. Either boost it to 5 V first with a boost module and connect that to the 5V pin, or use a 3.3 V board instead, such as the Raspberry Pi Pico in the next lesson, whose buck-boost supply works from anything between 1.8 and 5.5 V."
+  hints={["Behind VIN is U1, a 5 V linear regulator. How much higher than its output does a linear regulator's input need to be?", "The comparator only decides whether USB is cut off, and it trips when VIN passes 6.6 V. Does 3.7 V come anywhere near that?", ""]}
 />
 
 ## Summary

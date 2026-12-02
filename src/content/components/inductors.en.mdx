@@ -66,6 +66,7 @@ Whenever a transistor or MOSFET drives a relay, motor or solenoid valve, put a f
   options={["5 ms, 120 mA", "0.5 ms, 120 mA", "0.5 ms, 240 mA"]}
   answer={1}
   explain="τ = L ÷ R = 0.05 ÷ 100 = 0.5 ms. In steady state the inductor acts like a wire, so I = 12 V ÷ 100 Ω = 120 mA."
+  hints={["τ = L / R. Convert 50 mH to henries before dividing by 100 Ω.", "", "240 mA is 12 ÷ 50, using the inductance figure. At steady state only the winding resistance limits the current."]}
 />
 
 <Quiz
@@ -73,6 +74,7 @@ Whenever a transistor or MOSFET drives a relay, motor or solenoid valve, put a f
   options={["The coil current can't change instantly, so the coil induces a high voltage to keep it flowing", "The supply puts out a higher voltage at the instant it's disconnected", "The coil's resistance suddenly goes up"]}
   answer={0}
   explain="V = L·ΔI/Δt: the current is cut off in a very short time, so the rate of change is huge and the coil induces a very high voltage."
+  hints={["", "The supply stays at its voltage and can't produce more when the switch opens. Think about what's stored in the coil's magnetic field.", "The winding resistance belongs to the wire and doesn't change. What changes is the current; think of V = L·ΔI/Δt."]}
 />
 
 ## Common inductors

@@ -43,6 +43,7 @@ If four wires meet at one point with a dot, you can't tell on a smudged print wh
   options={["Connected", "It depends on the wire colors", "Not connected"]}
   answer={2}
   explain="A crossing with no dot is just one wire passing over the other. For wires that cross to be connected there must be a dot, and a well-drawn schematic splits the junction into two Ts as well."
+  hints={["To show a connection at a crossing, the drawing needs one extra mark. Is it there at this crossing?", "Wire color is just the software's display style and carries no electrical meaning. Look at the mark at the crossing instead.", ""]}
 />
 
 ## Read by functional block
@@ -69,6 +70,7 @@ Step through it, and the drawing turns into five or six blocks you recognize. Ea
   options={["No, there's no wire on the drawing", "Yes, both carry an SDA label with the same name", "You'd have to check the PCB"]}
   answer={1}
   explain="Net labels with the same name are connected. The pin name (PC1) says which pin of the chip it is; the net name (SDA) says what the wire is for."
+  hints={["A connection on a schematic doesn't need a drawn wire. Recall the net label section: what do labels with the same name mean?", "", "The schematic defines the connections, and the PCB is routed from it. Look at the name each of these pins carries on the drawing."]}
 />
 
 ## Drawing conventions

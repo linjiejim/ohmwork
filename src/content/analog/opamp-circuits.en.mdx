@@ -38,6 +38,7 @@ In the schematic, inverting and non-inverting just swap where the “signal” a
   options={["+3 V", "−3 V", "+3.3 V"]}
   answer={1}
   explain="Gain = −Rf / Rin = −10, so the output = −10 × 0.3 V = −3 V. +3.3 V is what the non-inverting circuit would give (gain 11)."
+  hints={["An inverting amplifier's gain has a minus sign; with a positive input, which way does the output go?", "", "1 + Rf / Rin is the non-inverting gain; here the signal goes into the inverting input."]}
 />
 
 ## Summing and difference amplifiers
@@ -96,6 +97,7 @@ Three more parameters to glance at when choosing a part:
   options={["100 kHz", "90 MHz", "3 MHz"]}
   answer={0}
   explain="Bandwidth ≈ GBW ÷ gain = 3 MHz ÷ 30 = 100 kHz."
+  hints={["", "Gain and bandwidth trade off with a fixed product; more gain means less bandwidth, so don't multiply them.", "3 MHz is the bandwidth at a gain of 1; at a gain of 30 it gets narrower."]}
 />
 
 <Tip title="Choosing resistor values">

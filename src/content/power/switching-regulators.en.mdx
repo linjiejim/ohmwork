@@ -53,6 +53,7 @@ Three things worth trying on the bench:
   options={["48%", "21%", "79%"]}
   answer={1}
   explain="D = Vout ÷ Vin = 5 ÷ 24 ≈ 0.21."
+  hints={["At 48% the output would be about 11.5 V; a buck's output is the duty cycle times the input.", "", "79% is 1 − 5 / 24, the fraction of time the switch is off; the duty cycle counts the on time."]}
 />
 
 ## Boost: stepping up
@@ -79,6 +80,7 @@ When the input may be either above or below the output (a lithium cell at 3.0–
   options={["12.5 V", "8 V", "3 V"]}
   answer={0}
   explain="Vout = Vin ÷ (1 − D) = 5 V ÷ 0.4 = 12.5 V."
+  hints={["", "8 V is 5 V × 1.6, which treats 1 / (1 − D) as 1 + D.", "3 V is D × Vin, the buck formula; a boost's output is higher than its input."]}
 />
 
 ## Using it in real circuits

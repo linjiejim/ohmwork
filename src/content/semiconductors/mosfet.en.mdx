@@ -51,6 +51,7 @@ The channel current follows the textbook square law, in series with a small fixe
   options={["No, at 3.3 V it may be only half on and get very hot", "Yes, 3.3 V is already above the 2 V threshold", "Yes, the on-resistance will just be twice as high"]}
   answer={0}
   explain="The threshold only means it's just starting to conduct, and this part's threshold could be as high as 4 V. Its on-resistance is guaranteed only at 10 V. To drive from 3.3 V directly, pick a logic-level MOSFET whose datasheet gives Rds(on) at Vgs = 2.5 V."
+  hints={["", "The threshold is only where conduction begins, and this part's threshold could be as high as 4 V.", "The datasheet guarantees Rds(on) only at 10 V; at 3.3 V it may not even turn fully on."]}
 />
 
 ## N-channel low side, P-channel high side
@@ -105,7 +106,8 @@ The gate's insulation is very thin. A gate-source voltage beyond the datasheet m
   question="At the moment the microcontroller resets, a motor controlled by a MOSFET sometimes turns briefly by itself. What's most likely missing?"
   options={["A flyback diode", "A gate series resistor", "A gate pull-down resistor"]}
   answer={2}
-  explain="During reset the pin floats and the gate voltage is undefined, so stray charge can turn the MOSFET on. A 10 kΩ pull-down from gate to source keeps the gate at 0 V during that time."
+  explain="During reset the pin floats and the gate voltage is uncertain, so stray charge can turn the MOSFET on. A 10 kΩ pull-down from gate to source keeps the gate at 0 V during that time."
+  hints={["A flyback diode deals with the inductive spike at turn-off; it can't stop the MOSFET turning itself on.", "The series resistor limits the charging current while switching; it can't hold a floating gate at 0 V.", ""]}
 />
 
 ## Summary

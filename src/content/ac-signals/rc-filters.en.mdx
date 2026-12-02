@@ -38,6 +38,7 @@ The top graph in the lab is called a **Bode plot**: frequency on the horizontal 
   options={["1.6 kHz", "160 Hz", "16 kHz"]}
   answer={0}
   explain="fc = 1 / (2π × 10 kΩ × 10 nF) = 1 / (2π × 0.1 ms) ≈ 1.6 kHz."
+  hints={["", "160 Hz goes with RC = 1 ms. Redo 10 kΩ × 10 nF in seconds, remembering nF is 10⁻⁹ F.", "In the lesson, 1.5 kΩ with 100 nF cuts off near 1 kHz. Is this RC an order of magnitude smaller than that?"]}
 />
 
 ## Roll-off: −20 dB per decade
@@ -77,6 +78,7 @@ Keep the signal you want below 1/5 of $f_c$, and the interference you want to re
   options={["0.707 times", "1/10", "1/100"]}
   answer={1}
   explain="Past the cutoff frequency it falls by 20 dB per decade, which means the amplitude shrinks to 1/10."
+  hints={["0.707 holds only at the cutoff frequency. Above it, the output keeps falling.", "", "1/100 is −40 dB. How much does a first-order low-pass attenuate at 10 times its cutoff?"]}
 />
 
 ## Summary

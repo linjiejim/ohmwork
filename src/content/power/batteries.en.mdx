@@ -64,6 +64,7 @@ A CR2032's internal resistance is over ten ohms, or even higher. A wireless modu
   options={["0.5 A, 4 hours", "2 A, 1 hour", "1 A, 2 hours"]}
   answer={2}
   explain="0.5C is half the capacity figure: 2000 mA × 0.5 = 1 A, and 2000 mAh ÷ 1 A = 2 hours."
+  hints={["0.5C isn't 0.5 A; the C-rate is a multiple of the capacity, so multiply it by 2000 mA.", "2 A for one hour is 1C; at 0.5C the current is smaller.", ""]}
 />
 
 ## Series and parallel
@@ -90,6 +91,7 @@ The constant-current phase charges fast, and most of the charge goes in during i
   options={["The constant-current phase is over and constant voltage takes over; you still have to wait for the current to fall", "It's full, you can unplug it", "The battery is overcharged"]}
   answer={0}
   explain="Reaching 4.2 V only ends the constant-current phase. After that the voltage stays at 4.2 V, and the battery is full only when the current has fallen to about a tenth of the set value."
+  hints={["", "4.2 V only means the voltage has topped out; with CC/CV, full is judged by how far the current has fallen.", "Overcharging means going above 4.2 V; reaching 4.2 V is exactly what the charger is meant to hold."]}
 />
 
 <Warn title="Lithium battery safety">

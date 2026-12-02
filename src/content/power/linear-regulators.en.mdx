@@ -64,6 +64,7 @@ The bench starts out as this example. Drag the input down to 5 V and the heat dr
   options={["1 W", "1.8 W", "0.8 W"]}
   answer={2}
   explain="(9 − 5) V × 0.2 A = 0.8 W. The load gets 5 V × 0.2 A = 1 W, and the input supplies 1.8 W in total."
+  hints={["1 W is what the load gets, 5 V × 0.2 A; the regulator's heat depends on the voltage across itself.", "1.8 W is the total drawn from the input, which includes the part delivered to the load.", ""]}
 />
 
 <Quiz
@@ -71,6 +72,7 @@ The bench starts out as this example. Drag the input down to 5 V and the heat dr
   options={["An LDO with a dropout around 0.2 V", "7805", "AMS1117-3.3 (dropout about 1.1 V)"]}
   answer={0}
   explain="The input must be above “output + dropout”. With a dropout of about 1.1 V the AMS1117 needs more than 4.4 V, which even a full battery can't guarantee; an LDO with a 0.2 V dropout needs only 3.5 V."
+  hints={["", "A 7805 puts out 5 V, higher than the battery itself; a linear regulator can only step down.", "Add the 1.1 V dropout to 3.3 V and compare that with a full cell's 4.2 V."]}
 />
 
 ## Using it in real circuits

@@ -45,6 +45,7 @@ That matches the bench's starting reading. The diode's own heating is $P = V_f \
   options={["3.3 mA", "0.7 mA", "2.6 mA"]}
   answer={2}
   explain="Subtract the diode's 0.7 V first: 2.6 V is left across the resistor, so the current is 2.6 V ÷ 1 kΩ = 2.6 mA."
+  hints={["That puts the whole 3.3 V across the resistor; a conducting diode keeps part of the voltage for itself.", "0.7 V is the drop across the diode, not the resistor; the resistor gets whatever is left.", ""]}
 />
 
 <Warn title="Never put a diode straight across a supply in the forward direction">
@@ -91,6 +92,7 @@ Set the meter to diode mode, put the red probe on the anode and the black probe 
   options={["About 4.7 V, from USB", "About 3.4 V, from the battery", "About 8.1 V, the two added together"]}
   answer={0}
   explain="The USB side lifts the shared node to 5 − 0.3 = 4.7 V, higher than the battery's 3.7 V, so the battery's diode is reverse-biased and off. Unplug USB and the battery takes over automatically, giving about 3.4 V."
+  hints={["", "The shared node is pulled up by the higher source; compare the two after each loses 0.3 V.", "The two sources meet in parallel at the shared node, not in series, so their voltages don't add."]}
 />
 
 ## Summary
