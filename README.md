@@ -36,6 +36,14 @@
   <img alt="Ohmwork 首页：左边侧栏按阶段列出全部章节和学习进度，右边是标语和欧姆定律实验台" src="docs/images/home-zh-light.png">
 </picture>
 
+## 更多课程
+
+同一系列的其他交互式课程：
+
+- **[Turnery](https://turnery.linjiejim.com/learn)** · 工业建模：讲概念、不绑定软件的 3D 工业建模课，每个概念配一个能亲手操作的 3D 场景，真实零件按特征树一步步重建。
+- **[Headroom](https://headroom.linjiejim.com)** · 系统设计：用能拖、能调、数值真算的小模型，讲排队、缓存、重试、复制、分片。
+- **Descent** · AI 原理：从梯度下降讲到大模型和 Agent，亲手训练一个小语言模型，再把它拆开看。（在做）
+
 ## 本地运行
 
 ```bash

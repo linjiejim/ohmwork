@@ -36,6 +36,14 @@ Five stages, 13 chapters, 57 lessons. Each chapter name opens it:
   <img alt="The Ohmwork home page: the sidebar lists every chapter by stage with your progress; on the right, the headline and the Ohm's law bench" src="docs/images/home-en-light.png">
 </picture>
 
+## More courses
+
+Other interactive courses in the same series:
+
+- **[Turnery](https://turnery.linjiejim.com/en/learn)** · CAD modeling: modeling ideas that work in any software. Every concept comes with a 3D scene to try, and real parts are rebuilt step by step from their feature trees.
+- **[Headroom](https://headroom.linjiejim.com)** · System design (Chinese for now): small models you can drag and tune, the numbers really computed, for queues, caches, retries, replication and sharding.
+- **Descent** · How AI works: from gradient descent to large models and agents. Train a small language model yourself, then take it apart. (In the works)
+
 ## Run it
 
 ```bash
