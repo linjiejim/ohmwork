@@ -118,7 +118,7 @@ When reading an FFT, remember two things: the highest frequency you can see is h
 
 ## Summary
 
-- The same signal can be viewed in the time domain (voltage against time) or in the frequency domain (amplitude against frequency). A spectrum describes a signal and a Bode plot describes a circuit: output amplitude is input amplitude times the gain at that frequency, and drawing the waveform also takes the phase shifts.
+- The same signal can be viewed in the time domain (voltage against time) or in the frequency domain (amplitude against frequency). A spectrum describes a signal and a Bode plot describes a circuit. For a linear circuit like the RC filter, output amplitude is input amplitude times the gain at that frequency, and drawing the waveform also takes the phase shifts.
 - A periodic waveform is a fundamental plus harmonics. A square wave has only odd harmonics, falling off as $1/n$.
 - The steeper the edge, the more high-frequency content: equivalent bandwidth $BW \approx 0.35 / t_r$. That matters for whether the bandwidth is enough, and for EMC.
 - Decibels are the logarithm of a ratio: $10\lg$ for power ratios, $20\lg$ for voltage ratios. +6 dB doubles the voltage, +20 dB multiplies it by 10.
