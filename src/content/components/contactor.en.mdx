@@ -1,0 +1,65 @@
+import { ContactorLab } from "@/widgets/components/ContactorLab"
+
+In the [relay lab](/learn/components/switches-relays), the lamp on the normally open contact went out as soon as you let go. A conveyor also starts with a pushbutton. Why does its motor keep running when you release Start? Look for another path to the coil after the button opens.
+
+## Why does KM appear in several places?
+
+A **contactor** uses a coil's magnetic pull to move contacts, just like a relay. It often switches a load such as a motor. KM identifies one contactor in this diagram. Its parts appear in different places because each has a different job.
+
+| Where to look | What to watch |
+| --- | --- |
+| KM coil in the upper loop | The contactor pulls in when the coil gets power and drops out when it loses power. |
+| KM **main contact** in the lower loop | Switches power to motor M. This contact carries the motor current. |
+| KM **auxiliary contact** in the upper loop | Feeds the contactor's state back into the control circuit. You'll see this branch in Seal-in mode. |
+
+Each loop has its own supply. The same mechanism moves both contacts. For example, [Schneider Electric's LC1D09BD contactor](https://www.se.com/uk/en/product/LC1D09BD/) can switch an AC motor while its coil runs on 24 V DC. The wavy line in the lower source stands for alternating current, which periodically reverses direction.
+
+<Warn title="For on-screen use only">
+This simulation uses a virtual 24 V control supply and a 12 V AC load. It shows one main contact and omits protection circuits. The readout shows motor power, with no model of speed or inertia. Never use this diagram to wire mains or real equipment.
+</Warn>
+
+## Release the same button twice
+
+These **pushbuttons** spring back when released. “Normally” describes a button at rest. Start is **normally open** (NO) and closes when pressed. Stop is **normally closed** (NC) and opens when pressed.
+
+Initially, control power is on, both buttons are released and the KM coil is off. When a loop closes, its lines turn thick and blue. Start at the positive terminal of the upper supply on the left and trace a path back to the negative terminal.
+
+1. In **Jog** mode, press Start and release it. Watch the main contact below as Start opens.
+2. Switch to **Seal-in**. Find the new branch below Start. Press Start again and predict which path will still be closed when you let go.
+
+<ContactorLab />
+
+In Jog mode, releasing Start breaks the coil's only path. In Seal-in mode, pressing Start powers the coil and closes both the main contact and the normally open auxiliary contact. Start and the auxiliary contact are [in parallel](/learn/basics/series-parallel) between the two dots.
+
+Release Start. You can still trace a complete loop through **Stop → KM auxiliary contact → KM coil**. The coil keeps itself energized through a contact it operates. That's called seal-in.
+
+<Quiz
+  question="Start has been released and the motor still has power. Which two contacts keep the coil energized?"
+  options={["Start and the main contact", "Stop and the auxiliary contact", "Start and the auxiliary contact"]}
+  answer={1}
+  explain="Start is open. Current goes through the normally closed Stop contact, then through the lower branch around Start to reach the coil."
+  hints={["The main contact is in the lower loop. What does that loop power?", "", "Start opened when you released it. Which contact comes before the path splits?"]}
+/>
+
+## Press Stop or cut control power
+
+With the motor still powered, press Stop. It's in series ahead of the split, so opening it breaks both paths. The coil loses power and the auxiliary contact opens. **Stop takes priority while both buttons are down.** Release Stop first and the motor gets power again because Start is still down.
+
+Seal in the contactor again and release Start. Turn control power off, let KM drop out and restore power. Both Start and the auxiliary contact are open. You have to press Start again. Now repeat with Start held down and Stop released. Watch what changes when power returns.
+
+A moving part can trip a **limit switch**. For example, a cart arriving at a station pushes a roller that moves the contacts. Picture this switch in place of Stop in the diagram. Pushing the roller has the same effect as pressing Stop.
+
+<Quiz
+  question="The cart trips the limit switch, opening its normally closed contact. KM drops out. Start is released. The cart moves back and the switch resets. Will the motor restart on its own?"
+  options={["No, both branches are open", "Yes, the normally closed contact has closed again", "Yes, the auxiliary contact remembers the last start"]}
+  answer={0}
+  explain="Moving back restores only the shared path before the split. Start and the auxiliary contact are still open."
+  hints={["", "Follow the restored path to the split. Which branch can current take?", "The auxiliary contact follows the coil here. What position is it in when KM drops out?"]}
+/>
+
+## Summary
+
+- Read a pushbutton's normal state with the button released and a contactor's with the coil off.
+- The main contact switches the motor. The auxiliary contact feeds the contactor's state back to the control circuit.
+- Jog requires you to hold Start. Seal-in uses a normally open auxiliary contact in parallel with Start.
+- Stop interrupts both paths. In this circuit, once KM drops out and Start is released, restoring power won't restart the motor.

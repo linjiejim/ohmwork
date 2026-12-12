@@ -14,6 +14,8 @@ A **pole** is one independent circuit that a switch controls; a **throw** is one
 | SPDT, single pole double throw | One circuit, one of two positions | Mode select; the charge/discharge switch in the “Capacitors” lesson |
 | DPDT, double pole double throw | Two circuits switched together | Reversing a motor |
 
+A **knife switch** gets its name from its shape. Moving the handle swings a metal blade into or out of a fixed contact. “Double pole” counts the independent circuits that switch together. A toggle switch can have two poles too.
+
 A **tactile button** is an SPST that connects only while pressed and opens when released; the most common is the four-pin 6 mm × 6 mm kind. Two words describe contacts:
 
 - **Normally open** (NO): open at rest, closed when actuated.
@@ -40,6 +42,8 @@ A microcontroller pin can usually supply only 10–20 mA, not enough for a 70 mA
 <Figure caption="The standard relay driver. When the GPIO pin goes high, the transistor turns on and the coil is energized; how a transistor works is left for the “Bipolar transistors (BJT)” lesson.">
 <RelayDriverFigure />
 </Figure>
+
+Imagine the relay in the lab moving a second set of contacts. One set lights an indicator and the other passes the same signal to the [contactor in the next lesson](/learn/components/contactor). An **interposing relay** can pass signals between control circuits and provide extra contacts like this.
 
 A **solid-state relay** (SSR) replaces the coil and contacts with an optocoupler and a semiconductor switch: no moving parts, silent and long-lived, but it drops some voltage when on and gets warm.
 

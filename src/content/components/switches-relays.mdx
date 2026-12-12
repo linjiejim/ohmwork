@@ -14,6 +14,8 @@ import { RelayDriverFigure } from "@/widgets/components/RelayDriverFigure"
 | SPDT 单刀双掷 | 一条电路，两个位置二选一 | 模式选择，「电容器」一课里的充放电开关 |
 | DPDT 双刀双掷 | 两条电路同时切换 | 电机换向 |
 
+**刀开关**的名字来自形状。扳动手柄，金属刀片就插入或离开固定触点。看见「双刀」时，数的是一起切换的独立电路，拨动开关也可以是双刀。
+
 **轻触按键**是按下才接通、松手就断开的单刀单掷，最常见的是 6 mm × 6 mm 的四脚款。描述触点有两个词：
 
 - **常开**（NO）：平时断开，动作时接通。
@@ -40,6 +42,8 @@ import { RelayDriverFigure } from "@/widgets/components/RelayDriverFigure"
 <Figure caption="继电器的标准驱动电路。GPIO 输出高电平，三极管导通，线圈得电；三极管怎么工作，留到「三极管（BJT）」一课。">
 <RelayDriverFigure />
 </Figure>
+
+想象一下，前面实验里的继电器还能带动第二组触点。一组点亮指示灯，另一组把同一个信号传给[下一课的接触器](/learn/components/contactor)。在控制回路之间这样传递信号、扩展触点，就是**中间继电器**的常见用途。
 
 **固态继电器**（SSR）用光耦和半导体开关代替线圈和触点：没有机械动作，无声、寿命长，但导通时有压降、会发热。
 
