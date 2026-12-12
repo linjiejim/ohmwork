@@ -42,7 +42,8 @@ export const STAGES: Stage[] = [
           { slug: "resistors", title: "电阻器", summary: "读色环、认封装、选阻值和功率。", level: "入门", minutes: 10, keywords: ["resistor", "色环", "E24", "0603", "贴片", "上拉"] },
           { slug: "capacitors", title: "电容器", summary: "理解充放电和时间常数，知道去耦电容为什么到处都是。", level: "基础", minutes: 12, keywords: ["capacitor", "RC", "时间常数", "去耦", "电解电容", "MLCC"] },
           { slug: "inductors", title: "电感器", summary: "电流不能突变：电感储能、续流和反向电动势。", level: "基础", minutes: 10, keywords: ["inductor", "RL", "续流二极管", "磁珠", "变压器"] },
-          { slug: "switches-relays", title: "开关、继电器与保护元件", summary: "认识按键、继电器、保险丝和 TVS，知道它们各自防什么。", level: "入门", minutes: 8, keywords: ["switch", "relay", "fuse", "TVS", "按键", "消抖", "自恢复保险丝"] },
+          { slug: "switches-relays", title: "开关、继电器与保护元件", summary: "认识按键、继电器、保险丝和 TVS，知道它们各自防什么。", level: "入门", minutes: 8, keywords: ["switch", "relay", "fuse", "TVS", "按键", "消抖", "自恢复保险丝", "刀开关", "中间继电器", "knife switch", "interposing relay"] },
+          { slug: "contactor", title: "按钮与交流接触器", summary: "松开启动按钮，电机为什么还在转？对比点动和自保持，沿图找出给线圈供电的路。", level: "基础", minutes: 8, keywords: ["自保持", "辅助触点", "主触点", "点动", "自锁", "行程开关", "限位开关", "KM", "contactor", "seal-in", "jog", "limit switch", "auxiliary contact"] },
         ],
       },
       {

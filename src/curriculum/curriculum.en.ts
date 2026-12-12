@@ -40,6 +40,7 @@ export const LESSONS_EN: Record<string, Words & { keywords?: string[] }> = {
   "components/capacitors": { title: "Capacitors", summary: "Charging, discharging and the time constant, and why decoupling capacitors are everywhere." },
   "components/inductors": { title: "Inductors", summary: "Current can't change instantly: stored energy, flyback and back-EMF." },
   "components/switches-relays": { title: "Switches, relays and protection", summary: "Buttons, relays, fuses and TVS diodes, and what each one guards against." },
+  "components/contactor": { title: "Pushbuttons and AC contactors", summary: "Why does the motor keep running after you release Start? Trace the seal-in path." },
   "ac-signals/waveforms": { title: "Waveforms and their parameters", summary: "Amplitude, frequency, phase, RMS and duty cycle." },
   "ac-signals/impedance": { title: "Reactance and impedance", summary: "Capacitors and inductors resist different frequencies differently." },
   "ac-signals/rc-filters": { title: "RC filters", summary: "Keep the frequencies you want with one resistor and one capacitor." },

@@ -3,7 +3,7 @@
   <img alt="Ohmwork: nudge it, and the circuit makes sense. On the right, the 3D Arduino Uno from the course, which you can turn with a drag" src="docs/images/cover-en-light.png">
 </picture>
 
-An interactive electronics course: every idea comes with a small lab you can drag and tune. 57 lessons, from Ohm's law to radio and PCB design, ending with three real open-source boards taken apart. No sign-up, and it works on a phone.
+An interactive electronics course: every idea comes with a small lab you can drag and tune. 58 lessons, from Ohm's law to radio and PCB design, ending with three real open-source boards taken apart. No sign-up, and it works on a phone.
 
 **[Start learning →](https://ohmwork.linjiejim.com/en)** · [中文](README.md)
 
@@ -21,7 +21,7 @@ An interactive electronics course: every idea comes with a small lab you can dra
 
 ## Course outline
 
-Five stages, 13 chapters, 57 lessons. Each chapter name opens it:
+Five stages, 13 chapters, 58 lessons. Each chapter name opens it:
 
 | Stage | What it covers | Chapters |
 | --- | --- | --- |

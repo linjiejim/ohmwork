@@ -60,8 +60,8 @@
    "title": "基本元件",
    "summary": "电阻、电容、电感和各种开关：认识它们，知道怎么选。",
    "meta": [
-    "4 节课",
-    "约 40 分钟"
+    "5 节课",
+    "约 48 分钟"
    ]
   },
   "/learn/components/resistors": {
@@ -97,6 +97,15 @@
    "summary": "认识按键、继电器、保险丝和 TVS，知道它们各自防什么。",
    "meta": [
     "入门",
+    "约 8 分钟"
+   ]
+  },
+  "/learn/components/contactor": {
+   "kicker": "基本元件 · 第 5 课",
+   "title": "按钮与交流接触器",
+   "summary": "松开启动按钮，电机为什么还在转？对比点动和自保持，沿图找出给线圈供电的路。",
+   "meta": [
+    "基础",
     "约 8 分钟"
    ]
   },
@@ -768,8 +777,8 @@
    "title": "Basic components",
    "summary": "Resistors, capacitors, inductors and switches: what they do and how to choose them.",
    "meta": [
-    "4 lessons",
-    "About 40 min"
+    "5 lessons",
+    "About 48 min"
    ]
   },
   "/en/learn/components/resistors": {
@@ -805,6 +814,15 @@
    "summary": "Buttons, relays, fuses and TVS diodes, and what each one guards against.",
    "meta": [
     "Beginner",
+    "About 8 min"
+   ]
+  },
+  "/en/learn/components/contactor": {
+   "kicker": "Basic components · Lesson 5",
+   "title": "Pushbuttons and AC contactors",
+   "summary": "Why does the motor keep running after you release Start? Trace the seal-in path.",
+   "meta": [
+    "Core",
     "About 8 min"
    ]
   },
