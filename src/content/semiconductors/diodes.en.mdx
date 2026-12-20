@@ -1,128 +1,147 @@
 import { DiodeCurveLab } from "@/widgets/semiconductors/DiodeCurveLab"
 import { DiodeClampLab } from "@/widgets/semiconductors/DiodeClampLab"
 
-You can flip a resistor, an inductor or a **nonpolarized capacitor**. Most aluminum electrolytic and tantalum capacitors have a polarity and can be damaged if reversed. A **diode** in series with the positive battery terminal can protect against a reversed battery. How much voltage does the load lose when the battery goes in the right way?
+Resistors, inductors and nonpolarized capacitors don't care which way round they go: flip one and the circuit works the same. (A reversed electrolytic capacitor gets damaged, but that isn't one-way conduction.) A **diode** is different: it lets current through in only one direction. This lesson pins it down: when it conducts, how much voltage it drops once it does, and how many volts it can take the other way.
 
-## Find the cathode bar
+## A one-way valve for current
 
-An ordinary silicon diode has a **PN junction** where P-type and N-type semiconductors meet. A **Schottky diode** has a metal–semiconductor junction.
+An ordinary silicon diode is made of two kinds of semiconductor joined together, and the boundary between them is called the **PN junction**. A **Schottky diode** joins a metal to a semiconductor instead. Leave the physics aside for now; thinking of either as a one-way valve in a water pipe is enough: push the right way hard enough and the valve opens; push the wrong way and the harder you push, the tighter it shuts.
 
-The triangle in the symbol points at a bar, the **cathode** (K). A band often marks this end on the part. The other end is the **anode** (A).
+It has two pins: the **anode** (A) and the **cathode** (K).
 
-- A above K means **forward bias**. Current flows from A to K, but a small voltage difference can give very little current.
-- A below K means **reverse bias**. A little **leakage current** flows from K to A even before breakdown.
+- The triangle in the symbol is an arrow pointing the way current can flow. The bar at its tip is the cathode, and so is the end with the printed band on the part itself.
+- With the anode at a higher voltage than the cathode, the diode is **forward-biased** and conducts; the other way round, it's **reverse-biased** and off.
 
-## The I–V curve and the load line
-
-The diode and resistor share the 5 V supply. Every extra volt across the diode leaves one less across the resistor, so the current falls. That's why the dashed line slopes down to the right.
+## The I–V curve: an exponential
 
 <DiodeCurveLab />
 
-The dashed line is the **load line**. Imagine its two endpoints.
+You can read three things from the blue curve:
 
-- With 0 V across the diode, the resistor gets all 5 V. The maximum current $V_S/R$ is 5 V divided by 330 Ω, about 15 mA.
-- With all 5 V across the diode, the resistor gets 0 V and the current is zero. The forward axis ends at **1 V**, so this endpoint is off the plot.
+- **There's a threshold.** Below about 0.5 V forward, a silicon diode's current is too small to see on the graph.
+- **Past the threshold it's very steep.** About every extra 0.1 V multiplies the current by roughly 10. Stay at 5 V and drag the resistor from 330 Ω to 10 kΩ: the current falls from 13 mA to 0.45 mA, yet the voltage across the diode only falls from 0.70 V to 0.54 V. This voltage is called the **forward voltage** $V_f$.
+- **Almost nothing flows in reverse.** Only a tiny **leakage current** gets through (nA for silicon), and nearly the entire supply voltage sits across the diode.
 
-Every point on the line works for the supply and resistor. Only the intersection also fits the diode curve. That's the **operating point**.
+The dashed line is called the **load line**: every combination of voltage and current that “supply plus resistor” allows. Its two ends show why it slopes down to the right:
 
-Hold the supply at 5 V and drag R from 330 Ω to 10 kΩ. Current falls from 13 mA to about 0.45 mA. The diode's **forward voltage** $V_f$ falls only from 0.70 V to 0.54 V. On this steep section, current grows roughly exponentially with voltage.
+- With 0 V across the diode, all 5 V falls across the resistor and the current is at its highest: $V_S / R$ = 5 V ÷ 330 Ω ≈ 15 mA.
+- With 5 V across the diode, nothing is left for the resistor and the current is 0. The graph stops at 1 V, so this end is off the picture.
 
-## Which voltage drop should you use?
+The diode, in turn, can only sit on its own curve. Only the crossing satisfies both, and that is the circuit's **operating point**.
 
-<Tip title="Measure the drop at low current">
-Turn off power, discharge capacitors and verify zero voltage. Remove the diode or lift one lead. In diode mode on a digital meter, touch red to A and black to K. A silicon PN diode often reads 0.5–0.7 V. A Schottky might read just 0.2 V. Reverse the probes and you'll usually see OL. If both directions conduct or both read OL, check probe contact, test current and available test voltage before judging the part.
-</Tip>
+## Working out the current when it conducts
 
-Reset the bench and switch diodes. At these milliamp currents, try **0.7 V** for silicon PN and **0.3 V** for Schottky. Once the diode conducts, estimate the current from the voltage left across the resistor.
+A diode doesn't obey Ohm's law, but the resistor in series with it does. At small currents, estimate $V_f$ as 0.7 V for silicon and 0.3 V for a Schottky. Subtract it from the supply voltage, and the rest all goes to the resistor:
 
 $$
 I \approx \frac{V_S - V_f}{R}
 $$
 
-With a silicon PN diode and 330 Ω, the resistor gets 5 − 0.7 = 4.3 V. Divide by 330 Ω to get **13 mA**.
+**Example:** a 5 V supply, a 330 Ω resistor and a silicon diode:
 
-For the same part at a fixed temperature, more current usually means a higher drop. Internal resistance matters more at ampere levels. The part and temperature matter too. Estimate heat with $P = V_f I$. If a 1N4007 drops 1 V and an SS14 drops 0.5 V at 1 A, they dissipate 1 W and 0.5 W respectively.
+$$
+I \approx \frac{5\ \text{V} - 0.7\ \text{V}}{330\ \Omega} \approx 13\ \text{mA}
+$$
+
+That matches the bench's starting reading. The drop really moves with the current, so 0.7 V and 0.3 V are only estimates for small currents:
+
+| Current | Silicon | Schottky |
+| --- | --- | --- |
+| About 1 mA (a multimeter's diode mode) | 0.5–0.7 V | About 0.2 V |
+| A few mA to tens of mA | 0.7 V | 0.3 V |
+| 1 A (internal resistance adds its share) | About 1 V, 1N4007 | About 0.5 V, SS14 |
+
+The diode's own heating is $P = V_f \times I$: at 1 A a 1N4007 dissipates 1 W and an SS14 half of that.
 
 <Quiz
-  question="A 3.3 V supply feeds a forward-biased silicon PN diode through 1 kΩ. About how much current flows?"
+  question="A 3.3 V supply feeds a silicon diode (forward-biased) through a 1 kΩ resistor. Roughly what is the loop current?"
   options={["3.3 mA", "0.7 mA", "2.6 mA"]}
   answer={2}
-  explain="The resistor gets 3.3 − 0.7 = 2.6 V. Divide by 1 kΩ to get 2.6 mA."
-  hints={["The diode takes some of the supply voltage too.", "The diode gets 0.7 V. How much is left for the resistor?", ""]}
+  explain="Subtract the diode's 0.7 V first: 2.6 V is left across the resistor, so the current is 2.6 V ÷ 1 kΩ = 2.6 mA."
+  hints={["That puts the whole 3.3 V across the resistor; a conducting diode keeps part of the voltage for itself.", "0.7 V is the drop across the diode, not the resistor; the resistor gets whatever is left.", ""]}
 />
 
-<Warn title="Limit the forward current">
-The curve rises steeply. Connecting a diode directly across a supply can destroy it. Use a series resistor or another current limiter.
+<Warn title="Never put a diode straight across a supply in the forward direction">
+With no load or resistor to limit the current, the diode burns out instantly.
 </Warn>
 
-## How much reverse voltage can it take?
+## Reverse: blocking and breakdown
 
-Too much reverse voltage causes **breakdown** and current rises sharply. Keep ordinary diodes out of breakdown. The Zener diode in the next lesson uses controlled breakdown with current limiting to regulate voltage.
+Past the diode's **reverse voltage rating** it **breaks down**: the current suddenly becomes very large, and with nothing to limit it the diode overheats and burns out. One kind is designed to work in breakdown: the Zener diode in the next lesson.
 
 ## Key parameters and common parts
 
-| Parameter | Datasheet question |
-| --- | --- |
-| Forward voltage $V_f$ | At what current and temperature? |
-| Average forward current $I_{F(AV)}$ | How much must you derate it with your cooling? |
-| Repetitive peak reverse voltage $V_{RRM}$ | Is there margin for spikes? |
-| Reverse recovery time $t_{rr}$ | How long after switching from forward to reverse until it blocks again? |
+| Parameter | Meaning | What to look for |
+| --- | --- | --- |
+| Forward voltage $V_f$ | The voltage across it when conducting | Lower means less heat; check the current it was measured at |
+| Average forward current $I_{F(AV)}$ | The current it can carry continuously | Leave 2× margin |
+| Reverse voltage rating $V_{RRM}$ | The highest voltage it can block | Count the spikes, then leave 1.5–2× margin |
+| Reverse recovery time $t_{rr}$ | How long it takes to switch from conducting to off | Short for high-frequency uses |
+| Leakage current $I_R$ | What still gets through when off | Grows with heat; keep it small on battery power |
 
-These Vishay examples list peak reverse voltage and average forward current ratings first. Voltage drop and leakage are **maximum values** at 25 °C. Test conditions differ by part.
+| Part | 1N4148 | 1N4007 | SS14 |
+| --- | --- | --- | --- |
+| Type | Silicon switching | Silicon rectifier | Schottky rectifier |
+| Reverse voltage | 100 V | 1000 V | **40 V** |
+| Average current | **0.15 A** | 1 A | 1 A |
+| Drop | About 0.7 V (at 10 mA) | About 1 V (at 1 A) | About 0.5 V (at 1 A) |
+| Turn-off $t_{rr}$ | Fast, about 4 ns | **Slow, microseconds** | Fast, almost no reverse recovery |
+| Max leakage, 25 °C | 25 nA (at 20 V) | 5 μA (at 1000 V) | **200 μA** (at 40 V) |
+| Good for | Signal switching, clamping | Mains rectifying, high-voltage reverse protection | Low-voltage reverse protection, high-frequency flyback |
 
-| Part | Ratings and trade-offs |
-| --- | --- |
-| **1N4148**<br />Silicon PN<br />Switch | 100 V / 150 mA. Drop ≤ 1 V at 10 mA.<br />Fast turn-off. Under specified conditions $t_{rr}$ ≤ 4 ns. Leakage ≤ 25 nA at 20 V reverse. Good for small-signal switching. |
-| **1N4007**<br />Silicon PN<br />Rectifier | 1000 V / 1 A. Drop ≤ 1.1 V at 1 A.<br />Slower turn-off. No $t_{rr}$ specified. Leakage ≤ 5 μA at 1000 V reverse. Common in line-frequency rectifiers. |
-| **SS14**<br />Schottky<br />Rectifier | 40 V / 1 A. Drop ≤ 0.50 V at 1 A pulsed.<br />Fast turn-off with little PN-style reverse recovery. Leakage ≤ 0.2 mA at 40 V reverse and higher when hot. Used for low-voltage polarity protection and high-frequency freewheeling. |
-
-The SS14 saves voltage, but it can block only 40 V. If standby drain matters, compare leakage at the same reverse voltage and temperature.
+A Schottky drops less and turns off fast, so why not use one everywhere? The price is a low voltage rating and high leakage: at 100 °C an SS14 can leak several milliamps. **For low voltage and high current, or fast switching, pick a Schottky. For a high voltage rating or very low leakage, stay with silicon.**
 
 <Quiz
-  question="A 5 V, 0.5 A device needs a series diode for reverse polarity protection. Reverse spikes stay below 20 V and cooling is adequate. Which part would you try first to minimize voltage loss?"
+  question="A 5 V, 0.5 A device needs a diode in series at its power input for reverse protection, losing as little voltage as possible. Which part would you try first?"
   options={["1N4148", "SS14", "1N4007"]}
   answer={1}
-  explain="The SS14 has margin on both ratings and a low drop. Check drop and leakage at operating temperature."
-  hints={["Convert 0.5 A to 500 mA and check the average current rating.", "", "Its voltage rating is ample. Which part leaves more voltage for the load?"]}
+  explain="The SS14's 40 V and 1 A ratings are both enough, and its drop is the lowest: it costs only about 0.5 V."
+  hints={["0.5 A is 500 mA. Compare that with its current rating.", "", "Its ratings are enough, but it takes nearly 1 V out of the 5 V. Is there a thriftier one?"]}
 />
+
+<Tip title="Identifying a diode with a multimeter">
+Set the meter to diode mode, put the red probe on the anode and the black probe on the cathode: a silicon diode reads 0.5–0.7 (in volts), and a Schottky around 0.2. Swap the probes and the meter shows overload. If it conducts both ways or neither way, the diode is probably dead. On a board, switch off and discharge it first; if you aren't sure, lift one leg and measure again.
+</Tip>
 
 ## Common uses
 
-| Use | Connection |
-| --- | --- |
-| Rectification | Put a diode in series with an AC load to pass one direction of current. |
-| Polarity protection | Wire it in series at the supply input, forward-biased in normal use. |
-| Flyback | Wire it across a DC relay coil, reverse-biased until switch-off, to give current a path. |
-| Supply selection | Use one diode per source. Join the cathodes at the load. |
-| Clamping | Feed the output node through a resistor. Connect one diode to each rail. |
+| Use | How | Key point |
+| --- | --- | --- |
+| Rectifying | Let only one direction of AC through | Covered in detail in the “Rectifiers and filtering” lesson |
+| Reverse protection | In series at the power input | A battery put in backward is blocked; the cost is one $V_f$, so a Schottky is common |
+| Flyback | Reverse-connected across a relay coil or motor | Gives the inductor's current somewhere to go at turn-off |
+| Choosing between two supplies | A diode in series with each supply, cathodes joined | The higher supply powers the circuit; the other diode is reverse-biased and off |
+| Clamping | From the signal line through two diodes to the supply and to ground | Holds the signal close to the supply range to protect a chip pin |
 
 <Quiz
-  question="A 5 V USB supply and a 3.7 V battery each feed a Schottky diode with the cathodes joined. Assuming a 0.3 V drop, which source supplies the load?"
-  options={["USB at about 4.7 V", "Battery at about 3.4 V", "Both in series at about 8.1 V"]}
+  question="USB's 5 V and a 3.7 V lithium cell each go through a Schottky diode (about 0.3 V drop), with the cathodes joined to power a circuit. What voltage does the circuit get, and which source powers it?"
+  options={["About 4.7 V, from USB", "About 3.4 V, from the battery", "About 8.1 V, the two added together"]}
   answer={0}
-  explain="USB raises the output to 4.7 V, reverse-biasing the battery diode. Unplug USB and the battery takes over at about 3.4 V."
-  hints={["", "Which source can lift the shared node higher?", "The sources share an output node. Their voltages don't add."]}
+  explain="The USB side lifts the shared node to 5 − 0.3 = 4.7 V, higher than the battery's 3.7 V, so the battery's diode is reverse-biased and off. Unplug USB and the battery takes over automatically, giving about 3.4 V."
+  hints={["", "The shared node is pulled up by the higher source; compare the two after each loses 0.3 V.", "The two sources meet in parallel at the shared node, not in series, so their voltages don't add."]}
 />
 
-## Where does clamp current go?
+## Clamping: where the extra current goes
 
-**Clamping** limits the output voltage range. Feed the output node through a series resistor to limit current.
+The signal goes through a current-limiting resistor, then meets two diodes. Both arrows point up:
 
-Upper diode **A to output, K to VCC**. Lower diode **A to ground, K to output**. Both cathode bars face up.
+- **Upper diode**: anode to the signal, cathode to the supply VCC.
+- **Lower diode**: anode to ground, cathode to the signal.
+
+While the signal stays between 0 and 3.3 V, both are reverse-biased and off, as if they weren't there.
 
 <DiodeClampLab />
 
-Assume a high-impedance load, a fixed 3.3 V rail and a **constant voltage drop**. With silicon PN diodes, clamp current flows above 4.0 V or below −0.7 V.
+Above VCC + 0.7 V the upper diode conducts and the current flows into the supply. Below ground − 0.7 V the lower diode conducts and the current comes up from ground. With a 5 V input the output stops at 4.0 V; the remaining 1 V falls across 1 kΩ, so the current is 1 mA. Switch to Schottky and the output is held to 3.6 V, yet the current rises to 1.4 mA: the lower the clamp, the more voltage is left for the resistor.
 
-Try a 5 V input. The 1 kΩ resistor drops 1 V, sending 1 mA into the supply rail. Switch to Schottky. Output falls to 3.6 V, yet current rises to 1.4 mA.
-
-<Warn title="A clamped voltage can still exceed a pin's rating">
-Check the pin's protection circuit, voltage limits and allowed injection current. Pins vary. Size the series resistor to limit current. If the rail can't absorb the current, its voltage can rise. With power off, the input can backfeed the chip through the upper diode.
+<Warn title="Don't rely on the diodes inside the pin">
+Many chip pins already have a pair like this (ESD protection), but it can take only a very small current. Look up the limit in the datasheet, and never leave out the series resistor. If nothing uses up the current flowing into the supply, VCC gets pushed up with it. If the chip is off while the signal is still there, current also feeds back into VCC through the upper diode.
 </Warn>
 
 ## Summary
 
-- Forward current flows from A to K at a level set by the operating point. Reverse bias still allows leakage.
-- 0.7 V and 0.3 V are estimates. Check the part, current and temperature.
-- Weigh reverse voltage, current, turn-off speed, leakage and heat.
-- Check clamp polarity, limit current and trace where it goes.
+- A diode is a one-way valve for current: it flows from the anode to the cathode. In reverse only a tiny leakage current flows, and past the reverse voltage rating it breaks down.
+- At small currents estimate 0.7 V for silicon and 0.3 V for a Schottky; the drop rises with the current.
+- The operating point is where the load line crosses the curve, and the series resistor sets the current: $I \approx (V_S - V_f) / R$.
+- Schottky for low voltage, high current and high frequency; silicon for a high voltage rating and low leakage.
+- A clamp is two diodes that are normally off, plus a current-limiting resistor.

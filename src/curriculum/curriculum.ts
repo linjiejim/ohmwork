@@ -71,7 +71,7 @@ export const STAGES: Stage[] = [
         summary: "二极管、三极管和 MOSFET 是怎么工作的，怎么当开关用。",
         icon: Triangle,
         lessons: [
-          { slug: "diodes", title: "二极管", summary: "电流的单向阀：伏安特性、压降和常见用法。", level: "基础", minutes: 10, keywords: ["diode", "PN 结", "肖特基", "schottky", "正向压降", "1N4148"] },
+          { slug: "diodes", title: "二极管", summary: "电流的单向阀：伏安特性、压降和常见用法。", level: "基础", minutes: 12, keywords: ["diode", "PN 结", "肖特基", "schottky", "正向压降", "1N4148"] },
           { slug: "leds-zeners", title: "LED 与稳压二极管", summary: "会算 LED 的限流电阻，会用稳压管得到参考电压。", level: "基础", minutes: 10, keywords: ["LED", "zener", "限流电阻", "稳压管", "TL431"] },
           { slug: "bjt", title: "三极管（BJT）", summary: "用小电流控制大电流：截止、放大、饱和三个状态。", level: "基础", minutes: 14, keywords: ["BJT", "NPN", "PNP", "transistor", "β", "hFE", "饱和", "S8050"] },
           { slug: "mosfet", title: "MOSFET", summary: "用电压控制的开关：阈值电压、导通电阻和驱动。", level: "基础", minutes: 12, keywords: ["MOSFET", "NMOS", "PMOS", "Rds(on)", "Vgs", "栅极", "低边开关", "高边开关"] },

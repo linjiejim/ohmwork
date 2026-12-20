@@ -15,7 +15,7 @@ const DIODES: Record<Kind, { variant: "diode" | "schottky"; is: number; nVt: num
   schottky: { variant: "schottky", is: 5e-7, nVt: 0.028 },
 }
 
-const NAMES_ZH: Record<Kind, string> = { si: "硅 PN 管", schottky: "肖特基" }
+const NAMES_ZH: Record<Kind, string> = { si: "硅二极管", schottky: "肖特基" }
 
 const COPY = {
   zh: {
@@ -24,12 +24,12 @@ const COPY = {
     /** Its name beside the symbol and on the switch. */
     tags: NAMES_ZH,
     zero: "电源电压是 0，回路里没有电流。往右拖是正向，往左拖是反向。",
-    siReverse: (leak: string) => `反偏时电源电压几乎全落在管子上。本模型的漏电流约为 ${leak}，图上看不出这么小的电流。`,
-    schottkyReverse: (leak: string) => `反偏时漏电流约为 ${leak}。两种模型的反向饱和电流相差 200 倍，实物要看型号、反向电压和温度。`,
-    below: (vd: string, id: string) => `管子已经正偏。${vd} V 下只有 ${id}，在毫安刻度上几乎看不出。`,
+    siReverse: (leak: string) => `反向截止：电源电压几乎全压在二极管上，只漏过 ${leak}，小到图上看不出来。`,
+    schottkyReverse: (leak: string) => `反向截止，但漏电流有 ${leak}，是这里硅管的 200 倍。压降低的代价就是漏电大；具体大多少，看型号和温度。`,
+    below: (vd: string, id: string) => `已经正偏，但二极管两端只有 ${vd} V，还在门槛下面，电流只有 ${id}。`,
     on: (vd: string, vr: string, sum: React.ReactNode, hot: string | null) => (
       <>
-        管子分到 {vd} V，电阻分到 {vr} V。由欧姆定律得
+        正向导通：二极管上掉 {vd} V，剩下的 {vr} V 落在电阻上。电流由电阻决定：
         {sum}。
         {hot && `注意电阻要耗 ${hot}，已超过 1/4 W 电阻的额定功率。`}
       </>
@@ -61,15 +61,15 @@ const COPY = {
     unbiased: "零偏",
   },
   en: {
-    names: { si: "silicon PN diode", schottky: "Schottky diode" },
-    tags: { si: "Silicon PN", schottky: "Schottky" },
+    names: { si: "silicon diode", schottky: "Schottky diode" },
+    tags: { si: "Silicon", schottky: "Schottky" },
     zero: "The supply voltage is 0, so there's no current in the loop. Drag right for forward bias, left for reverse.",
-    siReverse: (leak: string) => `Nearly the full reverse voltage falls across the diode. This model leaks about ${leak}, too little to see on the plot.`,
-    schottkyReverse: (leak: string) => `Reverse leakage is about ${leak}. The saturation currents in these models differ by a factor of 200. Real leakage depends on the part, reverse voltage and temperature.`,
-    below: (vd: string, id: string) => `Already forward-biased. At ${vd} V, the current is only ${id}, barely visible on a milliamp scale.`,
+    siReverse: (leak: string) => `Off in reverse: nearly the whole supply voltage sits across the diode and only ${leak} leaks through, too little to see on the plot.`,
+    schottkyReverse: (leak: string) => `Off in reverse, but ${leak} leaks through, 200 times the silicon diode here. High leakage is the price of a low drop; how high depends on the part and the temperature.`,
+    below: (vd: string, id: string) => `Forward-biased, but with only ${vd} V across the diode it's still below the threshold, and the current is just ${id}.`,
     on: (vd: string, vr: string, sum: React.ReactNode, hot: string | null) => (
       <>
-        The diode drops {vd} V, leaving {vr} V across the resistor. By Ohm's law,{" "}
+        Conducting: the diode drops {vd} V and the remaining {vr} V falls across the resistor. The resistor sets the current:{" "}
         {sum}.
         {hot && ` Note that the resistor dissipates ${hot}, above a 1/4 W rating.`}
       </>
