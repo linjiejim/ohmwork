@@ -4,7 +4,7 @@ import { Page, PageHeader, Section } from "jim-learn/kit/ui"
 import { CHAPTERS, LESSONS, chapterPath, chapterText, lessonPath, lessonText } from "@/curriculum/curriculum"
 import type { Locale } from "@/i18n/locale"
 import { useCopy, useLocale, useLocalePath } from "@/i18n/react"
-import { Antenna, Battery, Bjt, Capacitor, Chip, Crystal, Diode, Fuse, Gate, Ground, Inductor, Junction, Lamp, Led, Meter, Mosfet, OpAmp, Port, Potentiometer, Rail, Resistor, Schematic, Source, Switch, Wire } from "@/lab"
+import { Antenna, Battery, Bjt, Capacitor, Chip, Coil, Contact, Crystal, Diode, Fuse, Gate, Ground, Inductor, Junction, Lamp, Led, Meter, Mosfet, OpAmp, Port, Potentiometer, Rail, Resistor, Schematic, Source, Switch, Wire } from "@/lab"
 
 const COPY = {
   zh: {
@@ -18,6 +18,7 @@ const COPY = {
       transistors: "晶体管",
       logic: "集成电路与逻辑门",
       other: "开关、指示与连接",
+      control: "电气控制",
     },
     items: {
       resistor: { name: "电阻", note: "限流、分压、上拉。折线是美标画法。" },
@@ -62,6 +63,14 @@ const COPY = {
       junction: { name: "连接点", note: "交叉处有实心圆点，表示导线相连。" },
       crossing: { name: "交叉不相连", note: "没有圆点的交叉，两条线只是路过，互不相通。" },
       port: { name: "端口 / 测试点", note: "空心圆圈加名字：信号从这里进出，或留给探头测量。" },
+      buttonNo: { name: "常开按钮", note: "按下才接通，松开弹回。常用来启动。" },
+      buttonNc: { name: "常闭按钮", note: "多一道短横，斜线平时搭在上面。按下才断开，常用来停止。" },
+      coil: { name: "线圈", note: "接触器标 KM，中间继电器标 KA。得电后，同代号的触点一起动作。" },
+      mainContact: { name: "接触器主触点", note: "带一个小半圆。接通电机这类负载，实际多为三组并排。" },
+      auxNo: { name: "常开触点", note: "代号和线圈相同。线圈得电时闭合。" },
+      auxNc: { name: "常闭触点", note: "代号和线圈相同。线圈得电时断开。" },
+      limit: { name: "行程开关", note: "斜线上带一个小三角。运动部件压到它才动作。" },
+      knife: { name: "刀开关", note: "短横是手柄。手动切断电源，检修时隔离。" },
     },
   },
   en: {
@@ -75,6 +84,7 @@ const COPY = {
       transistors: "Transistors",
       logic: "ICs and logic gates",
       other: "Switches, indicators and connections",
+      control: "Motor control",
     },
     items: {
       resistor: { name: "Resistor", note: "Limits current, divides voltage, pulls a line up. The zigzag is the US style." },
@@ -119,6 +129,14 @@ const COPY = {
       junction: { name: "Junction", note: "A solid dot where wires cross means they are connected." },
       crossing: { name: "Crossing, no joint", note: "Without a dot, the two wires just pass each other and aren't connected." },
       port: { name: "Port / test point", note: "An open circle with a name: a signal goes in or out here, or a probe can measure it." },
+      buttonNo: { name: "Pushbutton, NO", note: "Closes while pressed and springs back open. Often used for Start." },
+      buttonNc: { name: "Pushbutton, NC", note: "The slanted line rests on an extra short bar. Opens while pressed. Often used for Stop." },
+      coil: { name: "Coil", note: "KM for a contactor, KA for a control relay. With power on, every contact with the same letters moves." },
+      mainContact: { name: "Contactor main contact", note: "Has a small half circle. Switches a load such as a motor, usually three side by side." },
+      auxNo: { name: "Contact, NO", note: "Shares its letters with a coil. Closes when the coil has power." },
+      auxNc: { name: "Contact, NC", note: "Shares its letters with a coil. Opens when the coil has power." },
+      limit: { name: "Limit switch", note: "A small triangle on the slanted line. Moves when a machine part pushes it." },
+      knife: { name: "Knife switch", note: "The short bar is the handle. Cuts the supply by hand and isolates it for repairs." },
     },
   },
 }
@@ -133,8 +151,8 @@ interface SymbolItem {
   draw: React.ReactNode
 }
 
-/** Where English-language schematics use a different letter: RP and HL are the Chinese GB standard's. */
-const DESIGNATOR_EN: Partial<Record<ItemId, string>> = { pot: "RV", lamp: "DS" }
+/** Where English-language schematics use a different letter: RP and HL are the Chinese GB standard's. Motor control shows the North American ladder letters second. */
+const DESIGNATOR_EN: Partial<Record<ItemId, string>> = { pot: "RV", lamp: "DS", buttonNo: "SB / PB", buttonNc: "SB / PB", mainContact: "KM / M", limit: "SQ / LS", knife: "QS / DISC" }
 
 // Each picture is 150 × 90 with the part centred at (75, 48).
 const X = 75
@@ -264,6 +282,20 @@ const GROUPS: { id: GroupId; related?: Related; items: SymbolItem[] }[] = [
           </>
         ),
       },
+    ],
+  },
+  {
+    id: "control",
+    related: { lesson: "components/contactor" },
+    items: [
+      { id: "buttonNo", designator: "SB", draw: <Contact x={X} y={Y + 8} by="button" /> },
+      { id: "buttonNc", designator: "SB", draw: <Contact x={X} y={Y + 8} type="nc" by="button" /> },
+      { id: "coil", designator: "KM / KA", draw: <Coil x={X} y={Y} /> },
+      { id: "mainContact", designator: "KM", draw: <Contact x={X} y={Y + 4} by="main" /> },
+      { id: "auxNo", designator: "KM / KA", draw: <Contact x={X} y={Y + 4} /> },
+      { id: "auxNc", designator: "KM / KA", draw: <Contact x={X} y={Y} type="nc" /> },
+      { id: "limit", designator: "SQ", draw: <Contact x={X} y={Y + 4} by="limit" /> },
+      { id: "knife", designator: "QS", draw: <Contact x={X} y={Y + 8} by="knife" /> },
     ],
   },
 ]

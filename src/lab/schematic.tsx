@@ -312,6 +312,47 @@ export function Switch({ closed, ...p }: PartProps & { closed?: boolean }) {
   )
 }
 
+/**
+ * A contact as electrical control drawings show it (IEC 60617, GB/T 4728), unlike the electronics `Switch` above.
+ * `type` is its state at rest; `actuated` moves it (button pressed, coil energized), downward for both types.
+ * `by` marks what moves it: a pushbutton's E, a limit switch's triangle, a knife switch's handle;
+ * "main" is the half circle of a contactor's main contact.
+ */
+export function Contact({ type = "no", actuated = false, by, ...p }: PartProps & { type?: "no" | "nc"; actuated?: boolean; by?: "button" | "limit" | "knife" | "main" }) {
+  const nc = type === "nc"
+  // The blade turns on (-12, 0). The fixed lead ends at x = 12; a normally closed one carries a bar the blade rests on.
+  const [tx, ty] = nc ? (actuated ? [9, 17] : [15, 8.5]) : actuated ? [14, -1.5] : [10, -11]
+  const on = (k: number) => [-12 + (tx + 12) * k, ty * k] as const
+  const [mx, my] = on(0.5)
+  const push = by === "button" && actuated ? 5 : 0
+  // the limit switch's triangle stands on the blade, its tip 9 off the upper side
+  const [b1, b2, foot] = [on(0.12), on(0.8), on(0.3)]
+  const len = Math.hypot(tx + 12, ty)
+  const tip = [foot[0] + (9 * ty) / len, foot[1] - (9 * (tx + 12)) / len].map((v) => v.toFixed(1))
+  return (
+    <Part ext={by === "button" || by === "knife" ? 25 : actuated && !nc ? 6 : 13} {...p}>
+      <path d={`M-30 0H-12M12 0H30${nc ? "M12 0V9" : ""}`} />
+      <path d={`M-12 0L${tx} ${ty}`} strokeWidth={2.5} />
+      {by === "main" && <path d="M12 0a4 4 0 0 1 8 0" />}
+      {/* the actuator is mechanical: it stays in the text colour when the circuit through the contact lights up */}
+      {by === "button" && <path stroke="var(--foreground)" strokeWidth={STROKE} d={`M-7 ${push - 20}V${push - 25}H7V${push - 20}`} />}
+      {by === "knife" && <path stroke="var(--foreground)" strokeWidth={STROKE} d="M-7 -24H7" />}
+      {(by === "button" || by === "knife") && <path stroke="var(--foreground)" d={`M0 ${push - 24}L${mx.toFixed(1)} ${my.toFixed(1)}`} strokeWidth={1.25} strokeDasharray="3 3.5" />}
+      {by === "limit" && <path d={`M${b1[0].toFixed(1)} ${b1[1].toFixed(1)}L${tip.join(" ")}L${b2[0].toFixed(1)} ${b2[1].toFixed(1)}`} strokeWidth={1.5} />}
+    </Part>
+  )
+}
+
+/** A relay's or contactor's coil in a control drawing: the rectangle, not the electronics `Inductor`. */
+export function Coil(p: PartProps) {
+  return (
+    <Part ext={13} {...p}>
+      <path d="M-30 0H-8M8 0H30" />
+      <rect x={-8} y={-13} width={16} height={26} />
+    </Part>
+  )
+}
+
 export function Fuse(p: PartProps) {
   return (
     <Part ext={7} {...p}>

@@ -4,13 +4,25 @@ In the [relay lab](/learn/components/switches-relays), the lamp on the normally 
 
 ## Why does KM appear in several places?
 
-A **contactor** uses a coil's magnetic pull to move contacts, just like a relay. It often switches a load such as a motor. KM identifies one contactor in this diagram. Its parts appear in different places because each has a different job.
+A **contactor** uses a coil's magnetic pull to move contacts, just like a relay. It often switches a load such as a motor. KM identifies one contactor in this diagram. Its coil is drawn as a rectangle and its contacts as slanted lines, spread around the drawing. Parts with the same letters belong to the same device, so they all move when its coil pulls in.
 
 | Where to look | What to watch |
 | --- | --- |
 | KM coil in the upper loop | The contactor pulls in when the coil gets power and drops out when it loses power. |
-| KM **main contact** in the lower loop | Switches power to motor M. This contact carries the motor current. |
+| KM **main contact** in the lower loop, with a small half circle | Switches power to motor M. This contact carries the motor current. |
 | KM **auxiliary contact** in the upper loop | Feeds the contactor's state back into the control circuit. You'll see this branch in Seal-in mode. |
+
+Read any control diagram the same way. Start with the letters, then find the coil and the contacts.
+
+| Letters | Device | What to think of |
+| --- | --- | --- |
+| SB | Pushbutton | Moves only while you hold it, then springs back |
+| SQ | Limit switch | Moves when a machine part pushes it |
+| KM | Contactor | Coil on, main contacts close and the motor gets power |
+| KA | Interposing (control) relay | Coil on, several small contacts move to pass signals inside the control circuit |
+| QS | Knife switch | Cuts the supply by hand and isolates it for repairs |
+
+These letters are common on Chinese and many European drawings. North American ladder diagrams write PB, LS, M, CR and DISC instead. The [symbol reference](/symbols) shows how each contact and coil is drawn, under “Motor control”.
 
 Each loop has its own supply. The same mechanism moves both contacts. For example, [Schneider Electric's LC1D09BD contactor](https://www.se.com/uk/en/product/LC1D09BD/) can switch an AC motor while its coil runs on 24 V DC. The wavy line in the lower source stands for alternating current, which periodically reverses direction.
 
@@ -20,7 +32,7 @@ This simulation uses a virtual 24 V control supply and a 12 V AC load. It shows 
 
 ## Release the same button twice
 
-These **pushbuttons** spring back when released. “Normally” describes a button at rest. Start is **normally open** (NO) and closes when pressed. Stop is **normally closed** (NC) and opens when pressed.
+These **pushbuttons** spring back when released. “Normally” describes a button at rest. Start (SB2) is **normally open** (NO) and closes when pressed. Stop (SB1) is **normally closed** (NC) and opens when pressed. Its symbol has an extra short bar for the slanted line to rest on.
 
 Initially, control power is on, both buttons are released and the KM coil is off. When a loop closes, its lines turn thick and blue. Start at the positive terminal of the upper supply on the left and trace a path back to the negative terminal.
 
@@ -47,7 +59,7 @@ With the motor still powered, press Stop. It's in series ahead of the split, so 
 
 Seal in the contactor again and release Start. Turn control power off, let KM drop out and restore power. Both Start and the auxiliary contact are open. You have to press Start again. Now repeat with Start held down and Stop released. Watch what changes when power returns.
 
-A moving part can trip a **limit switch**. For example, a cart arriving at a station pushes a roller that moves the contacts. Picture this switch in place of Stop in the diagram. Pushing the roller has the same effect as pressing Stop.
+A moving part can trip a **limit switch** (SQ). For example, a cart arriving at a station pushes a roller that moves the contacts. Picture this switch in place of Stop in the diagram. Pushing the roller has the same effect as pressing Stop.
 
 <Quiz
   question="The cart trips the limit switch, opening its normally closed contact. KM drops out. Start is released. The cart moves back and the switch resets. Will the motor restart on its own?"
@@ -59,6 +71,7 @@ A moving part can trip a **limit switch**. For example, a cart arriving at a sta
 
 ## Summary
 
+- The same letters mean the same device: KM is a contactor, KA an interposing relay, SB a pushbutton and SQ a limit switch.
 - Read a pushbutton's normal state with the button released and a contactor's with the coil off.
 - The main contact switches the motor. The auxiliary contact feeds the contactor's state back to the control circuit.
 - Jog requires you to hold Start. Seal-in uses a normally open auxiliary contact in parallel with Start.

@@ -1,6 +1,8 @@
+import type * as React from "react"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { TooltipProvider } from "jim-learn/kit/ui"
+import { Contact } from "@/lab"
 import { ContactorLab } from "@/widgets/components/ContactorLab"
 
 function click(name: string) {
@@ -100,5 +102,27 @@ describe("contactor control circuit", () => {
     expect(screen.getByRole("button", { name: "按下启动" })).toBeTruthy()
     expect(screen.getByRole("button", { name: "按下停止" })).toBeTruthy()
     expectPath("无")
+  })
+})
+
+describe("control-drawing contacts", () => {
+  afterEach(cleanup)
+
+  function drawn(props: React.ComponentProps<typeof Contact>) {
+    const { container } = render(<svg><Contact {...props} /></svg>)
+    const paths = [...container.querySelectorAll("path")].map((p) => p.getAttribute("d")).join(" ")
+    expect(paths).not.toMatch(/NaN|undefined/)
+    cleanup()
+    return paths
+  }
+
+  it("draws NO and NC differently, both at rest and actuated", () => {
+    const states = (["no", "nc"] as const).flatMap((type) => [false, true].map((actuated) => drawn({ x: 0, y: 0, type, actuated })))
+    expect(new Set(states).size).toBe(4)
+  })
+
+  it("marks what moves the contact", () => {
+    const marks = ([undefined, "button", "limit", "knife", "main"] as const).map((by) => drawn({ x: 0, y: 0, by }))
+    expect(new Set(marks).size).toBe(5)
   })
 })

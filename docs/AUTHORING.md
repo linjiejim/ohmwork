@@ -211,6 +211,7 @@ export function OhmsLawLab() {
 | `OpAmp` | 上输入 `(x−40, y−14)`、下输入 `(x−40, y+14)`、输出 `(x+44, y)`；默认反相端（−）在上，`plusOnTop` 对调 |
 | `Gate type="and\|or\|not\|nand\|nor\|xor\|xnor\|buf" a b out` | 输入 `(x−30, y∓8)`（单输入在 `(x−30, y)`），输出 `(x+30, y)`；`a / b / out` 为真时该引线高亮 |
 | `Switch closed onClick?`、`Meter letter="V"` | 开关、表头、电机（`letter="M"`） |
+| `Contact type="no\|nc" by="button\|limit\|knife\|main" actuated`、`Coil` | 电气控制图（电机启停这类）的触点和线圈，国标和 IEC 的画法。`actuated` 是按下或线圈得电后的样子。电子电路图里照旧用 `Switch` 和 `Inductor` |
 | `Chip` + `chipPins(spec)` | 芯片方框；`chipPins` 返回每个引脚末端的坐标，用来接线 |
 | `Ground x y`、`Rail x y label`、`Junction x y`、`Port x y label side`、`Antenna x y` | 地（从 `(x, y)` 向下挂）、电源轨（在 `(x, y)` 上方）、连接点、端口、天线 |
 | `Wire points current? scale? color? dashed?` | 导线。给了 `current`（安培，沿点的顺序为正）就有蓝点流动；`scale` 取这个组件里会出现的较大电流 |

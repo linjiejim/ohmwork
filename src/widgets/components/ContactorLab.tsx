@@ -1,8 +1,8 @@
 import * as React from "react"
 import { useCopy } from "@/i18n/react"
 import {
-  Button, Inductor, Junction, Lab, LabControls, LabNote, LabReadouts, LabStage, Label, Meter,
-  Readout, Schematic, Segmented, Source, Switch, SwitchField, Wire, trace,
+  Button, Coil, Contact, Junction, Lab, LabControls, LabNote, LabReadouts, LabStage, Label, Meter,
+  Readout, Schematic, Segmented, Source, SwitchField, Wire, trace,
 } from "@/lab"
 
 type Mode = "jog" | "seal"
@@ -12,10 +12,10 @@ const COPY = {
   zh: {
     title: "电机启停回路",
     hint: "点一下按下按钮，再点一下松开。先试点动，再换自保持，看哪条路还亮着。",
-    circuit: "上方是控制回路，停止触点在启动触点和 KM 线圈之前。下方是独立的电机回路，由 KM 主触点控制。",
+    circuit: "上方是控制回路，停止按钮 SB1 的常闭触点在启动按钮 SB2 的常开触点和 KM 线圈之前。下方是独立的电机回路，由 KM 主触点控制。",
     mode: "控制方式", jog: "点动", seal: "自保持", power: "控制电源",
     pressStart: "按下启动", releaseStart: "松开启动", pressStop: "按下停止", releaseStop: "松开停止",
-    control: "控制", load: "负载", stop: "停止 NC", start: "启动 NO", coil: "KM 线圈",
+    control: "控制", load: "负载", stop: "SB1 停止", start: "SB2 启动", coil: "KM 线圈",
     aux: "KM 辅助触点", main: "KM 主触点", motor: "电机 M",
     path: "线圈通路", none: "无", both: "启动和辅助", viaStart: "启动", viaAux: "辅助",
     on: "得电", off: "失电", powered: "通电", unpowered: "断电",
@@ -32,10 +32,10 @@ const COPY = {
   en: {
     title: "Motor control circuit",
     hint: "Tap once to press, again to release. Try Jog, then Seal-in. Which path stays lit?",
-    circuit: "Above, Stop precedes Start and the KM coil in the control loop. Below, the KM main contact controls a separate motor circuit.",
+    circuit: "Above, the normally closed Stop button SB1 precedes the normally open Start button SB2 and the KM coil in the control loop. Below, the KM main contact controls a separate motor circuit.",
     mode: "Control mode", jog: "Jog", seal: "Seal-in", power: "Control power",
     pressStart: "Press Start", releaseStart: "Release Start", pressStop: "Press Stop", releaseStop: "Release Stop",
-    control: "Control", load: "Load", stop: "Stop NC", start: "Start NO", coil: "KM coil",
+    control: "Control", load: "Load", stop: "SB1 Stop", start: "SB2 Start", coil: "KM coil",
     aux: "KM auxiliary", main: "KM main", motor: "Motor M",
     path: "Coil path", none: "None", both: "Start + aux", viaStart: "Start", viaAux: "Auxiliary",
     on: "On", off: "Off", powered: "Powered", unpowered: "Unpowered",
@@ -86,49 +86,52 @@ export function ContactorLab() {
     <Lab title={t.title} hint={t.hint} onReset={() => setState(initial)}>
       <LabStage className="py-2">
         <Schematic width={310} height={250} label={t.circuit}>
-          {/* Stop precedes the split at x=110. Start and the optional auxiliary rejoin at x=220. */}
+          {/*
+            Control loop, y = 52: source (20, 97), SB1 (70), split (110), SB2 (165), rejoin (220), coil (265); return at y = 142.
+            The auxiliary branch runs at y = 102. Buttons need the 25 above the line for their actuators.
+          */}
           <g style={pathStyle(coil)}>
-            <Source kind="dc" x={20} y={90} rot={90} />
-            <Wire points={[[20, 60], [20, 40], [40, 40]]} />
-            <Switch x={70} y={40} closed={!stop} />
-            <Wire points={[[100, 40], [110, 40]]} />
-            <Wire points={[[220, 40], [235, 40]]} />
-            <Inductor x={265} y={40} core />
-            <Wire points={[[295, 40], [300, 40], [300, 140], [20, 140], [20, 120]]} />
+            <Source kind="dc" x={20} y={97} rot={90} />
+            <Wire points={[[20, 67], [20, 52], [40, 52]]} />
+            <Contact type="nc" by="button" x={70} y={52} actuated={stop} />
+            <Wire points={[[100, 52], [110, 52]]} />
+            <Wire points={[[220, 52], [235, 52]]} />
+            <Coil x={265} y={52} />
+            <Wire points={[[295, 52], [300, 52], [300, 142], [20, 142], [20, 127]]} />
           </g>
           <g style={pathStyle(viaStart)}>
-            <Wire points={[[110, 40], [135, 40]]} />
-            <Switch x={165} y={40} closed={start} />
-            <Wire points={[[195, 40], [220, 40]]} />
+            <Wire points={[[110, 52], [135, 52]]} />
+            <Contact by="button" x={165} y={52} actuated={start} />
+            <Wire points={[[195, 52], [220, 52]]} />
           </g>
           {seal && (
             <g style={pathStyle(viaAux)}>
-              <Junction x={110} y={40} />
-              <Wire points={[[110, 40], [110, 94], [135, 94]]} />
-              <Switch x={165} y={94} closed={coil} />
-              <Wire points={[[195, 94], [220, 94], [220, 40]]} />
-              <Junction x={220} y={40} />
-              <Label x={165} y={117}>{t.aux}</Label>
+              <Junction x={110} y={52} />
+              <Wire points={[[110, 52], [110, 102], [135, 102]]} />
+              <Contact x={165} y={102} actuated={coil} />
+              <Wire points={[[195, 102], [220, 102], [220, 52]]} />
+              <Junction x={220} y={52} />
+              <Label x={165} y={123}>{t.aux}</Label>
             </g>
           )}
-          <Label x={70} y={15}>{t.stop}</Label>
-          <Label x={165} y={15}>{t.start}</Label>
-          <Label x={265} y={15}>{t.coil}</Label>
-          <Label x={44} y={86} anchor="start" muted>{t.control}</Label>
-          <Label x={44} y={104} anchor="start">{power ? "24 V" : "0 V"}</Label>
+          <Label x={70} y={17}>{t.stop}</Label>
+          <Label x={165} y={17}>{t.start}</Label>
+          <Label x={265} y={17}>{t.coil}</Label>
+          <Label x={44} y={93} anchor="start" muted>{t.control}</Label>
+          <Label x={44} y={111} anchor="start">{power ? "24 V" : "0 V"}</Label>
 
           {/* Only the mechanical action of KM links the two loops. */}
           <g style={pathStyle(coil)}>
             <Source kind="ac" x={20} y={210} rot={90} />
             <Wire points={[[20, 180], [135, 180]]} />
-            <Switch x={165} y={180} closed={coil} />
+            <Contact by="main" x={165} y={180} actuated={coil} />
             <Wire points={[[195, 180], [235, 180]]} />
             <Meter x={265} y={180} letter="M" />
             <Wire points={[[295, 180], [300, 180], [300, 240], [20, 240]]} />
           </g>
           <Label x={44} y={206} anchor="start" muted>{t.load}</Label>
           <Label x={44} y={224} anchor="start">12 V</Label>
-          <Label x={165} y={205}>{t.main}</Label>
+          <Label x={165} y={203}>{t.main}</Label>
           <Label x={265} y={213}>{t.motor}</Label>
         </Schematic>
       </LabStage>
