@@ -8,14 +8,14 @@ type Kind = "si" | "schottky"
  * Shockley parameters. Silicon follows the 1N4148 SPICE model (Is 2.5 nA,
  * n 1.75 → n·Vt 45 mV): 0.58 V at 1 mA, 0.68 V at 10 mA, 0.79 V at 100 mA.
  * The Schottky is a generic small rectifier: 0.21 / 0.28 / 0.34 V at the same
- * currents, and 200 times the leakage.
+ * currents, and 200 times the saturation current in this example only.
  */
 const DIODES: Record<Kind, { variant: "diode" | "schottky"; is: number; nVt: number }> = {
   si: { variant: "diode", is: 2.5e-9, nVt: 0.045 },
   schottky: { variant: "schottky", is: 5e-7, nVt: 0.028 },
 }
 
-const NAMES_ZH: Record<Kind, string> = { si: "硅二极管", schottky: "肖特基" }
+const NAMES_ZH: Record<Kind, string> = { si: "硅 PN 管", schottky: "肖特基" }
 
 const COPY = {
   zh: {
@@ -24,18 +24,18 @@ const COPY = {
     /** Its name beside the symbol and on the switch. */
     tags: NAMES_ZH,
     zero: "电源电压是 0，回路里没有电流。往右拖是正向，往左拖是反向。",
-    siReverse: (v: string, leak: string) => `反向截止：${v} V 的电源电压全部压在二极管上，只漏过 ${leak}，蓝点不动。1N4148 这类硅管要到 100 V 左右才会击穿。`,
-    schottkyReverse: (leak: string) => `反向截止，但漏电流有 ${leak}，是硅管的两百倍。压降低的代价是漏电大、耐压低（SS14 只有 40 V）。`,
-    below: (vd: string, id: string) => `二极管两端只有 ${vd} V，还在门槛下面，电流只有 ${id}，基本不导通。`,
+    siReverse: (leak: string) => `反偏时电源电压几乎全落在管子上。本模型的漏电流约为 ${leak}，图上看不出这么小的电流。`,
+    schottkyReverse: (leak: string) => `反偏时漏电流约为 ${leak}。两种模型的反向饱和电流相差 200 倍，实物要看型号、反向电压和温度。`,
+    below: (vd: string, id: string) => `管子已经正偏。${vd} V 下只有 ${id}，在毫安刻度上几乎看不出。`,
     on: (vd: string, vr: string, sum: React.ReactNode, hot: string | null) => (
       <>
-        正向导通：二极管上掉 {vd} V，剩下的 {vr} V 落在电阻上。电流由电阻决定：
+        管子分到 {vd} V，电阻分到 {vr} V。由欧姆定律得
         {sum}。
-        {hot && `注意电阻要耗 ${hot}，普通的 1/4 W 电阻会烧。`}
+        {hot && `注意电阻要耗 ${hot}，已超过 1/4 W 电阻的额定功率。`}
       </>
     ),
     title: "二极管伏安特性实验台",
-    hint: "把电源电压从正拖到负，看圆点（工作点）在曲线上怎么走。再换成肖特基对比。",
+    hint: "先保持 5 V，调大电阻，看虚线和交点往哪儿移。再把电源调到负值，换管比较漏电。",
     circuit: "电源经一只电阻接到二极管的回路",
     reversed: "电源（反接）",
     supply: "电源",
@@ -47,7 +47,7 @@ const COPY = {
     point: (v: string, i: string) => `${v} V，${i}`,
     reverse: "反向",
     forward: "正向",
-    axisNote: "横轴两边的刻度不同：反向一格 5 V，正向一格 0.5 V。",
+    axisNote: "反向每格 5 V，正向每格 0.5 V，最右端是 1 V。",
     supplyVoltage: "电源电压",
     resistor: "串联电阻 R",
     kind: "二极管类型",
@@ -57,24 +57,25 @@ const COPY = {
     state: "状态",
     off: "反向截止",
     conducting: "正向导通",
-    notConducting: "未导通",
+    weak: "正偏小电流",
+    unbiased: "零偏",
   },
   en: {
-    names: { si: "silicon diode", schottky: "Schottky diode" },
-    tags: { si: "Silicon", schottky: "Schottky" },
+    names: { si: "silicon PN diode", schottky: "Schottky diode" },
+    tags: { si: "Silicon PN", schottky: "Schottky" },
     zero: "The supply voltage is 0, so there's no current in the loop. Drag right for forward bias, left for reverse.",
-    siReverse: (v: string, leak: string) => `Reverse-biased and off: the whole ${v} V of supply sits across the diode, only ${leak} leaks through, and the blue dots stand still. A silicon diode like the 1N4148 doesn't break down until around 100 V.`,
-    schottkyReverse: (leak: string) => `Reverse-biased and off, but the leakage is ${leak}, two hundred times the silicon diode's. The price of a low drop is high leakage and a low voltage rating (the SS14 is rated for only 40 V).`,
-    below: (vd: string, id: string) => `There's only ${vd} V across the diode, still below the threshold, so the current is only ${id}: it's essentially off.`,
+    siReverse: (leak: string) => `Nearly the full reverse voltage falls across the diode. This model leaks about ${leak}, too little to see on the plot.`,
+    schottkyReverse: (leak: string) => `Reverse leakage is about ${leak}. The saturation currents in these models differ by a factor of 200. Real leakage depends on the part, reverse voltage and temperature.`,
+    below: (vd: string, id: string) => `Already forward-biased. At ${vd} V, the current is only ${id}, barely visible on a milliamp scale.`,
     on: (vd: string, vr: string, sum: React.ReactNode, hot: string | null) => (
       <>
-        Forward-biased and on: the diode drops {vd} V, and the remaining {vr} V lands on the resistor. The resistor sets the current:{" "}
+        The diode drops {vd} V, leaving {vr} V across the resistor. By Ohm's law,{" "}
         {sum}.
-        {hot && ` Note that the resistor dissipates ${hot}, enough to burn out an ordinary 1/4 W resistor.`}
+        {hot && ` Note that the resistor dissipates ${hot}, above a 1/4 W rating.`}
       </>
     ),
     title: "Diode I–V curve bench",
-    hint: "Drag the supply voltage from positive to negative and watch the dot (the operating point) move along the curve. Then switch to a Schottky and compare.",
+    hint: "Hold the supply at 5 V. Increase R and watch the dashed line and dot move. Then go negative and compare leakage.",
     circuit: "A loop of a supply, a resistor and a diode",
     reversed: "Reversed",
     supply: "Supply",
@@ -86,7 +87,7 @@ const COPY = {
     point: (v: string, i: string) => `${v} V, ${i}`,
     reverse: "Reverse",
     forward: "Forward",
-    axisNote: "The two halves of the horizontal axis use different scales: 5 V per division in reverse, 0.5 V per division forward.",
+    axisNote: "Each step spans 5 V in reverse and 0.5 V forward. The plot ends at +1 V.",
     supplyVoltage: "Supply voltage",
     resistor: "Series resistor R",
     kind: "Diode type",
@@ -96,7 +97,8 @@ const COPY = {
     state: "State",
     off: "Reverse, off",
     conducting: "Forward, on",
-    notConducting: "Not conducting",
+    weak: "Small forward current",
+    unbiased: "Zero bias",
   },
 }
 
@@ -115,9 +117,11 @@ export function DiodeCurveLab() {
   const [kind, setKind] = React.useState<Kind>("si")
   const d = DIODES[kind]
 
-  const { vd, id } = solveDiodeLoop(vs, r, d.is, d.nVt)
-  const vr = vs - vd
+  const { id } = solveDiodeLoop(vs, r, d.is, d.nVt)
+  const vr = id * r
+  const vd = vs - vr
   const pr = id * id * r
+  // Match the visibility cutoff of the moving dots, not a physical turn-on threshold.
   const conducting = id > 2e-4
   const hotResistor = pr > 0.25
 
@@ -126,10 +130,8 @@ export function DiodeCurveLab() {
   if (vs === 0) {
     note = t.zero
   } else if (vs < 0) {
-    note =
-      kind === "si"
-        ? t.siReverse(fixed(-vs, 1), formatSI(-id, "A"))
-        : t.schottkyReverse(formatSI(-id, "A"))
+    const leak = formatSI(-id, "A")
+    note = kind === "si" ? t.siReverse(leak) : t.schottkyReverse(leak)
   } else if (!conducting) {
     note = t.below(fixed(vd, 2), formatSI(id, "A"))
   } else {
@@ -137,7 +139,7 @@ export function DiodeCurveLab() {
     note = t.on(
       fixed(vd, 2),
       fixed(vr, 2),
-      <Tex>{String.raw`\frac{${fixed(vs, 1)}\,\mathrm{V} - ${fixed(vd, 2)}\,\mathrm{V}}{${tex.si(r, "Ω")}} = ${tex.si(id, "A")}`}</Tex>,
+      <Tex>{String.raw`\frac{${fixed(vs, 1)}\,\mathrm{V} - ${fixed(vd, 2)}\,\mathrm{V}}{${tex.si(r, "Ω")}} \approx ${tex.si(id, "A")}`}</Tex>,
       hotResistor ? formatSI(pr, "W") : null,
     )
     if (hotResistor) tone = "warn"
@@ -224,8 +226,8 @@ export function DiodeCurveLab() {
       <LabReadouts>
         <Readout label={t.vd} value={`${fixed(vd, 2)} V`} color={trace.voltage} />
         <Readout label={t.current} value={formatSI(id, "A")} color={trace.current} />
-        <Readout label={t.vr} value={`${fixed(vr, 2)} V`} />
-        <Readout label={t.state} value={vs < 0 ? t.off : conducting ? t.conducting : t.notConducting} />
+        <Readout label={t.vr} value={formatSI(vr, "V")} />
+        <Readout label={t.state} value={vs < 0 ? t.off : vs === 0 ? t.unbiased : conducting ? t.conducting : t.weak} />
       </LabReadouts>
       <LabNote tone={tone}>{note}</LabNote>
     </Lab>
