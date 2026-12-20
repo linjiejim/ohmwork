@@ -84,10 +84,7 @@ function Title({ t, b, still, rise }: StageProps & { rise: (at: number, d?: numb
         <Arrow x1={30} y1={22.5} x2={70} y2={22.5} p={enter(t, b.dir, 0.7)} color={AMP} />
       </Svg>
       <T x={50} y={18.5} size={2.6} color={AMP} o={enter(t, b.dir + 0.3)}>
-        正向电流
-      </T>
-      <T x={50} y={46} size={3.1} color={MUTED} o={span(t, b.intro, b.valve - 0.4, 0.3, 0.3)}>
-        这里说的是无极性电容，电解和钽电容要认正负
+        电流
       </T>
     </>
   )
@@ -183,10 +180,10 @@ function Pins({ t, b, still }: StageProps) {
         阴极 <V c={MUTED}>K</V>
       </T>
       <T x={50} y={9.5} size={2.6} color={AMP} o={enter(t, b.go + 0.3)}>
-        正向电流方向
+        电流方向
       </T>
       <T x={50} y={46} size={3} color={MUTED} o={enter(t, b.go - 0.3)}>
-        横杠是阴极，反向仍有少量漏电
+        三角形的尖，指着电流能走的方向
       </T>
     </>
   )
@@ -258,13 +255,13 @@ function Plot({ t, b }: Pick<StageProps, "t" | "b">) {
         电流 <V c={AMP}>I</V>
       </T>
       <T x={OX + 0.5 * XS} y={26.5} size={2.6} color={MUTED} o={kneeO}>
-        电流还很小
+        门槛
       </T>
       <T x={67} y={19.5} size={2.6} anchor="end" color={AMP} o={steepO}>
         很陡
       </T>
       <T x={74} y={10.5} size={2.4} anchor="start" color={AMP} o={enter(t, b.si, 0.4)}>
-        硅 PN 管
+        硅管
       </T>
       <T x={62} y={10.5} size={2.4} anchor="start" color={SCHOTTKY} o={enter(t, b.sch + 0.3) * schO}>
         肖特基
@@ -275,17 +272,14 @@ function Plot({ t, b }: Pick<StageProps, "t" | "b">) {
       <T x={OX + 0.3 * XS} y={OY + 4.2} size={2.4} color={MUTED} o={enter(t, b.v03, 0.4) * fwdO} className="tabular">
         <M>0.3 V</M>
       </T>
-      <T x={20} y={20} size={2.6} color={MUTED} o={span(t, b.vf, b.rev - 0.2, 0.3, 0.3)}>
-        毫安级估算
-      </T>
-      <T x={20} y={25} size={2.6} color={MUTED} o={span(t, b.vf, b.rev - 0.2, 0.3, 0.3)}>
-        压降随电流变
+      <T x={22} y={22} size={2.6} color={MUTED} o={span(t, b.v07 + 0.3, b.rev - 0.2, 0.3, 0.3)}>
+        小电流时的估算值
       </T>
       <T x={26} y={33.5} size={2.6} color={MUTED} o={enter(t, b.rev, 0.4)}>
         反向
       </T>
       <T x={29} y={OY + 4.4} size={2.4} color={AMP} o={enter(t, b.leak, 0.4)}>
-        漏电流
+        漏电流，极小
       </T>
       <T x={17} y={48} size={2.6} anchor="start" weight={600} color={HEAT} o={enter(t, b.brk - 0.3)}>
         击穿
@@ -306,7 +300,7 @@ function Calc({ t, b, rise }: StageProps & { rise: (at: number, d?: number) => n
   return (
     <>
       <T x={50} y={8} size={2.6} color={MUTED} o={enter(t, b.calc + 0.3)} dy={rise(b.calc + 0.3)}>
-        估算硅 PN 管串联回路的电流
+        导通时的电流
       </T>
       <T x={50} y={23} size={7.2}>
         <span className="inline-flex items-center gap-[0.28em]">
@@ -412,10 +406,10 @@ function Example({ t, b, still }: StageProps) {
 
 function Uses({ t, b, rise }: StageProps & { rise: (at: number, d?: number) => number }) {
   const cells = [
-    { x: 14, name: "整流", note: "取一个半周", at: b.u1 },
+    { x: 14, name: "整流", note: "只放一个方向", at: b.u1 },
     { x: 38, name: "防反接", note: "电池插反就截止", at: b.u2 },
     { x: 62, name: "续流", note: "给线圈电流绕路", at: b.u3 },
-    { x: 86, name: "钳位", note: "限制信号幅度", at: b.u4 },
+    { x: 86, name: "钳位", note: "把信号限在电源附近", at: b.u4 },
   ]
   return (
     <>
