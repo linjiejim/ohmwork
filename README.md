@@ -36,6 +36,10 @@
   <img alt="Ohmwork 首页：左边侧栏按阶段列出全部章节和学习进度，右边是标语和欧姆定律实验台" src="docs/images/home-zh-light.png">
 </picture>
 
+## 反馈与讨论
+
+学得怎么样、还想学什么、哪里讲错了，[来这里聊聊](https://github.com/linjiejim/ohmwork/discussions/32)，一句话也行。
+
 ## 更多课程
 
 同一系列的其他交互式课程：

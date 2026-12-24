@@ -36,6 +36,10 @@ Five stages, 13 chapters, 58 lessons. Each chapter name opens it:
   <img alt="The Ohmwork home page: the sidebar lists every chapter by stage with your progress; on the right, the headline and the Ohm's law bench" src="docs/images/home-en-light.png">
 </picture>
 
+## Feedback
+
+Tell us how it's going, what you'd like to learn next, or what we got wrong: [join the discussion](https://github.com/linjiejim/ohmwork/discussions/32). The post is in Chinese; replies in English are welcome.
+
 ## More courses
 
 Other interactive courses in the same series:
