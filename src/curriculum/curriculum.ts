@@ -25,6 +25,8 @@ export const STAGES: Stage[] = [
         title: "电的基础",
         summary: "电压、电流、电阻，以及把它们连起来的几条定律。",
         icon: Zap,
+        cover: "ohms-law",
+        terms: ["欧姆定律", "电压", "电流", "功率", "分压", "并联"],
         lessons: [
           { slug: "voltage-current-resistance", title: "电压、电流与电阻", summary: "用水流的画面理解电路里最基本的三个量。", level: "入门", minutes: 10, keywords: ["voltage", "current", "resistance", "伏特", "安培", "欧姆"] },
           { slug: "ohms-law", title: "欧姆定律", summary: "知道其中两个量，就能算出第三个。", level: "入门", minutes: 8, keywords: ["ohm's law", "V=IR", "伏安特性"] },
@@ -38,6 +40,8 @@ export const STAGES: Stage[] = [
         title: "基本元件",
         summary: "电阻、电容、电感和各种开关：认识它们，知道怎么选。",
         icon: Shapes,
+        cover: "resistors",
+        terms: ["色环", "电容", "电感", "继电器", "自锁", "标称值"],
         lessons: [
           { slug: "resistors", title: "电阻器", summary: "读色环、认封装、选阻值和功率。", level: "入门", minutes: 10, keywords: ["resistor", "色环", "E24", "0603", "贴片", "上拉"] },
           { slug: "capacitors", title: "电容器", summary: "理解充放电和时间常数，知道去耦电容为什么到处都是。", level: "基础", minutes: 12, keywords: ["capacitor", "RC", "时间常数", "去耦", "电解电容", "MLCC"] },
@@ -51,6 +55,8 @@ export const STAGES: Stage[] = [
         title: "交流与信号",
         summary: "电压随时间变化之后，电路多了频率这一维。",
         icon: AudioWaveform,
+        cover: "spectrum",
+        terms: ["频率", "有效值", "阻抗", "滤波", "谐振", "频谱"],
         lessons: [
           { slug: "waveforms", title: "波形与它的参数", summary: "读懂幅度、频率、相位、有效值和占空比。", level: "基础", minutes: 10, keywords: ["waveform", "sine", "RMS", "有效值", "峰峰值", "周期", "相位"] },
           { slug: "impedance", title: "容抗、感抗与阻抗", summary: "电容和电感对不同频率的「阻力」不一样。", level: "基础", minutes: 12, keywords: ["impedance", "reactance", "相量", "phasor"] },
@@ -71,6 +77,8 @@ export const STAGES: Stage[] = [
         title: "半导体器件",
         summary: "二极管、三极管和 MOSFET 是怎么工作的，怎么当开关用。",
         icon: Triangle,
+        cover: "bjt",
+        terms: ["二极管", "MOSFET", "三极管", "稳压管", "压降"],
         lessons: [
           { slug: "diodes", title: "二极管", summary: "电流的单向阀：伏安特性、压降和常见用法。", level: "基础", minutes: 12, keywords: ["diode", "PN 结", "肖特基", "schottky", "正向压降", "1N4148"] },
           { slug: "leds-zeners", title: "LED 与稳压二极管", summary: "会算 LED 的限流电阻，会用稳压管得到参考电压。", level: "基础", minutes: 10, keywords: ["LED", "zener", "限流电阻", "稳压管", "TL431"] },
@@ -83,6 +91,8 @@ export const STAGES: Stage[] = [
         title: "模拟电路",
         summary: "运放和三极管搭出的放大器、比较器和振荡器。",
         icon: Activity,
+        cover: "opamp-circuits",
+        terms: ["运放", "虚短", "比较器", "偏置", "振荡器", "555"],
         lessons: [
           { slug: "opamp-basics", title: "运算放大器入门", summary: "两条黄金法则，看懂大部分运放电路。", level: "基础", minutes: 12, keywords: ["op-amp", "运放", "虚短", "虚断", "比较器", "comparator", "LM358"] },
           { slug: "opamp-circuits", title: "运放的常用电路", summary: "反相、同相、跟随、加法：增益由两只电阻决定。", level: "进阶", minutes: 14, keywords: ["inverting", "non-inverting", "follower", "增益", "差分放大", "削顶", "轨到轨"] },
@@ -95,6 +105,8 @@ export const STAGES: Stage[] = [
         title: "电源",
         summary: "每个电路都要先解决供电：整流、稳压、电池。",
         icon: BatteryCharging,
+        cover: "linear-regulators",
+        terms: ["整流", "稳压", "降压", "纹波", "充电", "效率"],
         lessons: [
           { slug: "rectifiers", title: "整流与滤波", summary: "把交流变成直流：半波、全波、桥式和滤波电容。", level: "基础", minutes: 12, keywords: ["rectifier", "bridge", "整流桥", "纹波", "ripple", "滤波电容"] },
           { slug: "linear-regulators", title: "线性稳压器", summary: "LDO 怎么稳压，为什么会发烫，什么时候不该用它。", level: "基础", minutes: 10, keywords: ["LDO", "7805", "AMS1117", "压差", "dropout", "散热"] },
@@ -114,6 +126,8 @@ export const STAGES: Stage[] = [
         title: "数字电路",
         summary: "逻辑门、触发器，以及模拟世界和数字世界的接口。",
         icon: Binary,
+        cover: "adc-dac",
+        terms: ["逻辑门", "触发器", "PWM", "时钟", "采样", "二进制"],
         lessons: [
           { slug: "logic-gates", title: "逻辑电平与逻辑门", summary: "高低电平怎么表示 1 和 0，七种门各做什么。", level: "入门", minutes: 10, keywords: ["logic gate", "AND", "OR", "NOT", "NAND", "XOR", "真值表", "TTL", "CMOS", "74HC"] },
           { slug: "combinational", title: "二进制与组合逻辑", summary: "用门电路做加法、译码和选择。", level: "基础", minutes: 12, keywords: ["binary", "adder", "加法器", "decoder", "译码器", "mux", "十六进制", "数码管"] },
@@ -127,6 +141,8 @@ export const STAGES: Stage[] = [
         title: "单片机与通信接口",
         summary: "单片机的引脚怎么用，芯片之间怎么说话。",
         icon: Cpu,
+        cover: "i2c",
+        terms: ["I²C", "串口", "SPI", "上拉", "CAN", "引脚"],
         lessons: [
           { slug: "gpio", title: "单片机与 GPIO", summary: "推挽、开漏、上拉下拉，按键和 LED 怎么接。", level: "入门", minutes: 12, keywords: ["GPIO", "MCU", "上拉", "下拉", "pull-up", "开漏", "open drain", "推挽", "消抖", "Arduino", "STM32", "ESP32"] },
           { slug: "uart", title: "UART 串口", summary: "两根线、一个约定好的波特率：一帧数据长什么样。", level: "基础", minutes: 10, keywords: ["UART", "serial", "波特率", "baud", "TX", "RX", "起始位", "RS-232", "USB 转串口"] },
@@ -140,6 +156,8 @@ export const STAGES: Stage[] = [
         title: "传感器",
         summary: "把温度、光、运动和力变成电信号，再读进单片机。",
         icon: Thermometer,
+        cover: "motion",
+        terms: ["热敏电阻", "加速度", "超声波", "电桥", "光敏", "校准"],
         lessons: [
           { slug: "sensor-basics", title: "传感器与信号调理", summary: "灵敏度、量程、精度和分辨率，以及信号怎么送进 ADC。", level: "基础", minutes: 10, keywords: ["sensor", "灵敏度", "精度", "分辨率", "信号调理", "校准", "滤波"] },
           { slug: "temperature", title: "温度传感器", summary: "热敏电阻、数字温度芯片和热电偶，各适合什么场合。", level: "基础", minutes: 10, keywords: ["NTC", "thermistor", "热敏电阻", "DS18B20", "热电偶", "PT100", "B 值"] },
@@ -160,6 +178,8 @@ export const STAGES: Stage[] = [
         title: "射频与无线",
         summary: "信号离开导线之后：电磁波、调制、天线和匹配。",
         icon: RadioTower,
+        cover: "em-waves",
+        terms: ["天线", "波长", "调制", "匹配", "dBm", "驻波"],
         lessons: [
           { slug: "em-waves", title: "电磁波与无线电频谱", summary: "频率、波长，以及各个频段都被谁占着。", level: "基础", minutes: 10, keywords: ["RF", "wavelength", "波长", "频段", "2.4G", "Sub-GHz", "ISM"] },
           { slug: "modulation", title: "调制：把信息装上载波", summary: "调幅、调频、调相，以及数字调制和星座图。", level: "进阶", minutes: 14, keywords: ["modulation", "AM", "FM", "ASK", "FSK", "PSK", "QAM", "星座图", "带宽"] },
@@ -173,6 +193,7 @@ export const STAGES: Stage[] = [
         title: "读懂原理图",
         summary: "把一张陌生的原理图拆成认识的小块。",
         icon: ScanSearch,
+        terms: ["符号", "网络标号", "去耦", "数据手册", "极限值"],
         lessons: [
           { slug: "symbols", title: "原理图符号", summary: "认全常见符号，分清国标和美标两种画法。", level: "入门", minutes: 10, keywords: ["symbol", "符号", "位号", "国标", "IEC", "ANSI"] },
           { slug: "reading-schematics", title: "原理图怎么读", summary: "网络标号、电源符号、总线：按信号流向读图。", level: "基础", minutes: 12, keywords: ["schematic", "net label", "网络标号", "电源符号", "框图", "信号流"] },
@@ -185,6 +206,8 @@ export const STAGES: Stage[] = [
         title: "电路与 PCB 设计",
         summary: "从一个想法到一块能工作的板子，以及怎么调试它。",
         icon: CircuitBoard,
+        cover: "pcb-basics",
+        terms: ["选型", "过孔", "地平面", "EMC", "示波器", "焊盘"],
         lessons: [
           { slug: "design-flow", title: "从需求到电路：设计流程", summary: "需求、框图、选型、原理图、PCB、打样、调试的全过程。", level: "基础", minutes: 10, keywords: ["design flow", "选型", "BOM", "框图", "打样", "EDA", "KiCad", "立创 EDA"] },
           { slug: "pcb-basics", title: "PCB 基础", summary: "层、走线、过孔和封装；线该画多宽。", level: "基础", minutes: 12, keywords: ["PCB", "走线", "过孔", "via", "铜厚", "线宽", "封装", "丝印", "阻焊", "四层板"] },
@@ -202,8 +225,9 @@ export const STAGES: Stage[] = [
       {
         id: "boards",
         title: "拆开源开发板",
-        summary: "从电源读到主芯片：每块板子分成几个功能块，先猜，再一步步读图，再动手试。",
+        summary: "从供电读到主芯片：先猜，再一步步读图，然后动手试。",
         icon: Microchip,
+        terms: ["Arduino Uno", "Pico", "ESP32", "供电", "自动下载"],
         lessons: [
           { slug: "arduino-uno", title: "拆一块 Arduino Uno", summary: "电源怎么自动切换，程序怎么下载进去，打开串口为什么会复位。", level: "进阶", minutes: 30, keywords: ["Arduino", "Uno", "ATmega328P", "ATmega16U2", "auto reset", "自动复位", "电源切换", "FDN340P", "LMV358", "NCP1117", "开发板", "teardown"] },
           { slug: "raspberry-pi-pico", title: "拆一块 Raspberry Pi Pico", summary: "一颗升降压芯片怎么从 1.8–5.5 V 稳出 3.3 V，程序放在哪，按住 BOOTSEL 为什么会变成 U 盘。", level: "进阶", minutes: 30, keywords: ["Raspberry Pi", "Pico", "RP2040", "树莓派", "RT6150", "buck-boost", "升降压", "W25Q16", "QSPI", "BOOTSEL", "UF2", "VSYS", "开发板", "teardown"] },

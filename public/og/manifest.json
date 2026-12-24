@@ -607,7 +607,7 @@
   "/learn/boards": {
    "kicker": "拆板子 · 开源开发板",
    "title": "拆开源开发板",
-   "summary": "从电源读到主芯片：每块板子分成几个功能块，先猜，再一步步读图，再动手试。",
+   "summary": "从供电读到主芯片：先猜，再一步步读图，然后动手试。",
    "meta": [
     "3 节课",
     "约 90 分钟"
@@ -775,7 +775,7 @@
   "/en/learn/components": {
    "kicker": "Stage 1 · Circuit basics",
    "title": "Basic components",
-   "summary": "Resistors, capacitors, inductors and switches: what they do and how to choose them.",
+   "summary": "Resistors, capacitors, inductors, switches: what they do, how to choose.",
    "meta": [
     "5 lessons",
     "About 48 min"
@@ -829,7 +829,7 @@
   "/en/learn/ac-signals": {
    "kicker": "Stage 1 · Circuit basics",
    "title": "AC and signals",
-   "summary": "Once voltage changes over time, circuits gain a new dimension: frequency.",
+   "summary": "Once voltage changes over time, frequency enters the picture.",
    "meta": [
     "5 lessons",
     "About 56 min"
@@ -928,7 +928,7 @@
   "/en/learn/analog": {
    "kicker": "Stage 2 · Semiconductors and analog",
    "title": "Analog circuits",
-   "summary": "Amplifiers, comparators and oscillators built from op-amps and transistors.",
+   "summary": "Amplifiers, comparators, oscillators, from op-amps and transistors.",
    "meta": [
     "4 lessons",
     "About 52 min"
@@ -1018,7 +1018,7 @@
   "/en/learn/digital": {
    "kicker": "Stage 3 · Digital, microcontrollers and sensors",
    "title": "Digital circuits",
-   "summary": "Logic gates, flip-flops, and the bridge between the analog and digital worlds.",
+   "summary": "Logic gates, flip-flops, and the bridge from analog to digital.",
    "meta": [
     "5 lessons",
     "About 54 min"
@@ -1126,7 +1126,7 @@
   "/en/learn/sensors": {
    "kicker": "Stage 3 · Digital, microcontrollers and sensors",
    "title": "Sensors",
-   "summary": "Turning temperature, light, motion and force into signals a microcontroller can read.",
+   "summary": "Turning heat, light, motion and force into signals a chip can read.",
    "meta": [
     "5 lessons",
     "About 56 min"
@@ -1324,7 +1324,7 @@
   "/en/learn/boards": {
    "kicker": "Teardowns · open-source boards",
    "title": "Open-source board teardowns",
-   "summary": "From the power input to the main chip: each board in a few blocks. Predict, read the schematic step by step, then try it.",
+   "summary": "From power input to main chip: predict, read the schematic, try it.",
    "meta": [
     "3 lessons",
     "About 90 min"

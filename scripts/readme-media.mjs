@@ -1,11 +1,11 @@
 /**
- * The pictures in README.md / README.en.md, each in Chinese and English, light and dark:
+ * Two of the pictures in README.md / README.en.md, each in Chinese and English, light and dark (the home page and
+ * its chapter cards come from jim-learn: `npx jim-learn-og readme`):
  *
  *   docs/images/cover-<zh|en>-<light|dark>.png  the cover: name, headline and the Uno in 3D
- *   docs/images/home-<zh|en>-<light|dark>.png   the home page, sidebar with every chapter, for the outline
  *   docs/images/demo-<zh|en>-<light|dark>.gif   a lab in motion: harmonics added one by one into a square wave
  *
- *   node scripts/readme-media.mjs             # all twelve
+ *   node scripts/readme-media.mjs             # all eight
  *   node scripts/readme-media.mjs demo-zh     # just the ones whose name contains this
  *
  * Captures the real pages from the dev server (npm run dev, port 5273; or set SHOTS_DEV_URL, e.g. to the
@@ -138,25 +138,6 @@ async function cover(browser, theme, l, name) {
   await page.close()
 }
 
-/** The home page as a reader first sees it, every stage and chapter in the sidebar, framed like a window. */
-async function home(browser, theme, l, name) {
-  // tall enough for the whole sidebar, which runs longer in English (stage names wrap)
-  const H = 940
-  const page = await open(browser, theme, l, "/", { size: { width: 1280, height: H } })
-  await page.waitForTimeout(800)
-  const shot = await page.screenshot()
-  await page.close()
-  const t = THEME[theme]
-  const pad = 40
-  const framed = await browser.newPage({ viewport: { width: 1280 + 2 * pad, height: H + 2 * pad }, deviceScaleFactor: 1.25 })
-  await framed.setContent(`<!doctype html><html><body style="margin:0;padding:${pad}px;background:${t.bg}">
-    <div style="border:1px solid ${t.border};border-radius:12px;overflow:hidden;line-height:0;box-shadow:${theme === "light" ? "0 8px 30px rgba(31,35,40,.12)" : "none"}">
-      <img src="data:image/png;base64,${shot.toString("base64")}" style="display:block;width:100%">
-    </div></body></html>`)
-  await framed.screenshot({ path: out(`${name}.png`) })
-  await framed.close()
-}
-
 /**
  * The Fourier lab, harmonics slider dragged from 1 up to 25 and back. Each value is captured once
  * (the way down reuses them); a drawn pointer sits on the thumb, since screenshots carry no cursor.
@@ -244,7 +225,7 @@ async function demo(browser, theme, l, name) {
 
 const browser = await chromium.launch({ channel: "chrome" })
 try {
-  for (const [kind, make, ext] of [["cover", cover, "png"], ["home", home, "png"], ["demo", demo, "gif"]])
+  for (const [kind, make, ext] of [["cover", cover, "png"], ["demo", demo, "gif"]])
     for (const lang of ["zh", "en"])
       for (const theme of ["light", "dark"]) {
         const name = `${kind}-${lang}-${theme}`

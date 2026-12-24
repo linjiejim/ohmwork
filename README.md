@@ -33,8 +33,15 @@
 | **拆板子** | 真实的开源开发板，按功能一块一块读 | [Arduino Uno](https://ohmwork.linjiejim.com/learn/boards/arduino-uno) · [Raspberry Pi Pico](https://ohmwork.linjiejim.com/learn/boards/raspberry-pi-pico) · [ESP32-DevKitC](https://ohmwork.linjiejim.com/learn/boards/esp32-devkitc) |
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/chapters-zh-dark.png">
+  <img alt="首页的目录：每章一张卡片，一张示意图加一句话，鼠标指着的那张飘出这一章的关键词" src="docs/images/chapters-zh-light.png">
+</picture>
+
+首页先问一个问题，点一下就看到答案：
+
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-zh-dark.png">
-  <img alt="Ohmwork 首页：左边侧栏按阶段列出全部章节和学习进度，右边是标语和欧姆定律实验台" src="docs/images/home-zh-light.png">
+  <img alt="Ohmwork 首页：这个小电阻，拿掉会怎样？5 V 电池、300 Ω 电阻和一颗亮着的红色 LED 连成一圈，电流 10 mA" src="docs/images/home-zh-light.png">
 </picture>
 
 ## 反馈与讨论
@@ -47,7 +54,8 @@
 
 - **[Turnery](https://turnery.linjiejim.com/learn)** · 工业建模：讲概念、不绑定软件的 3D 工业建模课，每个概念配一个能亲手操作的 3D 场景，真实零件按特征树一步步重建。
 - **[Headroom](https://headroom.linjiejim.com)** · 系统设计：用能拖、能调、数值真算的小模型，讲排队、缓存、重试、复制、分片。
-- **Descent** · AI 原理：从梯度下降讲到大模型和 Agent，亲手训练一个小语言模型，再把它拆开看。（在做）
+- **[Descent](https://descent.linjiejim.com)** · AI 原理：从梯度下降讲到大模型和 Agent，亲手训练一个小语言模型，再把它拆开看。
+- **[Whitespace](https://whitespace.linjiejim.com)** · 界面设计：把难看的界面一步步改好，间距、对齐、字号、颜色、交互和设计系统，每一步都能自己动手，读数当场量。
 
 ## 本地运行
 

@@ -50,17 +50,18 @@ TUTOR_KEY=anything TUTOR_BASE_URL=http://127.0.0.1:8799 npm run dev:account
 ### README 的封面、首页截图和动图
 
 ```bash
-node scripts/readme-media.mjs                    # 封面、首页截图和动图，中英文 × 浅色深色，共 12 个文件，写进 docs/images/
+npx jim-learn-og readme                          # 首页和章节卡片，中英文 × 浅色深色，共 8 个文件，写进 docs/images/
+node scripts/readme-media.mjs                    # 封面和动图，中英文 × 浅色深色，共 8 个文件，也写进 docs/images/
 node scripts/readme-media.mjs demo-zh            # 只做名字里带这个的
 SHOTS_DEV_URL=https://ohmwork.linjiejim.com node scripts/readme-media.mjs   # 拍线上的
 ```
 
 - **封面** `cover-<语言>-<主题>.png`：1280 × 640 的 HTML 模板，左边名字和标语，右边是真页面截下来的立体 Uno。比例 2:1，也能直接当仓库的社交预览图（Settings → Social preview，要手动上传）。
-- **首页截图** `home-<语言>-<主题>.png`：放在「课程大纲」下面，1280 × 940 的窗口，侧栏里全部章节都露出来（英文的阶段名会折行，所以窗口要这么高），外面加一圈边框。
+- **首页截图** `home-<语言>-<主题>.png`（首屏）和 `chapters-<语言>-<主题>.png`（前三行章节卡片，鼠标指着其中一张）：几门课共用 jim-learn 的命令，改了首页就重拍。
 - **动图** `demo-<语言>-<主题>.gif`：「用正弦波拼出一个波形」实验，谐波滑块从 1 拖到 25 再回来。每个取值截一帧，ffmpeg 用 64 色调色板压成 GIF，每张 500 KB 上下；要装 ffmpeg（`brew install ffmpeg`）。
 - 背景用 GitHub 页面本身的颜色（浅色 `#ffffff`、深色 `#0d1117`），README 里用 `<picture>` 按读者的主题挑一张，图没有边。
 
-用本机装的 Chrome（playwright-core），减少动态效果（立体视图的镜头直接停在终点）、1.5 倍像素（首页截图 1.25 倍，整页文件不至于太大）。默认拍 `http://localhost:5273`，开着开发服务器再跑。首页、Uno 的立体板子或傅里叶实验的界面改了，重跑一次。
+用本机装的 Chrome（playwright-core），减少动态效果（立体视图的镜头直接停在终点）、1.5 倍像素。默认拍 `http://localhost:5273`，开着开发服务器再跑。首页、Uno 的立体板子或傅里叶实验的界面改了，重跑一次。
 
 ### PR 里的截图和录屏
 

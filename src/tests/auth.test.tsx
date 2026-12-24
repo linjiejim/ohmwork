@@ -316,8 +316,8 @@ describe("optional sign-in & cloud sync", () => {
 
   it("leaves normal section anchors alone", async () => {
     installAccountService()
-    window.history.replaceState(null, "", "/#section-ohm")
-    renderApp("/")
+    window.history.replaceState(null, "", "/learn/basics/ohms-law#section-ohm")
+    renderApp("/learn/basics/ohms-law")
     await waitFor(() => expect(screen.getByRole("button", { name: "登录同步进度" })).toBeTruthy())
     expect(window.location.hash).toBe("#section-ohm")
   })

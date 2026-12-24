@@ -14,20 +14,20 @@ export const STAGES_EN: Record<string, Words> = {
   teardowns: { title: "Teardowns · open-source boards", summary: "Put what you've learned to work on real boards: take boards with published schematics apart block by block, and see why every part is there." },
 }
 
-export const CHAPTERS_EN: Record<string, Words> = {
-  basics: { title: "Electricity basics", summary: "Voltage, current, resistance, and the few laws that tie them together." },
-  components: { title: "Basic components", summary: "Resistors, capacitors, inductors and switches: what they do and how to choose them." },
-  "ac-signals": { title: "AC and signals", summary: "Once voltage changes over time, circuits gain a new dimension: frequency." },
-  semiconductors: { title: "Semiconductor devices", summary: "How diodes, BJTs and MOSFETs work, and how to use them as switches." },
-  analog: { title: "Analog circuits", summary: "Amplifiers, comparators and oscillators built from op-amps and transistors." },
-  power: { title: "Power supplies", summary: "Every circuit starts with power: rectifying, regulating, batteries." },
-  digital: { title: "Digital circuits", summary: "Logic gates, flip-flops, and the bridge between the analog and digital worlds." },
-  mcu: { title: "Microcontrollers and buses", summary: "How to use a microcontroller's pins, and how chips talk to each other." },
-  sensors: { title: "Sensors", summary: "Turning temperature, light, motion and force into signals a microcontroller can read." },
-  rf: { title: "RF and wireless", summary: "When signals leave the wire: waves, modulation, antennas and matching." },
-  schematics: { title: "Reading schematics", summary: "Break an unfamiliar schematic into blocks you recognize." },
-  design: { title: "Circuit and PCB design", summary: "From an idea to a working board, and how to debug it." },
-  boards: { title: "Open-source board teardowns", summary: "From the power input to the main chip: each board in a few blocks. Predict, read the schematic step by step, then try it." },
+export const CHAPTERS_EN: Record<string, Words & { terms?: string[] }> = {
+  basics: { title: "Electricity basics", summary: "Voltage, current, resistance, and the few laws that tie them together.", terms: ["Ohm's law", "Voltage", "Current", "Power", "Dividers", "Parallel"] },
+  components: { title: "Basic components", summary: "Resistors, capacitors, inductors, switches: what they do, how to choose.", terms: ["Color bands", "Capacitor", "Inductor", "Relay", "Latching", "E12 values"] },
+  "ac-signals": { title: "AC and signals", summary: "Once voltage changes over time, frequency enters the picture.", terms: ["Frequency", "RMS", "Impedance", "Filters", "Resonance", "Spectrum"] },
+  semiconductors: { title: "Semiconductor devices", summary: "How diodes, BJTs and MOSFETs work, and how to use them as switches.", terms: ["Diode", "MOSFET", "BJT", "Zener", "Forward drop"] },
+  analog: { title: "Analog circuits", summary: "Amplifiers, comparators, oscillators, from op-amps and transistors.", terms: ["Op-amp", "Virtual short", "Comparator", "Bias", "Oscillator", "555"] },
+  power: { title: "Power supplies", summary: "Every circuit starts with power: rectifying, regulating, batteries.", terms: ["Rectifier", "Regulator", "Buck", "Ripple", "Charging", "Efficiency"] },
+  digital: { title: "Digital circuits", summary: "Logic gates, flip-flops, and the bridge from analog to digital.", terms: ["Logic gates", "Flip-flop", "PWM", "Clock", "Sampling", "Binary"] },
+  mcu: { title: "Microcontrollers and buses", summary: "How to use a microcontroller's pins, and how chips talk to each other.", terms: ["I²C", "UART", "SPI", "Pull-up", "CAN", "Pins"] },
+  sensors: { title: "Sensors", summary: "Turning heat, light, motion and force into signals a chip can read.", terms: ["Thermistor", "Acceleration", "Ultrasonic", "Bridge", "Photodiode", "Calibration"] },
+  rf: { title: "RF and wireless", summary: "When signals leave the wire: waves, modulation, antennas and matching.", terms: ["Antenna", "Wavelength", "Modulation", "Matching", "dBm", "Standing wave"] },
+  schematics: { title: "Reading schematics", summary: "Break an unfamiliar schematic into blocks you recognize.", terms: ["Symbols", "Net labels", "Decoupling", "Datasheet", "Max ratings"] },
+  design: { title: "Circuit and PCB design", summary: "From an idea to a working board, and how to debug it.", terms: ["Selection", "Vias", "Ground plane", "EMC", "Oscilloscope", "Pads"] },
+  boards: { title: "Open-source board teardowns", summary: "From power input to main chip: predict, read the schematic, try it.", terms: ["Arduino Uno", "Pico", "ESP32", "Power input", "Auto-reset"] },
 }
 
 export const LESSONS_EN: Record<string, Words & { keywords?: string[] }> = {

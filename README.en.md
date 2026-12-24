@@ -33,8 +33,15 @@ Five stages, 13 chapters, 58 lessons. Each chapter name opens it:
 | **Teardowns** | Real open-source boards, read block by block | [Arduino Uno](https://ohmwork.linjiejim.com/en/learn/boards/arduino-uno) · [Raspberry Pi Pico](https://ohmwork.linjiejim.com/en/learn/boards/raspberry-pi-pico) · [ESP32-DevKitC](https://ohmwork.linjiejim.com/en/learn/boards/esp32-devkitc) |
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/chapters-en-dark.png">
+  <img alt="The contents on the home page: a card per chapter with a drawing and one sentence, the chapter's words drifting over the one being pointed at" src="docs/images/chapters-en-light.png">
+</picture>
+
+The home page opens with a question, and one press answers it:
+
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-en-dark.png">
-  <img alt="The Ohmwork home page: the sidebar lists every chapter by stage with your progress; on the right, the headline and the Ohm's law bench" src="docs/images/home-en-light.png">
+  <img alt="Ohmwork's home page: what if you take this resistor out? A 5 V battery, a 300 Ω resistor and a lit red LED in a loop, 10 mA flowing" src="docs/images/home-en-light.png">
 </picture>
 
 ## Feedback
@@ -47,7 +54,8 @@ Other interactive courses in the same series:
 
 - **[Turnery](https://turnery.linjiejim.com/en/learn)** · CAD modeling: modeling ideas that work in any software. Every concept comes with a 3D scene to try, and real parts are rebuilt step by step from their feature trees.
 - **[Headroom](https://headroom.linjiejim.com)** · System design (Chinese for now): small models you can drag and tune, the numbers really computed, for queues, caches, retries, replication and sharding.
-- **Descent** · How AI works: from gradient descent to large models and agents. Train a small language model yourself, then take it apart. (In the works)
+- **[Descent](https://descent.linjiejim.com)** · How AI works (Chinese for now): from gradient descent to large models and agents. Train a small language model yourself, then take it apart.
+- **[Whitespace](https://whitespace.linjiejim.com)** · Interface design (Chinese for now): fix ugly screens one step at a time, with every number measured on the spot.
 
 ## Run it
 

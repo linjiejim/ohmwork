@@ -1,25 +1,26 @@
 import * as React from "react"
-import { BookA, Calculator, Shapes } from "lucide-react"
-import { HomePage as CourseHome, useKitText } from "jim-learn/kit"
-import { LESSONS } from "@/curriculum/curriculum"
+import { HomePage as CourseHome } from "jim-learn/kit"
 import { useSiteText } from "@/i18n/react"
 
-// The demo widget brings the lab toolkit and KaTeX with it; keep them out of the first download.
-const OhmsLawLab = React.lazy(() => import("@/widgets/basics/OhmsLawLab").then((m) => ({ default: m.OhmsLawLab })))
+const Opening = React.lazy(() => import("./Opening"))
 
-/** jim-learn/kit's home page with Ohmwork's pitch, its demo (the Ohm's law bench) and its three reference pages. */
+/** The series' home page with Ohmwork's words and its opening: what the little resistor beside an LED is for. */
 export function HomePage() {
-  const t = useSiteText()
-  const { nav } = useKitText()
+  const { home, nav } = useSiteText()
   return (
     <CourseHome
-      title={t.home.title}
-      lead={t.home.lead(LESSONS.length)}
-      demo={<OhmsLawLab compact />}
-      shortcuts={[
-        { to: "/tools", icon: Calculator, title: t.nav.tools, text: t.home.toolsText },
-        { to: "/symbols", icon: Shapes, title: t.nav.symbols, text: t.home.symbolsText },
-        { to: "/glossary", icon: BookA, title: nav.glossary, text: t.home.glossaryText },
+      title={home.title.map((part) => (
+        <span key={part} className="inline-block whitespace-pre">
+          {part}
+        </span>
+      ))}
+      lead={home.lead}
+      demo={<Opening />}
+      demoHeight={500}
+      point={home.point}
+      links={[
+        { to: "/tools", label: nav.tools },
+        { to: "/symbols", label: nav.symbols },
       ]}
     />
   )
