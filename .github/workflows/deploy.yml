@@ -31,6 +31,8 @@ jobs:
       - run: npm run build
         env:
           VITE_ACCOUNT_BASE: ${{ vars.VITE_ACCOUNT_BASE }}
+          # "1" once the account center offers the tutor's trial (src/course.ts → tutor.trial); unset: no trial is offered
+          VITE_TUTOR_TRIAL: ${{ vars.VITE_TUTOR_TRIAL }}
           # Cloudflare Web Analytics, "domain=token" (vite.config.ts → cfWebAnalytics); unset in forks
           CF_WEB_ANALYTICS: ${{ vars.CF_WEB_ANALYTICS }}
       # without them every deep link is a bare 404: fail here, not in production

@@ -33,7 +33,9 @@ export const course = defineCourse({
    * 助教: a side panel where the reader asks a model about the page, with a DeepSeek key of their own (kept
    * encrypted in the browser, sent to DeepSeek only). The panel, markdown and mermaid are fetched when it is
    * first opened; a lesson's source is fetched when a question about it is asked. A signed-in reader without a key
-   * gets a few questions a day through the account center (`trial`; off wherever sign-in is off).
+   * gets a few questions a day through the account center (`trial`; off wherever sign-in is off). The panel tells
+   * guests about the trial as soon as it is on here, so a build only turns it on once the account center really
+   * offers it: VITE_TUTOR_TRIAL=1 (a repository variable, like VITE_ACCOUNT_BASE). Always on in development.
    * jim-learn's docs/tutor.md has the whole of it.
    */
   tutor: {
@@ -46,7 +48,7 @@ export const course = defineCourse({
     // each lesson's source as a text file of the site: vite.config.ts → lessonSources() writes them
     sources: `${import.meta.env.BASE_URL}lesson-source`,
     mermaid: () => import("mermaid"),
-    trial: true,
+    trial: import.meta.env.DEV || import.meta.env.VITE_TUTOR_TRIAL === "1",
     // development: the model's address can be changed in settings, to point at a stand-in on localhost
     customEndpoint: import.meta.env.DEV,
   },

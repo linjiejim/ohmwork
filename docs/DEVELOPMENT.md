@@ -30,7 +30,7 @@ npm test           # 课程冒烟测试（中英文）+ 立体视图 + 设计守
 
 开发时不用真 key 也能试：起一个兼容 OpenAI 接口的本机服务，在助教的设置里把「接口地址」指过去（这两个输入框只在开发时出现，`customEndpoint: import.meta.env.DEV`）。
 
-试用额度（登录的读者每天免费问几次）经账号中心转发，线上要在账号中心那边开（jim-learn 的 [部署账号服务](https://github.com/linjiejim/jim-learn/blob/main/docs/deploy.md)）。本地联调：
+试用额度（登录的读者每天免费问几次）经账号中心转发，线上要先在账号中心那边开（jim-learn 的 [部署账号服务](https://github.com/linjiejim/jim-learn/blob/main/docs/deploy.md)），再让本站的构建带上 `VITE_TUTOR_TRIAL=1`。开发时一直是开的，本地联调：
 
 ```bash
 TUTOR_KEY=anything TUTOR_BASE_URL=http://127.0.0.1:8799 npm run dev:account
@@ -101,7 +101,7 @@ node scripts/pr-assets.mjs 5 login.png account.png   # 5 是 PR 号；还没开 
 - **域名**：在仓库的 Pages 设置里绑定。DNS 在腾讯云 DNSPod，记录为 `CNAME ohmwork → linjiejim.github.io.`
 - **页面路由**：用的是路径式路由。打包时给每个页面（课程、章节、工具、速查）各写一份 HTML，带它自己的标题、描述和分享卡片，深层链接直接返回 200；另写 `404.html`（不进搜索）兜住其余地址，和 `sitemap.xml`。页面清单在 `src/site/seo.ts`（jim-learn/kit 的 `createSeo`：首页、各章、各课由目录生成，这里只加工具箱、各工具、符号速查、术语表），加课不用另外登记。
 - **语言**：中文在根路径，英文在 `/en/` 下。「是否发布」在 `src/site/site.config.ts`，写法见 AUTHORING.md「多语言」。
-- **助教**：读者自己的 key 不经过任何服务器，没有要部署的东西。构建检查里多一条：`dist/lesson-source/` 下的课文原文必须在。试用额度走账号中心，开关在 jim-learn 那边。
+- **助教**：读者自己的 key 不经过任何服务器，没有要部署的东西。构建检查里多一条：`dist/lesson-source/` 下的课文原文必须在。试用额度走账号中心，有两个开关：账号中心那边设了 `TUTOR_KEY` 才有额度可用；本站构建带 `VITE_TUTOR_TRIAL=1`（仓库 **Settings → Variables**）面板才会向读者提起试用。先开前一个，再开后一个，否则读者登录了却没有试用可用。
 - **可选的登录与进度同步**：用 Jim 各门课共用的账号中心 `https://account.jimlin.me`。账号服务、协议和这里用的客户端核心都在 [jim-learn](https://github.com/linjiejim/jim-learn) 仓库，部署也在那边做；登录界面、文案和进度的对接也在 jim-learn/kit 里，本仓库只在 `src/course.ts` 给出账号中心地址。构建时带 `VITE_ACCOUNT_BASE`（仓库 **Settings → Variables → Actions** 里设成 `https://account.jimlin.me`，`deploy.yml` 会读）才显示登录入口；没配就是纯本地模式。
 
 ## 目录结构

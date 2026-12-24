@@ -41,7 +41,7 @@ describe("the tutor", () => {
     expect(screen.queryByRole("button", { name: /助教/ })).toBeNull()
   })
 
-  it("names the course's subject and offers the trial", () => {
+  it("names the course's subject, and offers the trial where the build turns it on (development always does)", () => {
     const options = course.tutor?.options
     expect(options?.subject).toEqual({ zh: "电子电路", en: "electronics" })
     expect(options?.trial).toBe(true)
