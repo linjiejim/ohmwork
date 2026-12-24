@@ -20,6 +20,24 @@ npm run preview    # 在本地起打包后的站点
 npm test           # 课程冒烟测试（中英文）+ 立体视图 + 设计守卫 + 账号与同步测试
 ```
 
+## 助教
+
+课程页右边的 AI 助教（侧栏「助教」，⌘J）是 [jim-learn/kit 的功能](https://github.com/linjiejim/jim-learn/blob/main/docs/tutor.md)：读者用自己的 DeepSeek key 提问，key 加密存在浏览器里，请求从浏览器直接发给 DeepSeek；选中文字可以问、可以记成笔记，之后一起问。行为、安全边界和测试都在 jim-learn，本仓库只有三处接线：
+
+- `src/course.ts` 的 `tutor`：这门课讲什么、给模型的约定、课文原文从哪取、开不开试用。
+- `vite.config.ts` 的 `lessonSources()`：构建时把每节课的原文写成 `dist/lesson-source/<章>/<课>.txt`（英文 `<课>.en.txt`），问到这节课时才取；`contentPolicy()`：给构建出的页面加内容安全策略，页面脚本只能向本站、DeepSeek、账号中心和统计发请求。
+- `src/tests/tutor.test.tsx`：侧栏里有入口、每节写好的课都有原文文件。
+
+开发时不用真 key 也能试：起一个兼容 OpenAI 接口的本机服务，在助教的设置里把「接口地址」指过去（这两个输入框只在开发时出现，`customEndpoint: import.meta.env.DEV`）。
+
+试用额度（登录的读者每天免费问几次）经账号中心转发，线上要在账号中心那边开（jim-learn 的 [部署账号服务](https://github.com/linjiejim/jim-learn/blob/main/docs/deploy.md)）。本地联调：
+
+```bash
+TUTOR_KEY=anything TUTOR_BASE_URL=http://127.0.0.1:8799 npm run dev:account
+```
+
+加了新课不用做什么：原文文件按 `src/content` 里有什么生成。
+
 ## 检查
 
 - **版面**（文字重叠、出界、图上标签压在线或点上、横向溢出）：开着开发服务器，`npm run audit`（jim-learn/kit 的 `jim-learn-audit`），桌面 1280 和手机 390 各跑一遍，有问题退出码 1；`-- --prefix basics/` 只查一章。
@@ -83,6 +101,7 @@ node scripts/pr-assets.mjs 5 login.png account.png   # 5 是 PR 号；还没开 
 - **域名**：在仓库的 Pages 设置里绑定。DNS 在腾讯云 DNSPod，记录为 `CNAME ohmwork → linjiejim.github.io.`
 - **页面路由**：用的是路径式路由。打包时给每个页面（课程、章节、工具、速查）各写一份 HTML，带它自己的标题、描述和分享卡片，深层链接直接返回 200；另写 `404.html`（不进搜索）兜住其余地址，和 `sitemap.xml`。页面清单在 `src/site/seo.ts`（jim-learn/kit 的 `createSeo`：首页、各章、各课由目录生成，这里只加工具箱、各工具、符号速查、术语表），加课不用另外登记。
 - **语言**：中文在根路径，英文在 `/en/` 下。「是否发布」在 `src/site/site.config.ts`，写法见 AUTHORING.md「多语言」。
+- **助教**：读者自己的 key 不经过任何服务器，没有要部署的东西。构建检查里多一条：`dist/lesson-source/` 下的课文原文必须在。试用额度走账号中心，开关在 jim-learn 那边。
 - **可选的登录与进度同步**：用 Jim 各门课共用的账号中心 `https://account.jimlin.me`。账号服务、协议和这里用的客户端核心都在 [jim-learn](https://github.com/linjiejim/jim-learn) 仓库，部署也在那边做；登录界面、文案和进度的对接也在 jim-learn/kit 里，本仓库只在 `src/course.ts` 给出账号中心地址。构建时带 `VITE_ACCOUNT_BASE`（仓库 **Settings → Variables → Actions** 里设成 `https://account.jimlin.me`，`deploy.yml` 会读）才显示登录入口；没配就是纯本地模式。
 
 ## 目录结构

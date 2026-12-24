@@ -35,6 +35,8 @@ jobs:
           CF_WEB_ANALYTICS: ${{ vars.CF_WEB_ANALYTICS }}
       # without them every deep link is a bare 404: fail here, not in production
       - run: test -f dist/404.html && test -f dist/learn/basics/ohms-law.html && test -f dist/learn/basics/index.html && test -f dist/sitemap.xml
+      # the tutor reads a lesson from these (vite.config.ts → lessonSources)
+      - run: test -s dist/lesson-source/basics/ohms-law.txt && test -s dist/lesson-source/basics/ohms-law.en.txt
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:

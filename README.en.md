@@ -11,6 +11,7 @@ An interactive electronics course: every idea comes with a small lab you can dra
 - **Short quizzes** in every lesson, each answer explained
 - **3D views**: antenna patterns, radio waves, whole development boards, turned with a drag
 - **Reference**: 12 calculators, a symbol guide and a glossary
+- **An AI tutor**: select a sentence to ask about it, or mark passages and ask about them together later. It runs on your own DeepSeek key, kept encrypted in your browser and sent to DeepSeek only, never through this site
 
 <p align="center">
   <picture>

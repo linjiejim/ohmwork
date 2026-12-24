@@ -7,7 +7,7 @@ import mdx from "@mdx-js/rollup"
 import remarkGfm from "remark-gfm"
 import remarkMath from "remark-math"
 import rehypeKatex from "rehype-katex"
-import { sitePages } from "jim-learn/kit/vite"
+import { contentPolicy, lessonSources, sitePages } from "jim-learn/kit/vite"
 import { seo } from "./src/site/seo.ts"
 import { SITE } from "./src/site/site.config.ts"
 
@@ -48,6 +48,11 @@ export default defineConfig({
     // one HTML file per page (title, description, share card, language alternates), 404.html and sitemap.xml
     sitePages(seo, { root: import.meta.dirname }),
     cfWebAnalytics(),
+    // each lesson's source as a text file (dist/lesson-source/<chapter>/<slug>.txt), for the tutor (src/course.ts → tutor.sources)
+    lessonSources({ root: import.meta.dirname }),
+    // the built pages may send requests only to the site itself, the tutor's model service, the account center and
+    // the analytics beacon: a reader's model key is kept (encrypted) in this origin (jim-learn's docs/tutor.md)
+    contentPolicy({ connect: ["https://api.deepseek.com", process.env.VITE_ACCOUNT_BASE, process.env.CF_WEB_ANALYTICS?.trim() ? "https://cloudflareinsights.com" : undefined] }),
   ],
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
   server: { port: SITE.devPort },

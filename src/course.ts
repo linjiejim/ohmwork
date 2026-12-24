@@ -29,4 +29,25 @@ export const course = defineCourse({
   preview: import.meta.env.DEV,
   // voltage orange, current blue: <Timing> draws a signal as a voltage unless it says otherwise
   colors: { series: SERIES_COLORS, signal: trace.voltage },
+  /*
+   * 助教: a side panel where the reader asks a model about the page, with a DeepSeek key of their own (kept
+   * encrypted in the browser, sent to DeepSeek only). The panel, markdown and mermaid are fetched when it is
+   * first opened; a lesson's source is fetched when a question about it is asked. A signed-in reader without a key
+   * gets a few questions a day through the account center (`trial`; off wherever sign-in is off).
+   * jim-learn's docs/tutor.md has the whole of it.
+   */
+  tutor: {
+    load: () => import("jim-learn/kit/tutor"),
+    subject: { zh: "电子电路", en: "electronics" },
+    brief: {
+      zh: "这门课的约定：计算题写出代入数值的那一步，结果带单位。涉及市电、高压、大电流和锂电池的操作，回答里提醒安全。",
+      en: "This course's habits: in a calculation, show the step where the numbers go in, and give the result with its unit. When mains voltage, high voltage, large currents or lithium cells are involved, mention safety.",
+    },
+    // each lesson's source as a text file of the site: vite.config.ts → lessonSources() writes them
+    sources: `${import.meta.env.BASE_URL}lesson-source`,
+    mermaid: () => import("mermaid"),
+    trial: true,
+    // development: the model's address can be changed in settings, to point at a stand-in on localhost
+    customEndpoint: import.meta.env.DEV,
+  },
 })
