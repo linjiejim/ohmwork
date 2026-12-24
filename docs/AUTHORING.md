@@ -15,6 +15,7 @@
 | 这一章的交互组件 | `src/widgets/<章 id>/<组件名>.tsx`，一个组件一个文件，具名导出 |
 | 课程目录（标题、摘要、难度） | `src/curriculum/curriculum.ts`，标题和 slug 已定，不要改 |
 | 交互工具包 | `src/lab/`，从 `@/lab` 统一导入 |
+| 章节页的示意图 | `src/art/<章 id>.tsx`，一章一个文件，见下文「示意图」 |
 
 标题、难度、时长由页面从 `curriculum.ts` 读出来显示，**MDX 里不要再写一级标题和 frontmatter**。
 
@@ -340,6 +341,17 @@ npx jim-learn-films frames basics/ohms-law --dark
 - 一屏一个重点，元素不超过 6～8 个；舞台左右都用上，不挤在中间一小块。
 - 浅色和深色都看一遍（`--dark`）。
 
+## 示意图
+
+每节课在章节页上是一张卡片，配一张图，画在 `src/art/<章 id>.tsx`，按课的 slug 登记。漏画了 `src/tests/art.test.ts` 会报。
+
+放哪、怎么画、用哪些零件，各门课一样，见 jim-learn 的[示意图](https://github.com/linjiejim/jim-learn/blob/main/docs/kit.md#示意图)。零件从 `jim-learn/kit/art` 引；这门课自己的在 `src/art/parts/`。这门课另外几条：
+
+- 电路用 `src/lab/schematic.tsx` 的真实符号，放在 `<Circuit>` 里，线头要接上端子；电流用 `<Flow>` 画成蓝点，越密越大。
+- 电压橙、电流蓝、功率红，和正文一样（`src/lab/colors.ts`）。极性、引脚、时序沿、数值对着正文核一遍。
+- 要写字就用 `<Say zh en>`，英文页不能出现中文；符号、数字和单位不用配对。
+- 从具体文件引零件（`@/lab/schematic`），不从 `@/lab` 引，不然章节页会把整个实验工具包一起下载。
+
 ## 拆板子
 
 「拆板子」一栏的每节课拆一块真实的开源开发板，课文在 `src/content/boards/`，组件在 `src/widgets/boards/<板子>/`，共用的零件在 `src/widgets/boards/kit.tsx`：
@@ -428,7 +440,8 @@ export function OhmsLawLab() {
 ```bash
 npx tsc --noEmit
 npx vitest run src/tests/lessons.test.tsx -t "<章 id>/"
+npx vitest run src/tests/art.test.ts
 npx vitest run src/tests/design
 ```
 
-第二条会渲染这一章的每节课，把每个滑块拖到两端、每个开关和按钮点一遍，检查有没有报错和 `NaN`。三条都要通过。
+第二条会渲染这一章的每节课，把每个滑块拖到两端、每个开关和按钮点一遍，检查有没有报错和 `NaN`。第三条检查每节课都有示意图。四条都要通过。
