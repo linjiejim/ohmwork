@@ -1,4 +1,4 @@
-import { Activity, AudioWaveform, BatteryCharging, Binary, CircuitBoard, Cpu, Microchip, RadioTower, ScanSearch, Shapes, Thermometer, Triangle, Zap } from "lucide-react"
+import { Activity, AudioWaveform, BatteryCharging, Binary, CircuitBoard, Cog, Cpu, Microchip, RadioTower, ScanSearch, Shapes, Thermometer, Triangle, Zap } from "lucide-react"
 import { defineCurriculum, type Stage } from "jim-learn/kit/config"
 import { CHAPTERS_EN, LESSONS_EN, STAGES_EN } from "./curriculum.en.ts"
 
@@ -118,8 +118,8 @@ export const STAGES: Stage[] = [
   },
   {
     id: "systems",
-    title: "第三阶段 · 数字、单片机与传感器",
-    summary: "从 0 和 1 到一个能感知世界的系统。",
+    title: "第三阶段 · 数字、单片机、传感器与电机",
+    summary: "从 0 和 1 到一个能感知、也能动起来的系统。",
     chapters: [
       {
         id: "digital",
@@ -164,6 +164,17 @@ export const STAGES: Stage[] = [
           { slug: "light-distance", title: "光与距离传感器", summary: "光敏电阻、光电二极管、红外和超声波测距。", level: "基础", minutes: 12, keywords: ["LDR", "photodiode", "光敏", "红外", "超声波", "HC-SR04", "ToF", "飞行时间"] },
           { slug: "motion", title: "运动与位置传感器", summary: "加速度计、陀螺仪、霍尔元件和编码器。", level: "进阶", minutes: 12, keywords: ["IMU", "accelerometer", "gyroscope", "MPU6050", "霍尔", "hall", "encoder", "编码器", "磁力计"] },
           { slug: "force-environment", title: "力、压力与环境传感器", summary: "应变片和电桥怎么称重，湿度气压气体怎么测。", level: "进阶", minutes: 12, keywords: ["strain gauge", "应变片", "惠斯通电桥", "HX711", "称重", "湿度", "气压", "BME280", "气体"] },
+        ],
+      },
+      {
+        id: "motors",
+        title: "电机与驱动",
+        summary: "让东西动起来：五种电机各怎么转，驱动电路怎么选、为什么会烧。",
+        icon: Cog,
+        cover: "dc-motor",
+        terms: ["反电动势", "堵转", "H 桥", "细分", "舵机", "换相", "电调"],
+        lessons: [
+          { slug: "dc-motor", title: "直流电机", summary: "转起来只要 0.15 A，卡住却要 5 A：反电动势、转矩，以及堵转为什么会烧。", level: "基础", minutes: 12, keywords: ["DC motor", "反电动势", "back-EMF", "堵转", "起动电流", "stall", "转矩", "减速箱", "RS-385"] },
         ],
       },
     ],

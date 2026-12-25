@@ -9,7 +9,7 @@ import type { Words } from "jim-learn/kit/config"
 export const STAGES_EN: Record<string, Words> = {
   foundations: { title: "Stage 1 · Circuit basics", summary: "Start here with no background: what electricity is, how to work out a circuit, and the parts you meet everywhere." },
   analog: { title: "Stage 2 · Semiconductors and analog", summary: "Circuits that control: switching, amplifying, regulating." },
-  systems: { title: "Stage 3 · Digital, microcontrollers and sensors", summary: "From 0 and 1 to a system that senses the world." },
+  systems: { title: "Stage 3 · Digital, microcontrollers, sensors and motors", summary: "From 0 and 1 to a system that senses the world, and moves." },
   practice: { title: "Stage 4 · Wireless and real design", summary: "A first look at RF, then turning what you know into a schematic and a board." },
   teardowns: { title: "Teardowns · open-source boards", summary: "Put what you've learned to work on real boards: take boards with published schematics apart block by block, and see why every part is there." },
 }
@@ -24,6 +24,7 @@ export const CHAPTERS_EN: Record<string, Words & { terms?: string[] }> = {
   digital: { title: "Digital circuits", summary: "Logic gates, flip-flops, and the bridge from analog to digital.", terms: ["Logic gates", "Flip-flop", "PWM", "Clock", "Sampling", "Binary"] },
   mcu: { title: "Microcontrollers and buses", summary: "How to use a microcontroller's pins, and how chips talk to each other.", terms: ["I²C", "UART", "SPI", "Pull-up", "CAN", "Pins"] },
   sensors: { title: "Sensors", summary: "Turning heat, light, motion and force into signals a chip can read.", terms: ["Thermistor", "Acceleration", "Ultrasonic", "Bridge", "Photodiode", "Calibration"] },
+  motors: { title: "Motors and drivers", summary: "Making things move: how each motor turns, and how to choose a driver.", terms: ["Back-EMF", "Stall", "H-bridge", "Microsteps", "Servo", "Commutation", "ESC"] },
   rf: { title: "RF and wireless", summary: "When signals leave the wire: waves, modulation, antennas and matching.", terms: ["Antenna", "Wavelength", "Modulation", "Matching", "dBm", "Standing wave"] },
   schematics: { title: "Reading schematics", summary: "Break an unfamiliar schematic into blocks you recognize.", terms: ["Symbols", "Net labels", "Decoupling", "Datasheet", "Max ratings"] },
   design: { title: "Circuit and PCB design", summary: "From an idea to a working board, and how to debug it.", terms: ["Selection", "Vias", "Ground plane", "EMC", "Oscilloscope", "Pads"] },
@@ -73,6 +74,7 @@ export const LESSONS_EN: Record<string, Words & { keywords?: string[] }> = {
   "sensors/light-distance": { title: "Light and distance sensors", summary: "Photoresistors, photodiodes, infrared and ultrasonic ranging." },
   "sensors/motion": { title: "Motion and position sensors", summary: "Accelerometers, gyroscopes, Hall sensors and encoders." },
   "sensors/force-environment": { title: "Force, pressure and environment sensors", summary: "Weighing with strain gauges and bridges; measuring humidity, pressure and gas." },
+  "motors/dc-motor": { title: "DC motors", summary: "0.15 A running free, 5 A when jammed: back-EMF, torque, and why a stalled motor burns." },
   "rf/em-waves": { title: "Electromagnetic waves and the radio spectrum", summary: "Frequency, wavelength, and who uses which band." },
   "rf/modulation": { title: "Modulation: putting information on a carrier", summary: "AM, FM, PM, digital modulation and constellation diagrams." },
   "rf/antennas": { title: "Antennas", summary: "How an antenna turns current into waves: length, pattern and gain." },
