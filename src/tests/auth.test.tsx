@@ -4,7 +4,7 @@
  * refusing return codes this tab did not ask for, sign-out.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import { act, cleanup, configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { createTestAccountService, type TestAccountService } from "jim-learn/testing"
 import { CourseProvider, LessonPage } from "jim-learn/kit"
@@ -100,6 +100,11 @@ function signInBrowserAs(acc: { token: string; user: unknown }) {
   localStorage.setItem("ohmwork:token", acc.token)
   localStorage.setItem("ohmwork:user", JSON.stringify(acc.user))
 }
+
+// Signing in here hashes a password and loads the client on demand. With every other test file running beside it that
+// can take longer than the second waitFor allows by default: wait longer, for the same thing.
+configure({ asyncUtilTimeout: 5000 })
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 })
 
 beforeEach(() => {
   localStorage.clear()

@@ -9,6 +9,8 @@
  */
 const zh = {
   nav: {
+    circuits: "电路台",
+    circuitsKeywords: ["circuit", "schematic", "原理图", "画电路"],
     tools: "工具箱",
     symbols: "符号速查",
     toolsKeywords: ["tools", "calculator", "计算器"],
@@ -48,6 +50,8 @@ export type SiteText = typeof zh
 
 const en: SiteText = {
   nav: {
+    circuits: "Circuits",
+    circuitsKeywords: ["schematic", "draw a circuit"],
     tools: "Toolbox",
     symbols: "Symbols",
     toolsKeywords: ["tools", "calculator"],

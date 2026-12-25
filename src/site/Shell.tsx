@@ -1,16 +1,17 @@
-import { Calculator, Shapes } from "lucide-react"
+import { Cable, Calculator, Shapes } from "lucide-react"
 import { Shell as CourseShell, type NavPage, type SearchGroup } from "jim-learn/kit"
 import type { Locale } from "@/i18n/locale"
 import { SITE_TEXT } from "@/i18n/site"
 import { TOOLS, toolPath, toolText } from "@/site/tools"
 
 /*
- * jim-learn/kit's shell with Ohmwork's own pages (toolbox, symbols) in the sidebar and ⌘K, and every tool as a ⌘K
+ * jim-learn/kit's shell with Ohmwork's own pages (circuit bench, toolbox, symbols) in the sidebar and ⌘K, and every tool as a ⌘K
  * group. 首页 and 术语表 are the kit's.
  */
 const pages = (locale: Locale): NavPage[] => {
   const { nav } = SITE_TEXT[locale]
   return [
+    { path: "/circuits", label: nav.circuits, icon: Cable, keywords: nav.circuitsKeywords },
     { path: "/tools", label: nav.tools, icon: Calculator, keywords: nav.toolsKeywords },
     { path: "/symbols", label: nav.symbols, icon: Shapes, keywords: nav.symbolsKeywords },
   ]
