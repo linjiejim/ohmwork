@@ -1,7 +1,8 @@
 import { Axes, Dot, Line, STROKE, Word, type ChapterArt } from "jim-learn/kit/art"
 import { trace } from "@/lab/colors"
 import { NO_LOAD_RPM, STALL_A, STALL_NM, rpm, steady } from "@/widgets/motors/dc"
-import { Say } from "./parts"
+import { Ground, Junction, Meter, Mosfet, Rail, Wire } from "@/lab/schematic"
+import { Circuit, Flow, Say } from "./parts"
 
 /** The chapter's motor on 12 V: x is the load up to the stall torque, both lines share the height. */
 const X = (torque: number) => 44 + (236 * torque) / STALL_NM
@@ -31,6 +32,40 @@ export default {
       <Word x={168} y={160} size={13} middle tone="mid">
         <Say zh="负载" en="load" />
       </Word>
+    </>
+  ),
+
+  // the diagonal pair is on: current goes down through Q1, across the motor from left to right, and down through Q4
+  "h-bridge": (
+    <>
+      <Circuit y={2} x={22} scale={0.72}>
+        <Rail x={190} y={24} />
+        <Ground x={190} y={196} />
+        <Wire points={[[190, 24], [80, 24], [80, 30]]} />
+        <Wire points={[[190, 24], [300, 24], [300, 30]]} />
+        <Wire points={[[80, 90], [80, 130]]} />
+        <Wire points={[[300, 90], [300, 130]]} />
+        <Wire points={[[80, 190], [80, 196], [300, 196], [300, 190]]} />
+        <Wire points={[[80, 110], [160, 110]]} />
+        <Wire points={[[220, 110], [300, 110]]} />
+        <Mosfet x={66} y={60} />
+        <g opacity={0.4}>
+          <Mosfet x={66} y={160} />
+        </g>
+        <g transform="translate(380 0) scale(-1 1)">
+          <g opacity={0.4}>
+            <Mosfet x={66} y={60} />
+          </g>
+          <Mosfet x={66} y={160} />
+        </g>
+        <Meter x={190} y={110} letter="M" />
+        <Junction x={80} y={110} />
+        <Junction x={300} y={110} />
+      </Circuit>
+      <Flow points={[[158.8, 19.3], [79.6, 19.3], [79.6, 23.6]]} />
+      <Flow points={[[79.6, 66.8], [79.6, 81.2], [137.2, 81.2]]} />
+      <Flow points={[[180.4, 81.2], [238, 81.2], [238, 95.6]]} />
+      <Flow points={[[238, 138.8], [238, 143.1], [158.8, 143.1]]} />
     </>
   ),
 } satisfies ChapterArt

@@ -1,5 +1,6 @@
 /** The motor chapter's models against the datasheets they claim to follow. */
 import { describe, expect, it } from "vitest"
+import { COAST_STOP, PRESETS, change, drive, edge } from "@/widgets/motors/bridge"
 import { NO_LOAD_RPM, R, STALL_A, STALL_NM, rpm, stallHeating, startUp, steady } from "@/widgets/motors/dc"
 
 describe("the DC motor (RS-385PH-2465 at 12 V)", () => {
@@ -29,5 +30,33 @@ describe("the DC motor (RS-385PH-2465 at 12 V)", () => {
     expect(temp.find(([, c]) => c >= 130)![0]).toBeLessThan(10)
     expect(current[0][1]).toBeCloseTo(12 / R, 3)
     expect(current.at(-1)![1]).toBeLessThan(current[0][1])
+  })
+})
+
+describe("the H-bridge", () => {
+  const all = [false, true]
+  const combos = all.flatMap((q1) => all.flatMap((q2) => all.flatMap((q3) => all.map((q4) => ({ q1, q2, q3, q4 })))))
+
+  it("calls every combination with both switches of a leg on a short, and no other", () => {
+    for (const g of combos) expect(drive(g) === "short").toBe((g.q1 && g.q2) || (g.q3 && g.q4))
+    for (const [name, g] of Object.entries(PRESETS)) expect(drive(g)).toBe(name)
+  })
+
+  it("brakes with the back-EMF's own current, and reversing at speed doubles the stall current", () => {
+    const brake = change("brake")
+    expect(brake.peak).toBeCloseTo(-steady(12, 0).e / R, 1)
+    expect(brake.stop).toBeGreaterThan(0.4)
+    expect(brake.stop).toBeLessThan(0.5)
+    expect(brake.speed.at(-1)![1]).toBe(0)
+    expect(Math.abs(change("reverse").peak) / STALL_A).toBeCloseTo(1.97, 1)
+    expect(change("coast").stop).toBeNull()
+    expect(COAST_STOP).toBeCloseTo(4.5, 1)
+  })
+
+  it("loses power to shoot-through with no dead time and to the body diode with too much", () => {
+    expect(edge(0, 150e-9, 20e3).shoot).toBeGreaterThan(2)
+    expect(edge(0, 150e-9, 20e3).diode).toBe(0)
+    expect(edge(150e-9, 150e-9, 20e3).shoot).toBe(0)
+    expect(edge(600e-9, 150e-9, 20e3).diode).toBeGreaterThan(edge(200e-9, 150e-9, 20e3).diode)
   })
 })

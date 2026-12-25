@@ -82,6 +82,26 @@ export function Gauge({ x, y = 44, w = 10, h = 26, v, color, name, value, o = 1 
   )
 }
 
+/** Dots along a polyline, `phase` stage units on from the start: the current in a wire, as the lessons draw it. */
+export function Dots({ points, phase, gap = 3, r = 0.55, color = AMP, o = 1 }: { points: [number, number][]; phase: number; gap?: number; r?: number; color?: string; o?: number }) {
+  if (o <= 0.01) return null
+  const legs = points.slice(1).map(([x, y], i) => ({ x0: points[i][0], y0: points[i][1], x, y, len: Math.hypot(x - points[i][0], y - points[i][1]) }))
+  const total = legs.reduce((sum, l) => sum + l.len, 0)
+  const n = Math.floor(total / gap)
+  return (
+    <g fill={color} stroke="none" opacity={o}>
+      {Array.from({ length: n }, (_, k) => {
+        let s = (((k * gap + phase) % (n * gap)) + n * gap) % (n * gap)
+        for (const l of legs) {
+          if (s <= l.len) return <circle key={k} cx={l.x0 + ((l.x - l.x0) * s) / l.len} cy={l.y0 + ((l.y - l.y0) * s) / l.len} r={r} />
+          s -= l.len
+        }
+        return null
+      })}
+    </g>
+  )
+}
+
 /** The closing shot: "try it", what to try, and an arrow down to the lab under the film. */
 export function Outro({ t, from, at, still, children }: { t: number; from: number; at: number; still: boolean; children: React.ReactNode }) {
   const rise = makeRise(t, still)
