@@ -35,3 +35,6 @@ export function hex(v: number): string {
 export function bin(v: number, width = 8): string {
   return v.toString(2).padStart(width, "0")
 }
+
+/** The I²C spec measures rise time from 30 % to 70 % of VDD: t = RC · ln(0.7 / 0.3) ≈ 0.8473 · RC. */
+export const K_RISE = Math.log(0.7 / 0.3)

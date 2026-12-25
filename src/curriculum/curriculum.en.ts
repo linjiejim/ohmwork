@@ -95,4 +95,5 @@ export const LESSONS_EN: Record<string, Words & { keywords?: string[] }> = {
   "boards/raspberry-pi-pico": { title: "Taking apart a Raspberry Pi Pico", summary: "How one buck-boost chip makes 3.3 V from anything between 1.8 and 5.5 V, where the program lives, and why holding BOOTSEL turns the board into a USB drive." },
   "boards/esp32-devkitc": { title: "Taking apart an ESP32-DevKitC", summary: "What the module hides, how two transistors put the chip into download mode by themselves, and which pins you can't tie up at boot." },
   "design/measurement": { title: "Instruments and debugging", summary: "Using a multimeter, an oscilloscope and a logic analyzer, and what to check first when a board won't work." },
+  "design/review-ai-circuit": { title: "Reviewing a circuit from an AI", summary: "Real part numbers, exact figures: how many of its ten claims survive the sums? Check them one by one with what you have learned." },
 }

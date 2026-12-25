@@ -228,6 +228,7 @@ export const STAGES: Stage[] = [
           { slug: "pcb-basics", title: "PCB 基础", summary: "层、走线、过孔和封装；线该画多宽。", level: "基础", minutes: 12, keywords: ["PCB", "走线", "过孔", "via", "铜厚", "线宽", "封装", "丝印", "阻焊", "四层板"] },
           { slug: "layout-emc", title: "布局、接地与 EMC", summary: "电流总要回来：回流路径、去耦环路和干扰。", level: "进阶", minutes: 14, keywords: ["layout", "grounding", "接地", "回流路径", "EMC", "EMI", "地平面", "串扰"] },
           { slug: "measurement", title: "仪器与调试", summary: "万用表、示波器、逻辑分析仪怎么用，板子不工作先查什么。", level: "基础", minutes: 12, keywords: ["multimeter", "oscilloscope", "万用表", "示波器", "逻辑分析仪", "触发", "探头", "调试"] },
+          { slug: "review-ai-circuit", title: "审一份 AI 给的电路", summary: "型号都对、数字具体的一张图，十条结论里有几条经得起算？用前面学过的逐条核对。", level: "进阶", minutes: 12, keywords: ["AI", "ChatGPT", "Claude", "评审", "design review", "检查清单", "原理图检查", "静态电流", "压差", "起动电流", "最坏情况"] },
         ],
       },
     ],

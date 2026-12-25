@@ -1,10 +1,9 @@
 import * as React from "react"
 import { useCopy } from "@/i18n/react"
 import { ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Plot, Readout, Segmented, SliderField, Tex, formatSI, trace } from "@/lab"
+import { K_RISE } from "./shared"
 
 const VDD = 3.3
-/** The I²C spec measures rise time from 30 % to 70 % of VDD: t = RC · ln(0.7 / 0.3) ≈ 0.8473 · RC. */
-const K_RISE = Math.log(0.7 / 0.3)
 /** Low level the spec guarantees, and the current a standard / fast-mode device must be able to sink at it. */
 const V_OL = 0.4
 const I_SINK_MAX = 3e-3
