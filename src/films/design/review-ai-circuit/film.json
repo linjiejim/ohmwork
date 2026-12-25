@@ -1,0 +1,27 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "lines": [
+    { "id": "intro", "text": "让 AI 画电路，几秒钟就有一张图，每个元件都像模像样。", "beats": { "fast": "几秒钟", "neat": "像模像样" }, "gapAfter": 0.7 },
+    { "id": "trap", "text": "可每一条都得算一遍：它常常漏掉一个前提。", "beats": { "calc": "算一遍", "miss": "漏掉" }, "gapAfter": 0.8 },
+    { "id": "ldo", "text": "锂电池后面接一一一七稳压器？输入要比输出高一点一伏，充满电也不够。", "caption": "锂电池后面接 AMS1117 稳压器？输入要比输出高 1.1 V，充满电也不够。", "beats": { "drop": "高一点一伏", "short": "充满电" }, "gapAfter": 0.8 },
+    { "id": "life", "text": "能用四个月？稳压器自己时刻吃着五毫安，不到三周就空了。", "caption": "能用四个月？稳压器自己时刻吃着 5 mA，不到三周就空了。", "beats": { "claim": "四个月", "eat": "五毫安", "real": "三周" }, "gapAfter": 0.8 },
+    { "id": "pump", "text": "水泵写着零点二五安？起动那一下，是一点二五安。", "caption": "水泵写着 0.25 A？起动那一下，是 1.25 A。", "beats": { "run": "零点二五安", "kick": "一点二五安" }, "gapAfter": 0.8 },
+    { "id": "gate", "text": "三点三伏推得开这只管子？手册上的阈值，最高到四伏。", "caption": "3.3 V 推得开这只管子？手册上的阈值，最高到 4 V。", "beats": { "v33": "三点三伏", "vth": "四伏" }, "gapAfter": 0.8 },
+    { "id": "ok", "text": "也有站得住的：续流二极管的方向，分压的比例，去耦的电容。", "beats": { "d": "续流二极管", "r": "分压", "c": "去耦" }, "gapAfter": 0.8 },
+    { "id": "ask", "text": "每一条都问三句：最坏是多少？手册哪一行？还有什么没写？", "beats": { "worst": "最坏", "line": "手册", "gap": "没写" }, "gapAfter": 0.8 },
+    { "id": "outro", "text": "下面十条结论，你来判断哪几条站得住。", "beats": { "go": "十条" } }
+  ],
+  "sfx": [
+    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "send": 0.6 },
+    { "at": "ldo", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "send": 0.5 },
+    { "at": "short", "kind": "glass", "f": 494, "send": 0.5 },
+    { "at": "pump", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "send": 0.5 },
+    { "at": "ok", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "send": 0.5 },
+    { "at": "c", "kind": "glass", "f": 988, "send": 0.5 },
+    { "at": "go", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "send": 0.65 }
+  ]
+}

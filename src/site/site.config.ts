@@ -12,10 +12,10 @@ export const SITE = {
   /** Where the built site lives. No trailing slash. */
   origin: "https://ohmwork.linjiejim.com",
   title: "Ohmwork · 交互式电子电路学堂",
-  description: "Ohmwork：用可以动手拨弄的仿真和动画学电子电路。从电压电流到传感器、射频与 PCB 设计，循序渐进。",
+  description: "Ohmwork：用可以动手拨弄的仿真和动画学电子电路。从电压电流到传感器、电机、射频与 PCB 设计，循序渐进。",
   en: {
     title: "Ohmwork · Learn electronics by nudging circuits",
-    description: "Ohmwork teaches electronics with simulations and animations you can drag and tune: from voltage and current to sensors, radio and PCB design, one step at a time.",
+    description: "Ohmwork teaches electronics with simulations and animations you can drag and tune: from voltage and current to sensors, motors, radio and PCB design, one step at a time.",
   },
   /** 1200 × 630, made by `npx jim-learn-og site` */
   image: "/og.png",

@@ -3,7 +3,7 @@
   <img alt="Ohmwork：动手拨一拨，电路就看懂了。右边是课里能拖着转的立体 Arduino Uno" src="docs/images/cover-zh-light.png">
 </picture>
 
-交互式电子电路课：每个概念配一个能拖、能调的小实验。58 节课，从欧姆定律讲到射频和 PCB 设计，最后拆三块真实的开源开发板。不用注册，手机上也能学。
+交互式电子电路课：每个概念配一个能拖、能调的小实验。64 节课，从欧姆定律讲到电机、射频和 PCB 设计，最后拆三块真实的开源开发板。不用注册，手机上也能学。
 
 **[开始学 →](https://ohmwork.linjiejim.com)** · [English](README.en.md)
 
@@ -22,13 +22,13 @@
 
 ## 课程大纲
 
-五个阶段、13 章、58 节课，点章节名直接打开：
+五个阶段、14 章、64 节课，点章节名直接打开：
 
 | 阶段 | 讲什么 | 章节 |
 | --- | --- | --- |
 | **电路基础** | 电是什么，电路怎么算，常见元件怎么用 | [电的基础](https://ohmwork.linjiejim.com/learn/basics) · [基本元件](https://ohmwork.linjiejim.com/learn/components) · [交流与信号](https://ohmwork.linjiejim.com/learn/ac-signals) |
 | **半导体与模拟电路** | 开关、放大、稳压 | [半导体器件](https://ohmwork.linjiejim.com/learn/semiconductors) · [模拟电路](https://ohmwork.linjiejim.com/learn/analog) · [电源](https://ohmwork.linjiejim.com/learn/power) |
-| **数字、单片机与传感器** | 从 0 和 1 到一个能感知世界的系统 | [数字电路](https://ohmwork.linjiejim.com/learn/digital) · [单片机与通信接口](https://ohmwork.linjiejim.com/learn/mcu) · [传感器](https://ohmwork.linjiejim.com/learn/sensors) |
+| **数字、传感器与电机** | 从 0 和 1 到一个能感知、也能动起来的系统 | [数字电路](https://ohmwork.linjiejim.com/learn/digital) · [单片机与通信接口](https://ohmwork.linjiejim.com/learn/mcu) · [传感器](https://ohmwork.linjiejim.com/learn/sensors) · [电机与驱动](https://ohmwork.linjiejim.com/learn/motors) |
 | **无线与设计实战** | 射频入门，再画原理图、做板子 | [射频与无线](https://ohmwork.linjiejim.com/learn/rf) · [读懂原理图](https://ohmwork.linjiejim.com/learn/schematics) · [电路与 PCB 设计](https://ohmwork.linjiejim.com/learn/design) |
 | **拆板子** | 真实的开源开发板，按功能一块一块读 | [Arduino Uno](https://ohmwork.linjiejim.com/learn/boards/arduino-uno) · [Raspberry Pi Pico](https://ohmwork.linjiejim.com/learn/boards/raspberry-pi-pico) · [ESP32-DevKitC](https://ohmwork.linjiejim.com/learn/boards/esp32-devkitc) |
 

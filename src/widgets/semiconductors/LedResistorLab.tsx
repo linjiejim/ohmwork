@@ -1,20 +1,7 @@
 import * as React from "react"
 import { useCopy } from "@/i18n/react"
-import { Battery, ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Label, Led, Plot, Readout, Resistor, Schematic, Segmented, SliderField, Wire, fixed, formatSI, percent, solveDiodeLoop, trace } from "@/lab"
-
-type Hue = "red" | "green" | "blue" | "white"
-
-/*
- * Each LED is a Shockley junction plus a little series resistance, pinned so
- * that it drops `vf` at 10 mA. Red then reads 1.76 V at 1 mA and 2.08 V at
- * 20 mA; blue / white 2.75 V and 3.15 V — the spread real parts show.
- */
-const LEDS: Record<Hue, { vf: number; nVt: number; rs: number }> = {
-  red: { vf: 2.0, nVt: 0.05, rs: 5 },
-  green: { vf: 2.2, nVt: 0.05, rs: 6 },
-  blue: { vf: 3.0, nVt: 0.07, rs: 10 },
-  white: { vf: 3.0, nVt: 0.07, rs: 10 },
-}
+import { Battery, ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Label, Led, Plot, Readout, Resistor, Schematic, Segmented, SliderField, Wire, fixed, formatSI, percent, trace } from "@/lab"
+import { I_MAX, I_NOM, LEDS, ledLoop, type Hue } from "./led"
 
 const HUES_ZH: Record<Hue, string> = { red: "红", green: "绿", blue: "蓝", white: "白" }
 
@@ -91,17 +78,6 @@ const COPY = {
     suggestedSub: "For 10 mA, rounded up to a standard value",
     noLight: "Supply too low to light it",
   },
-}
-
-/** Vf in the table above is quoted at this current; it is also the current the suggested resistor aims for. */
-const I_NOM = 0.01
-/** Rated continuous current of an ordinary indicator LED. */
-const I_MAX = 0.02
-
-function ledLoop(vs: number, r: number, led: { vf: number; nVt: number; rs: number }) {
-  const is = I_NOM / (Math.exp((led.vf - I_NOM * led.rs) / led.nVt) - 1)
-  const { vd, id } = solveDiodeLoop(vs, r + led.rs, is, led.nVt)
-  return { i: id, v: vd + id * led.rs }
 }
 
 const E12 = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2]

@@ -9,7 +9,7 @@ import type { Words } from "jim-learn/kit/config"
 export const STAGES_EN: Record<string, Words> = {
   foundations: { title: "Stage 1 · Circuit basics", summary: "Start here with no background: what electricity is, how to work out a circuit, and the parts you meet everywhere." },
   analog: { title: "Stage 2 · Semiconductors and analog", summary: "Circuits that control: switching, amplifying, regulating." },
-  systems: { title: "Stage 3 · Digital, microcontrollers and sensors", summary: "From 0 and 1 to a system that senses the world." },
+  systems: { title: "Stage 3 · Digital, sensors and motors", summary: "From 0 and 1 to a system that senses the world, and moves." },
   practice: { title: "Stage 4 · Wireless and real design", summary: "A first look at RF, then turning what you know into a schematic and a board." },
   teardowns: { title: "Teardowns · open-source boards", summary: "Put what you've learned to work on real boards: take boards with published schematics apart block by block, and see why every part is there." },
 }
@@ -24,6 +24,7 @@ export const CHAPTERS_EN: Record<string, Words & { terms?: string[] }> = {
   digital: { title: "Digital circuits", summary: "Logic gates, flip-flops, and the bridge from analog to digital.", terms: ["Logic gates", "Flip-flop", "PWM", "Clock", "Sampling", "Binary"] },
   mcu: { title: "Microcontrollers and buses", summary: "How to use a microcontroller's pins, and how chips talk to each other.", terms: ["I²C", "UART", "SPI", "Pull-up", "CAN", "Pins"] },
   sensors: { title: "Sensors", summary: "Turning heat, light, motion and force into signals a chip can read.", terms: ["Thermistor", "Acceleration", "Ultrasonic", "Bridge", "Photodiode", "Calibration"] },
+  motors: { title: "Motors and drivers", summary: "Making things move: how each motor turns, and how to choose a driver.", terms: ["Back-EMF", "Stall", "H-bridge", "Microsteps", "Servo", "Commutation", "ESC"] },
   rf: { title: "RF and wireless", summary: "When signals leave the wire: waves, modulation, antennas and matching.", terms: ["Antenna", "Wavelength", "Modulation", "Matching", "dBm", "Standing wave"] },
   schematics: { title: "Reading schematics", summary: "Break an unfamiliar schematic into blocks you recognize.", terms: ["Symbols", "Net labels", "Decoupling", "Datasheet", "Max ratings"] },
   design: { title: "Circuit and PCB design", summary: "From an idea to a working board, and how to debug it.", terms: ["Selection", "Vias", "Ground plane", "EMC", "Oscilloscope", "Pads"] },
@@ -40,7 +41,7 @@ export const LESSONS_EN: Record<string, Words & { keywords?: string[] }> = {
   "components/capacitors": { title: "Capacitors", summary: "Charging, discharging and the time constant, and why decoupling capacitors are everywhere." },
   "components/inductors": { title: "Inductors", summary: "Current can't change instantly: stored energy, flyback and back-EMF." },
   "components/switches-relays": { title: "Switches, relays and protection", summary: "Buttons, relays, fuses and TVS diodes, and what each one guards against." },
-  "components/contactor": { title: "Pushbuttons and AC contactors", summary: "Why does the motor keep running after you release Start? Trace the seal-in path." },
+  "components/contactor": { title: "Pushbuttons and AC contactors", summary: "Match five parts to their symbols, then find out why the motor keeps running after you release Start." },
   "ac-signals/waveforms": { title: "Waveforms and their parameters", summary: "Amplitude, frequency, phase, RMS and duty cycle." },
   "ac-signals/impedance": { title: "Reactance and impedance", summary: "Capacitors and inductors resist different frequencies differently." },
   "ac-signals/rc-filters": { title: "RC filters", summary: "Keep the frequencies you want with one resistor and one capacitor." },
@@ -73,6 +74,11 @@ export const LESSONS_EN: Record<string, Words & { keywords?: string[] }> = {
   "sensors/light-distance": { title: "Light and distance sensors", summary: "Photoresistors, photodiodes, infrared and ultrasonic ranging." },
   "sensors/motion": { title: "Motion and position sensors", summary: "Accelerometers, gyroscopes, Hall sensors and encoders." },
   "sensors/force-environment": { title: "Force, pressure and environment sensors", summary: "Weighing with strain gauges and bridges; measuring humidity, pressure and gas." },
+  "motors/dc-motor": { title: "DC motors", summary: "0.15 A running free, 5 A when jammed: back-EMF, torque, and why a stalled motor burns." },
+  "motors/h-bridge": { title: "H-bridges and driver chips", summary: "Four switches make a motor run forward, reverse, brake or coast, and what happens when two on one side are on together." },
+  "motors/stepper": { title: "Stepper motors", summary: "One pulse, 1.8°: how a step is taken, what microstepping buys, and why it loses steps when it goes fast." },
+  "motors/servo": { title: "Servos and closed loops", summary: "How a pulse width becomes an angle: a servo measures, compares and corrects by itself; where overshoot and jitter come from." },
+  "motors/brushless": { title: "Brushless motors and ESCs", summary: "With no brushes, who switches the coils? Six-step commutation, finding the rotor, and what KV means." },
   "rf/em-waves": { title: "Electromagnetic waves and the radio spectrum", summary: "Frequency, wavelength, and who uses which band." },
   "rf/modulation": { title: "Modulation: putting information on a carrier", summary: "AM, FM, PM, digital modulation and constellation diagrams." },
   "rf/antennas": { title: "Antennas", summary: "How an antenna turns current into waves: length, pattern and gain." },
@@ -89,4 +95,5 @@ export const LESSONS_EN: Record<string, Words & { keywords?: string[] }> = {
   "boards/raspberry-pi-pico": { title: "Taking apart a Raspberry Pi Pico", summary: "How one buck-boost chip makes 3.3 V from anything between 1.8 and 5.5 V, where the program lives, and why holding BOOTSEL turns the board into a USB drive." },
   "boards/esp32-devkitc": { title: "Taking apart an ESP32-DevKitC", summary: "What the module hides, how two transistors put the chip into download mode by themselves, and which pins you can't tie up at boot." },
   "design/measurement": { title: "Instruments and debugging", summary: "Using a multimeter, an oscilloscope and a logic analyzer, and what to check first when a board won't work." },
+  "design/review-ai-circuit": { title: "Reviewing a circuit from an AI", summary: "Real part numbers, exact figures: how many of its ten claims survive the sums? Check them one by one with what you have learned." },
 }

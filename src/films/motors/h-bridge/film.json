@@ -1,0 +1,28 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "lines": [
+    { "id": "intro", "text": "直流电机想换个方向转，只要把两根线对调。", "beats": { "dir": "换个方向", "swap": "对调" }, "gapAfter": 0.7 },
+    { "id": "four", "text": "用四只开关把电机围在中间，形状像字母 H，所以叫 H 桥。", "beats": { "around": "四只开关", "name": "字母" }, "gapAfter": 0.7 },
+    { "id": "fwd", "text": "左上和右下导通，电流从左往右；换成另一对，电流掉头，电机反转。", "beats": { "a": "左上", "flow": "电流从左", "other": "另一对", "rev": "反转" }, "gapAfter": 0.8 },
+    { "id": "brake", "text": "两只下管一起导通，电机被短接，自己发的电给自己刹车。", "beats": { "lo": "下管", "gen": "自己发" }, "gapAfter": 0.7 },
+    { "id": "coast", "text": "四只全关，没有电流，只靠摩擦慢慢停。", "beats": { "off": "全关", "slow": "慢慢停" }, "gapAfter": 0.8 },
+    { "id": "short", "text": "千万别让同一侧的上下两只一起开：电源被直接短路，先烧管子。", "beats": { "same": "同一侧", "zap": "短路" }, "gapAfter": 0.8 },
+    { "id": "dead", "text": "所以换边时先关后开，中间留一小段都不导通，叫死区。", "beats": { "first": "先关", "gap": "留一小段", "word": "死区" }, "gapAfter": 0.8 },
+    { "id": "chip", "text": "驱动芯片把这些都做好了，手册先看三样：电压、电流、导通电阻。", "beats": { "made": "驱动芯片", "v": "电压", "i": "电流", "r": "导通电阻" }, "gapAfter": 0.6 },
+    { "id": "heat", "text": "电流的平方乘导通电阻，就是它自己的发热。", "beats": { "sq": "平方", "hot": "发热" }, "gapAfter": 0.8 },
+    { "id": "outro", "text": "下面，先比刹车和滑行，再试试直接反转。", "beats": { "cmp": "比刹车" } }
+  ],
+  "sfx": [
+    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "send": 0.6 },
+    { "at": "four", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "send": 0.5 },
+    { "at": "rev", "kind": "glass", "f": 880, "send": 0.55 },
+    { "at": "zap", "kind": "glass", "f": 440, "send": 0.5 },
+    { "at": "dead", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "send": 0.5 },
+    { "at": "chip", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "send": 0.5 },
+    { "at": "cmp", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "send": 0.65 }
+  ]
+}
