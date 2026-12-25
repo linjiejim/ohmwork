@@ -9,7 +9,7 @@ import type { Words } from "jim-learn/kit/config"
 export const STAGES_EN: Record<string, Words> = {
   foundations: { title: "Stage 1 · Circuit basics", summary: "Start here with no background: what electricity is, how to work out a circuit, and the parts you meet everywhere." },
   analog: { title: "Stage 2 · Semiconductors and analog", summary: "Circuits that control: switching, amplifying, regulating." },
-  systems: { title: "Stage 3 · Digital, microcontrollers, sensors and motors", summary: "From 0 and 1 to a system that senses the world, and moves." },
+  systems: { title: "Stage 3 · Digital, sensors and motors", summary: "From 0 and 1 to a system that senses the world, and moves." },
   practice: { title: "Stage 4 · Wireless and real design", summary: "A first look at RF, then turning what you know into a schematic and a board." },
   teardowns: { title: "Teardowns · open-source boards", summary: "Put what you've learned to work on real boards: take boards with published schematics apart block by block, and see why every part is there." },
 }
@@ -77,6 +77,8 @@ export const LESSONS_EN: Record<string, Words & { keywords?: string[] }> = {
   "motors/dc-motor": { title: "DC motors", summary: "0.15 A running free, 5 A when jammed: back-EMF, torque, and why a stalled motor burns." },
   "motors/h-bridge": { title: "H-bridges and driver chips", summary: "Four switches make a motor run forward, reverse, brake or coast, and what happens when two on one side are on together." },
   "motors/stepper": { title: "Stepper motors", summary: "One pulse, 1.8°: how a step is taken, what microstepping buys, and why it loses steps when it goes fast." },
+  "motors/servo": { title: "Servos and closed loops", summary: "How a pulse width becomes an angle: a servo measures, compares and corrects by itself; where overshoot and jitter come from." },
+  "motors/brushless": { title: "Brushless motors and ESCs", summary: "With no brushes, who switches the coils? Six-step commutation, finding the rotor, and what KV means." },
   "rf/em-waves": { title: "Electromagnetic waves and the radio spectrum", summary: "Frequency, wavelength, and who uses which band." },
   "rf/modulation": { title: "Modulation: putting information on a carrier", summary: "AM, FM, PM, digital modulation and constellation diagrams." },
   "rf/antennas": { title: "Antennas", summary: "How an antenna turns current into waves: length, pattern and gain." },

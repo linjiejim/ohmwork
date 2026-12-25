@@ -1,0 +1,29 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "lines": [
+    { "id": "intro", "text": "舵机转到指定的角度就停住，你去掰它，它还会顶回来。", "beats": { "stop": "停住", "push": "掰它" }, "gapAfter": 0.7 },
+    { "id": "inside", "text": "里面是一只直流电机、一组齿轮，和一只跟着轴转的电位器。", "beats": { "motor": "直流电机", "gear": "齿轮", "pot": "电位器" }, "gapAfter": 0.7 },
+    { "id": "pulse", "text": "角度写在脉冲的宽度里：一点五毫秒居中，越宽转得越远。", "caption": "角度写在脉冲的宽度里：1.5 ms 居中，越宽转得越远。", "beats": { "mid": "一点五毫秒", "wide": "越宽" }, "gapAfter": 0.7 },
+    { "id": "cmp", "text": "它自己也发一个脉冲，两个一比，长短之差就是误差。", "beats": { "own": "自己", "diff": "长短之差" }, "gapAfter": 0.6 },
+    { "id": "run", "text": "差得多就使劲转，快到时慢下来，一样长就停。", "beats": { "far": "使劲转", "near": "慢下来", "eq": "一样长" }, "gapAfter": 0.8 },
+    { "id": "loop", "text": "量一下，比一下，改一下，不停地重复，这就是闭环。", "beats": { "m": "量一下", "c": "比一下", "f": "改一下", "name": "闭环" }, "gapAfter": 0.8 },
+    { "id": "sag", "text": "举着重物，它会停在差一点的地方：有误差，才有力气。", "beats": { "heavy": "重物", "short": "差一点", "force": "才有力气" }, "gapAfter": 0.7 },
+    { "id": "over", "text": "臂上太沉，会冲过头；反应太急，就来回抖。", "beats": { "past": "冲过头", "shake": "来回抖" }, "gapAfter": 0.8 },
+    { "id": "power", "text": "供电要单独来，两边的地要连在一起。", "beats": { "sup": "单独", "gnd": "地要连" }, "gapAfter": 0.8 },
+    { "id": "outro", "text": "下面，加上负载，再让它更急一点试试。", "beats": { "go": "负载" } }
+  ],
+  "sfx": [
+    { "at": "intro", "offset": -0.55, "kind": "thump", "send": 0.3 },
+    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "send": 0.6 },
+    { "at": "pulse", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "send": 0.5 },
+    { "at": "eq", "kind": "glass", "f": 880, "send": 0.55 },
+    { "at": "loop", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "send": 0.5 },
+    { "at": "shake", "kind": "glass", "f": 494, "send": 0.5 },
+    { "at": "power", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "send": 0.5 },
+    { "at": "go", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "send": 0.65 }
+  ]
+}

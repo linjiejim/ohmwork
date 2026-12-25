@@ -1,7 +1,9 @@
 /** The motor chapter's models against the datasheets they claim to follow. */
 import { describe, expect, it } from "vitest"
 import { COAST_STOP, PRESETS, change, drive, edge } from "@/widgets/motors/bridge"
+import { STEPS, averageTorque, halls, sector, spin, torque, torquePerAmp } from "@/widgets/motors/brushless"
 import { NO_LOAD_RPM, R, STALL_A, STALL_NM, rpm, stallHeating, startUp, steady } from "@/widgets/motors/dc"
+import { angleOf, effort, pulseOf, respond } from "@/widgets/motors/servo"
 import { DATASHEET, fieldAngle, increment, pullOut, settle } from "@/widgets/motors/stepper"
 
 describe("the DC motor (RS-385PH-2465 at 12 V)", () => {
@@ -88,5 +90,62 @@ describe("the stepper (SY42STH38-1684A)", () => {
     expect(settle(45, fieldAngle(16), 1.05)).toBe(45)
     // no friction: it stands exactly on the field
     expect(settle(45, fieldAngle(16), 0)).toBeCloseTo(135, 6)
+  })
+})
+
+describe("the servo (SG90 kind)", () => {
+  const base = { from: 0, target: 90, full: 15, inertia: 1, load: 0 }
+
+  it("turns 60° in about the datasheet's 0.1 s once it is up to speed", () => {
+    const { points } = respond({ ...base, target: 180, full: 3 })
+    const at = (deg: number) => points.find(([, a]) => a >= deg)![0]
+    expect(at(110) - at(50)).toBeGreaterThan(0.09)
+    expect(at(110) - at(50)).toBeLessThan(0.12)
+  })
+
+  it("settles within the dead band and its friction, droops under a load, overshoots with a heavy arm, hunts when too eager", () => {
+    const calm = respond(base)
+    expect(Math.abs(calm.rest - 90)).toBeLessThan(1.5)
+    expect(calm.swing).toBeLessThan(0.1)
+    const loaded = respond({ ...base, load: 0.6 })
+    expect(90 - loaded.rest).toBeGreaterThan(3)
+    expect(90 - respond({ ...base, load: 0.6, full: 8 }).rest).toBeLessThan(90 - loaded.rest)
+    expect(respond({ ...base, inertia: 8 }).over).toBeGreaterThan(calm.over + 5)
+    expect(respond({ ...base, full: 4 }).swing).toBeGreaterThan(3)
+  })
+
+  it("does nothing inside a 10 μs error and saturates outside", () => {
+    expect(effort((pulseOf(90.8) - pulseOf(90)) * 90, 15)).toBe(0)
+    expect(effort(200, 15)).toBe(1)
+    expect(angleOf(1.5)).toBe(90)
+  })
+})
+
+describe("the brushless motor", () => {
+  it("has one Hall code per pattern, never 000 or 111, changing one bit exactly where the pattern does", () => {
+    const codes = STEPS.map((_, k) => halls(60 + 60 * k).join(""))
+    expect(codes).toEqual(["100", "110", "010", "011", "001", "101"])
+    for (let d = 0.5; d < 360; d++) {
+      const [now, next] = [halls(d), halls(d + 1)]
+      const flips = now.filter((v, i) => v !== next[i]).length
+      expect(flips).toBe(sector(d) === sector(d + 1) ? 0 : 1)
+    }
+  })
+
+  it("drives one phase up, one down and leaves the third alone, for full torque all the way round", () => {
+    for (const s of STEPS) expect([...s].sort()).toEqual([-1, 0, 1])
+    for (let d = 0.5; d < 360; d++) expect(torque(d)).toBeCloseTo(1, 6)
+  })
+
+  it("loses torque with the timing: 88% at 30°, half at 60°, none at 90°, late or early", () => {
+    for (const [late, share] of [[0, 1], [30, 0.875], [60, 0.5], [90, 0]]) {
+      expect(averageTorque(late)).toBeCloseTo(share, 2)
+      expect(averageTorque(-late)).toBeCloseTo(share, 2)
+    }
+  })
+
+  it("turns KV into speed, torque per ampere and commutations", () => {
+    expect(spin(1000, 12.6, 7)).toMatchObject({ rpm: 12600, hertz: 1470, perSecond: 8820 })
+    expect(torquePerAmp(1000) * 1000).toBeCloseTo(9.55, 2)
   })
 })

@@ -1,5 +1,7 @@
 import { Arrow, Axes, Bar, Dot, Line, STROKE, Word, range, type ChapterArt } from "jim-learn/kit/art"
 import { trace } from "@/lab/colors"
+import { STEPS } from "@/widgets/motors/brushless"
+import { respond } from "@/widgets/motors/servo"
 import { increment } from "@/widgets/motors/stepper"
 import { NO_LOAD_RPM, STALL_A, STALL_NM, rpm, steady } from "@/widgets/motors/dc"
 import { Ground, Junction, Meter, Mosfet, Rail, Wire } from "@/lab/schematic"
@@ -10,6 +12,11 @@ const X = (torque: number) => 44 + (236 * torque) / STALL_NM
 const Y = (share: number) => 146 - 112 * share
 const free = steady(12, 0)
 const best = steady(12, 9.64e-3)
+
+/** A servo told to go from 0° to 90° with something heavy on its arm. */
+const swing = respond({ from: 0, target: 90, full: 25, inertia: 6, load: 0 }).points.filter((_, i) => i % 10 === 0)
+
+const PHASE = [trace.current, trace.good, trace.fourth]
 
 export default {
   // speed falls and current climbs with the load, straight lines both; the motor belongs where the dots are, not at the far end
@@ -92,6 +99,57 @@ export default {
           <Word x={212 + i * 26} y={150} size={13} middle tone="mid">
             {i ? `1/${2 ** i}` : "1"}
           </Word>
+        </g>
+      ))}
+    </>
+  ),
+
+  // the pulse asks for 90°; the arm runs past it, comes back and settles
+  servo: (
+    <>
+      <Line d="M24 60H36V28H72V60H112" color={trace.voltage} width={STROKE.join} />
+      <Word x={54} y={76} size={14} middle>
+        1.5 ms
+      </Word>
+      <g transform="translate(68 142)">
+        <Line d="M-38 0a38 38 0 0 1 76 0" tone="soft" />
+        <Bar x={-20} y={0} w={40} h={16} r={3} tone="soft" />
+        <Line d="M0 0V-32" color={trace.second} width={7} />
+        <Dot x={0} y={0} r={4.5} tone="ink" />
+      </g>
+      <Axes x={136} y={24} w={160} h={124} />
+      <Line d="M136 62H296" color={trace.voltage} dash width={STROKE.join} />
+      <Line d={swing.map(([t, a], i) => `${i ? "L" : "M"}${(136 + 160 * t).toFixed(1)} ${(148 - (a / 90) * 86).toFixed(1)}`).join("")} color={trace.second} width={STROKE.subject} />
+      <Word x={292} y={50} size={14} middle end color={trace.voltage}>
+        90°
+      </Word>
+    </>
+  ),
+
+  // step 1 of six: A to the supply, B to ground, C floating; the table is the whole turn, one column per 60°
+  brushless: (
+    <>
+      <g transform="translate(92 88)">
+        <circle r={58} fill="none" stroke="var(--foreground)" strokeOpacity={0.44} strokeWidth={STROKE.join} />
+        {STEPS[0].map((leg, i) => (
+          <g key={i} transform={`rotate(${i * 120})`}>
+            {leg ? <Bar x={-15} y={-54} w={30} h={17} r={3} color={PHASE[i]} /> : <Line d="M-15 -54h30v17h-30Z" tone="mid" dash />}
+          </g>
+        ))}
+        <g transform="rotate(60)">
+          <Bar x={-7} y={0} w={14} h={30} r={3} tone="soft" />
+          <Bar x={-7} y={-30} w={14} h={30} r={3} color={trace.second} />
+        </g>
+      </g>
+      {["A", "B", "C"].map((name, row) => (
+        <g key={name}>
+          <Word x={176} y={52 + row * 40} size={15} middle color={PHASE[row]}>
+            {name}
+          </Word>
+          <Line d={`M192 ${52 + row * 40}h102`} tone="soft" />
+          {STEPS.map((step, k) =>
+            step[row] ? <Bar key={k} x={193 + k * 17} y={step[row] > 0 ? 38 + row * 40 : 52 + row * 40} w={15} h={14} r={2} color={PHASE[row]} /> : null,
+          )}
         </g>
       ))}
     </>

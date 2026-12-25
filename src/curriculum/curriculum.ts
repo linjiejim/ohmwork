@@ -118,7 +118,7 @@ export const STAGES: Stage[] = [
   },
   {
     id: "systems",
-    title: "第三阶段 · 数字、单片机、传感器与电机",
+    title: "第三阶段 · 数字、传感器与电机",
     summary: "从 0 和 1 到一个能感知、也能动起来的系统。",
     chapters: [
       {
@@ -177,6 +177,8 @@ export const STAGES: Stage[] = [
           { slug: "dc-motor", title: "直流电机", summary: "转起来只要 0.15 A，卡住却要 5 A：反电动势、转矩，以及堵转为什么会烧。", level: "基础", minutes: 12, keywords: ["DC motor", "反电动势", "back-EMF", "堵转", "起动电流", "stall", "转矩", "减速箱", "RS-385"] },
           { slug: "h-bridge", title: "H 桥与驱动芯片", summary: "四只开关让电机正转、反转、刹车、滑行；同侧两只一起开会怎样。", level: "进阶", minutes: 12, keywords: ["H-bridge", "全桥", "死区", "直通", "shoot-through", "dead time", "刹车", "限流", "L298N", "TB6612FNG", "DRV8833", "DRV8871"] },
           { slug: "stepper", title: "步进电机", summary: "一个脉冲走 1.8°：一步怎么迈出去，细分换来什么，为什么转快了就丢步。", level: "基础", minutes: 12, keywords: ["stepper", "NEMA 17", "42 步进", "细分", "microstep", "丢步", "失步", "保持转矩", "A4988", "DRV8825", "28BYJ-48", "ULN2003"] },
+          { slug: "servo", title: "舵机与闭环", summary: "脉宽怎么变成角度：舵机自己量、自己比、自己改；过冲和抖动从哪来。", level: "基础", minutes: 11, keywords: ["servo", "RC servo", "SG90", "MG996R", "闭环", "反馈", "closed loop", "过冲", "抖动", "死区", "电位器", "PWM"] },
+          { slug: "brushless", title: "无刷电机与电调", summary: "没有电刷，谁来给线圈换电流？三相六步换相、怎么知道转子在哪、KV 值怎么用。", level: "进阶", minutes: 12, keywords: ["brushless", "BLDC", "三相", "换相", "六步", "霍尔", "电调", "ESC", "KV", "极对数", "A2212", "FOC", "反电动势"] },
         ],
       },
     ],
