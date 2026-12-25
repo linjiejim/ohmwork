@@ -38,6 +38,8 @@ TUTOR_KEY=anything TUTOR_BASE_URL=http://127.0.0.1:8799 npm run dev:account
 
 加了新课不用做什么：原文文件按 `src/content` 里有什么生成。
 
+使用统计只记次数，不记问了什么：读者打开助教、用自己的 key 得到回答时，页面向账号中心各报一次匿名计数；试用由账号中心自己记。没配账号中心就什么都不报。看数字在 jim-learn 仓库跑 `npm run stats`，每个数字的意思见[使用统计](https://github.com/linjiejim/jim-learn/blob/main/docs/tutor.md#使用统计)。
+
 ## 检查
 
 - **版面**（文字重叠、出界、图上标签压在线或点上、横向溢出）：开着开发服务器，`npm run audit`（jim-learn/kit 的 `jim-learn-audit`），桌面 1280 和手机 390 各跑一遍，有问题退出码 1；`-- --prefix basics/` 只查一章。
