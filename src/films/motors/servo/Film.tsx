@@ -324,7 +324,7 @@ function Power({ t, b }: Shot) {
   )
 }
 
-export const film: FilmDef = { title: "舵机与闭环", audio, timing, poster: 18, Stage }
+export const film: FilmDef = { title: "舵机与闭环", audio, timing, poster: 23, Stage }
 
 export default function ServoFilm() {
   return <FilmPlayer film={film} />

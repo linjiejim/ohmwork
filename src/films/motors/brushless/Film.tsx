@@ -332,7 +332,7 @@ function Kv({ t, b, still }: StageProps) {
   )
 }
 
-export const film: FilmDef = { title: "无刷电机与电调", audio, timing, poster: 22, Stage }
+export const film: FilmDef = { title: "无刷电机与电调", audio, timing, poster: 4.2, Stage }
 
 export default function BrushlessFilm() {
   return <FilmPlayer film={film} />

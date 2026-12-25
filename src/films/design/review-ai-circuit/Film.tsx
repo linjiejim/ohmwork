@@ -293,7 +293,7 @@ function Ask({ t, b, still }: StageProps) {
   )
 }
 
-export const film: FilmDef = { title: "审一份 AI 给的电路", audio, timing, poster: 3.6, Stage }
+export const film: FilmDef = { title: "审一份 AI 给的电路", audio, timing, poster: 6.2, Stage }
 
 export default function ReviewFilm() {
   return <FilmPlayer film={film} />

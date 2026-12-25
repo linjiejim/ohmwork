@@ -306,7 +306,7 @@ function Avoid({ t, b }: Shot) {
   )
 }
 
-export const film: FilmDef = { title: "步进电机", audio, timing, poster: 14, Stage }
+export const film: FilmDef = { title: "步进电机", audio, timing, poster: 18, Stage }
 
 export default function StepperFilm() {
   return <FilmPlayer film={film} />

@@ -302,7 +302,7 @@ function Chip({ t, b }: Shot) {
   )
 }
 
-export const film: FilmDef = { title: "H 桥与驱动芯片", audio, timing, poster: 12, Stage }
+export const film: FilmDef = { title: "H 桥与驱动芯片", audio, timing, poster: 14.2, Stage }
 
 export default function HBridgeFilm() {
   return <FilmPlayer film={film} />

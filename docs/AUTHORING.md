@@ -309,7 +309,7 @@ export function OhmsLawLab() {
 改了 `film.json` 就重新生成（已生成过的句子有缓存，不重复计费）：
 
 ```bash
-set -a; source ~/.config/letpot-film/minimax.env; set +a
+export MINIMAX_API_KEY=…   # 只从环境变量读，不写进仓库
 npx jim-learn-films build src/films/basics/ohms-law   # 管线在 jim-learn/kit 里，各门课共用
 ```
 
@@ -319,7 +319,7 @@ npx jim-learn-films build src/films/basics/ohms-law   # 管线在 jim-learn/kit 
 - `beats` 用句子里的词给画面定时：`"lawR": "电阻"` 就是念到「电阻」的那一刻（同一个词出现两次，按顺序往后找）。画面里写 `b.lawR`，音效也挂在 `"at": "lawR"` 上，改了旁白两边一起跟着动。
 - 画面只能是 `t` 的函数，不用 state、不用定时器，这样拖进度条、暂停、重播都对。工具在 `jim-learn/kit/films`（片子里照旧 `import … from "../../kit"`）：`enter` / `span` / `glide` 管时间，`spring` 给落点一点回弹，`pulse` 闪一下，`camera` + `World` 是镜头，`T` 放文字，`Svg` + `Draw` 画线，`V` / `M` / `Frac` 拼公式（和课文的 KaTeX 用同一套字体）。坐标是舞台宽度的百分比（100 × 56.25）。
 - 颜色和课文一致：电压橙、电流蓝。一屏只讲一件事，旧的退场再上新的。
-- 音效只标记少数时刻，不给每个词配音：开场一下（`thump` + `glass`），真正换场景时一口气（`air`，挂在句首、`offset` 为负，落在句间停顿里，两次至少隔 8 秒），一个结果落定时一声（`glass`，一句最多一个）。元素逐个出现不配音，画面自己会说。`knock` 留着备用，一般不用。一分钟 5–8 个。
+- 音效只标记少数时刻，不给每个词配音：开场一下（`glass`；`thump` 和它叠在一起会超出响度范围，自检报错），真正换场景时一口气（`air`，挂在句首、`offset` 为负，落在句间停顿里，两次至少隔 8 秒），一个结果落定时一声（`glass`，一句最多一个）。元素逐个出现不配音，画面自己会说。`knock` 留着备用，一般不用。一分钟 5–8 个。
 - 音量不写在 `film.json` 里：管线按响度把每个音效放在人声以下 18 dB，人声说话时再压低 6 dB，加软起音和低通，整段 −16 LUFS，最后用 ebur128 自检，有音效不在范围内就报错。规则和理由见 jim-learn 的 docs/kit.md「配音动画管线」。
 - **现有的 57 段**是换到 kit 之前用本仓库旧管线生成的（#8 的混音：音效按比人声低多少分档、写在每个音效的 `gain` 里）。`audio.mp3` 和 `timing.json` 原样保留，不重新生成；`film.json` 里的 `gain` 已经删掉（kit 的管线按响度定电平，不认这个字段）。**以后改到哪段，就用 `npx jim-learn-films build` 重建哪段**：人声有缓存的句子不重复计费；重建后响度自检如果报某个音效越界，按上面「一分钟 5–8 个、别叠在一起」减掉或挪开。没改的片子不用动。
 - 电路符号用课程里的 `src/lab/schematic.tsx`（`Resistor`、`Battery`、`Led`……），套在 `<Sym x y scale>` 里放到舞台上，线宽自动和舞台一致；符号不带 `label` / `value`，文字用 `<T>` 另放。

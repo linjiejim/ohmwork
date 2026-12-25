@@ -281,7 +281,7 @@ function Choose({ t, b }: Shot) {
   )
 }
 
-export const film: FilmDef = { title: "直流电机", audio, timing, poster: 8, Stage }
+export const film: FilmDef = { title: "直流电机", audio, timing, poster: 6, Stage }
 
 export default function DcMotorFilm() {
   return <FilmPlayer film={film} />

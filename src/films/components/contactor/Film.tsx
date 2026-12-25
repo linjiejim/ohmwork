@@ -115,8 +115,10 @@ const HALF = 6.6
 
 function Loops({ t, b, still }: StageProps) {
   const s = stateAt(t, b)
-  const upper = enter(t, b.up - 0.3, 0.5)
-  const lower = enter(t, b.down - 0.2, 0.5)
+  // both loops are there from the first word, each comes forward as it is named
+  const hint = 0.35 * enter(t, b.loops, 0.5)
+  const upper = Math.max(hint, enter(t, b.up - 0.3, 0.5))
+  const lower = Math.max(hint, enter(t, b.down - 0.2, 0.5))
   const branch = enter(t, b.par - 0.2, 0.4)
   const go = still ? 0 : t * 11
   const wire = (points: [number, number][], live: boolean) => (
@@ -258,7 +260,7 @@ function Letters({ t, b }: Pick<StageProps, "t" | "b">) {
   )
 }
 
-export const film: FilmDef = { title: "按钮与交流接触器", audio, timing, poster: 5, Stage }
+export const film: FilmDef = { title: "按钮与交流接触器", audio, timing, poster: 3.4, Stage }
 
 export default function ContactorFilm() {
   return <FilmPlayer film={film} />

@@ -16,7 +16,6 @@
     { "id": "outro", "text": "下面十条结论，你来判断哪几条站得住。", "beats": { "go": "十条" } }
   ],
   "sfx": [
-    { "at": "intro", "offset": -0.55, "kind": "thump", "send": 0.3 },
     { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "send": 0.6 },
     { "at": "ldo", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "send": 0.5 },
     { "at": "short", "kind": "glass", "f": 494, "send": 0.5 },
