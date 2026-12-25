@@ -16,9 +16,8 @@ const COPY = {
     modern: "低静态 LDO",
     every: "每隔多久醒一次",
     minutes: (n: number) => `${n} 分钟`,
-    awake: "每次醒多久",
     water: "每天浇水",
-    seconds: (n: string) => `${n} s`,
+    seconds: (n: number) => `${n} s`,
     parts: { regulator: "稳压器自己", mcu: "ESP32 醒着", pump: "水泵", divider: "分压电阻", sleep: "ESP32 睡觉" } as Record<Part, string>,
     perDay: "mAh / 天",
     aria: "3.3 V 电源随电池电压的变化",
@@ -41,9 +40,8 @@ const COPY = {
     modern: "Micropower LDO",
     every: "Wake up every",
     minutes: (n: number) => `${n} min`,
-    awake: "Awake each time",
     water: "Watering per day",
-    seconds: (n: string) => `${n} s`,
+    seconds: (n: number) => `${n} s`,
     parts: { regulator: "The regulator itself", mcu: "ESP32 awake", pump: "Pump", divider: "Divider", sleep: "ESP32 asleep" },
     perDay: "mAh / day",
     aria: "The 3.3 V supply against battery voltage",
@@ -65,9 +63,8 @@ export function WatererBudgetLab() {
   const t = useCopy(COPY)
   const [reg, setReg] = React.useState<Regulator>(PROPOSED.reg)
   const [every, setEvery] = React.useState(PROPOSED.every)
-  const [awake, setAwake] = React.useState(PROPOSED.awake)
   const [water, setWater] = React.useState(PROPOSED.water)
-  const plan = { reg, every, awake, water }
+  const plan = { ...PROPOSED, reg, every, water }
   const use = daily(plan)
   const { perDay, days } = lasts(plan)
   const top = PARTS.reduce((a, b) => (use[b] > use[a] ? b : a))
@@ -80,7 +77,6 @@ export function WatererBudgetLab() {
       onReset={() => {
         setReg(PROPOSED.reg)
         setEvery(PROPOSED.every)
-        setAwake(PROPOSED.awake)
         setWater(PROPOSED.water)
       }}
     >
@@ -108,7 +104,7 @@ export function WatererBudgetLab() {
           />
         </div>
       </LabStage>
-      <LabControls>
+      <LabControls columns={3}>
         <ControlField label={t.reg}>
           <Segmented
             aria-label={t.reg}
@@ -121,8 +117,7 @@ export function WatererBudgetLab() {
           />
         </ControlField>
         <SliderField label={t.every} value={every} onChange={setEvery} min={1} max={120} step={1} format={t.minutes} />
-        <SliderField label={t.awake} value={awake} onChange={setAwake} min={0.5} max={15} step={0.5} format={(v) => t.seconds(fixed(v, 1))} color={trace.current} />
-        <SliderField label={t.water} value={water} onChange={setWater} min={0} max={600} step={10} format={(v) => t.seconds(String(v))} color={trace.third} />
+        <SliderField label={t.water} value={water} onChange={setWater} min={0} max={600} step={10} format={t.seconds} color={trace.third} />
       </LabControls>
       <LabReadouts>
         <Readout label={t.days} value={t.unit(Math.round(days))} color={trace.good} />

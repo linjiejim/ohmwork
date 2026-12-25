@@ -3,7 +3,9 @@ import { useCopy } from "@/i18n/react"
 import { Lab, LabControls, LabNote, LabReadouts, LabStage, Plot, Readout, SliderField, Tex, fixed, formatSI, trace } from "@/lab"
 import { spin, torquePerAmp } from "./brushless"
 
-const INITIAL = { kv: 1000, cells: 3, pairs: 7, throttle: 60 }
+const INITIAL = { kv: 1000, cells: 3, throttle: 60 }
+/** Fourteen magnets, as most outrunners of this size have. */
+const PAIRS = 7
 /** A lithium cell, fully charged. */
 const CELL = 4.2
 
@@ -18,8 +20,7 @@ const COPY = {
     kv: "KV 值",
     cells: "锂电池节数",
     cellsValue: (s: number) => `${s}S`,
-    pairs: "磁铁",
-    pairsValue: (p: number) => `${p * 2} 块（${p} 对极）`,
+    magnets: (p: number) => `${p * 2} 块磁铁，${p} 对极`,
     throttle: "油门",
     rpm: "空载转速",
     rate: "每秒换相",
@@ -39,8 +40,7 @@ const COPY = {
     kv: "KV rating",
     cells: "Lithium cells",
     cellsValue: (s: number) => `${s}S`,
-    pairs: "Magnets",
-    pairsValue: (p: number) => `${p * 2} (${p} pole pairs)`,
+    magnets: (p: number) => `${p * 2} magnets, ${p} pole pairs`,
     throttle: "Throttle",
     rpm: "No-load speed",
     rate: "Commutations per second",
@@ -57,10 +57,9 @@ export function KvLab() {
   const t = useCopy(COPY)
   const [kv, setKv] = React.useState(INITIAL.kv)
   const [cells, setCells] = React.useState(INITIAL.cells)
-  const [pairs, setPairs] = React.useState(INITIAL.pairs)
   const [throttle, setThrottle] = React.useState(INITIAL.throttle)
   const volts = cells * CELL
-  const now = spin(kv, (volts * throttle) / 100, pairs)
+  const now = spin(kv, (volts * throttle) / 100, PAIRS)
   const kt = torquePerAmp(kv)
   const rate = String(Math.round(now.perSecond))
   // the neighbours of the chosen battery, for comparison
@@ -73,7 +72,6 @@ export function KvLab() {
       onReset={() => {
         setKv(INITIAL.kv)
         setCells(INITIAL.cells)
-        setPairs(INITIAL.pairs)
         setThrottle(INITIAL.throttle)
       }}
     >
@@ -84,21 +82,20 @@ export function KvLab() {
           x={{ min: 0, max: 100, label: t.x }}
           y={{ min: 0, max: 40000, label: t.y, ticks: [0, 10000, 20000, 30000, 40000] }}
           series={[
-            { fn: (x) => spin(kv, (volts * x) / 100, pairs).rpm, label: t.line(cells, fixed(volts, 1)), color: trace.second },
-            ...others.map((s) => ({ fn: (x: number) => spin(kv, (s * CELL * x) / 100, pairs).rpm, label: t.line(s, fixed(s * CELL, 1)), color: trace.ref, dashed: true })),
+            { fn: (x) => spin(kv, (volts * x) / 100, PAIRS).rpm, label: t.line(cells, fixed(volts, 1)), color: trace.second },
+            ...others.map((s) => ({ fn: (x: number) => spin(kv, (s * CELL * x) / 100, PAIRS).rpm, label: t.line(s, fixed(s * CELL, 1)), color: trace.ref, dashed: true })),
           ]}
           markers={[{ x: throttle, y: now.rpm, label: `${Math.round(now.rpm)} r/min`, color: trace.second }]}
         />
       </LabStage>
-      <LabControls>
+      <LabControls columns={3}>
         <SliderField label={t.kv} value={kv} onChange={setKv} min={300} max={2300} step={20} format={(v) => String(v)} color={trace.second} />
         <SliderField label={t.cells} value={cells} onChange={setCells} min={1} max={4} step={1} format={t.cellsValue} color={trace.voltage} />
         <SliderField label={t.throttle} value={throttle} onChange={setThrottle} min={0} max={100} step={1} format={(v) => `${v}%`} />
-        <SliderField label={t.pairs} value={pairs} onChange={setPairs} min={1} max={14} step={1} format={t.pairsValue} />
       </LabControls>
       <LabReadouts>
         <Readout label={t.rpm} value={`${Math.round(now.rpm)} r/min`} sub={<Tex>{"KV \\times V"}</Tex>} color={trace.second} />
-        <Readout label={t.rate} value={t.times(rate)} />
+        <Readout label={t.rate} value={t.times(rate)} sub={t.magnets(PAIRS)} />
         <Readout label={t.each} value={now.perSecond > 0 ? formatSI(1 / now.perSecond, "s") : "—"} />
         <Readout label={t.kt} value={`${fixed(kt * 1000, 1)} mN·m`} sub={<Tex>{"9.55 / KV"}</Tex>} />
       </LabReadouts>
