@@ -11,6 +11,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { MemoryRouter, Route, Routes } from "react-router"
 import { CourseProvider } from "jim-learn/kit"
 import { TooltipProvider } from "jim-learn/kit/ui"
+import { isDrawing } from "@/circuit/asking"
 import { bench, circuitOf } from "@/circuit/bench"
 import CircuitBlock from "@/circuit/CircuitBlock"
 import { sawArriving } from "@/circuit/arriving"
@@ -250,6 +251,31 @@ describe("what the model is told", () => {
   })
 })
 
+describe("深入思考", () => {
+  const drawing = (text: string, more: { path?: string; previous?: string } = {}) => isDrawing({ text, path: "/learn/basics/ohms-law", ...more })
+
+  it("is for questions that get a circuit drawn", () => {
+    for (const text of ["单片机怎么控制继电器，画出来", "蓝色 LED 怎么接？", "设计一个 5V 转 3.3V 的电源", "做一个声控灯", "画一张原理图", "How do I wire a relay?", "Draw a divider", "Design a small ESP32 board"]) expect(drawing(text), text).toBe(true)
+    for (const text of ["", "为什么斜率是 1/R？", "这段动画讲了什么", "画面里那个箭头是什么", "考考我", "总结这一课", "What does the slope mean?", "加分布电容是什么"]) expect(drawing(text), text).toBe(false)
+  })
+
+  it("is for changing the one just drawn, and for anything typed on 电路台", () => {
+    expect(drawing("再加一个续流二极管")).toBe(false)
+    expect(drawing("再加一个续流二极管", { previous: "好：\n```circuit\ntitle x\n```" })).toBe(true)
+    expect(drawing("", { path: "/circuits" })).toBe(true)
+  })
+
+  it("is wired into the tutor, with a line saying why, and circuits to ask for on 电路台", () => {
+    const { think, suggest } = course.tutor!.options
+    expect(think!.when({ text: "画一张", path: "/" })).toBe(true)
+    for (const locale of ["zh", "en"] as const) {
+      expect(think!.note[locale]).toBeTruthy()
+      expect(suggest!({ path: "/circuits", title: "" }, locale)).toHaveLength(3)
+      expect(suggest!({ path: "/tools", title: "" }, locale)).toBeUndefined()
+    }
+  })
+})
+
 function at(url: string, element: React.ReactNode, path = "*") {
   return render(
     <TooltipProvider>
@@ -298,6 +324,9 @@ describe("a circuit in the tutor's answer", () => {
     fireEvent.click(screen.getByText("有 2 处不对"))
     fireEvent.click(screen.getByRole("button", { name: "让助教改" }))
     expect(ask.mock.calls[0][0]).toContain("第 4 行: Q1 没有 x 这个脚，它的脚是 g d s")
+    // redrawing is worth thinking about; a question about one part isn't (below)
+    expect(ask.mock.calls[0][2]).toEqual({ think: true })
+    expect(screen.getByRole("link", { name: "怎么核对" }).getAttribute("href")).toBe("/learn/design/review-ai-circuit")
   })
 
   it("takes the bench when it has just arrived, and not when an old answer is opened", () => {
@@ -332,7 +361,7 @@ describe("电路台", () => {
     const info = () => document.querySelector<HTMLElement>("[data-circuit-info]")!
     expect(info().textContent).toContain("k → 5V")
     fireEvent.click(within(info()).getByRole("button", { name: "拿掉会怎样" }))
-    expect(ask).toHaveBeenCalledWith(expect.stringContaining("《三极管驱动继电器》里，把 D1 1N4148 拿掉会怎样"))
+    expect(ask).toHaveBeenCalledWith(expect.stringContaining("《三极管驱动继电器》里，把 D1 1N4148 拿掉会怎样"), [], { think: false })
     // from a pin to its net: every pin on it
     fireEvent.click(within(info()).getByRole("button", { name: "k → 5V" }))
     expect(info().textContent).toContain("连着 2 个脚")

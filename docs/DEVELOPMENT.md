@@ -26,7 +26,7 @@ npm test           # 课程冒烟测试（中英文）+ 立体视图 + 设计守
 
 - `src/course.ts` 的 `tutor`：这门课讲什么、给模型的约定、课文原文从哪取、开不开试用。
 - `vite.config.ts` 的 `lessonSources()`：构建时把每节课的原文写成 `dist/lesson-source/<章>/<课>.txt`（英文 `<课>.en.txt`），问到这节课时才取；`contentPolicy()`：给构建出的页面加内容安全策略，页面脚本只能向本站、DeepSeek、账号中心和统计发请求。
-- `src/circuit/tutor-block.tsx`：回答里的 ` ```circuit ` 块，画成原理图；「电路台」页面是 `src/site/BenchPage.tsx`。语法、排版和给模型的说明见 [CIRCUIT.md](CIRCUIT.md)。
+- `src/circuit/tutor-block.tsx`：回答里的 ` ```circuit ` 块，画成原理图；「电路台」页面是 `src/site/BenchPage.tsx`。语法、排版和给模型的说明见 [CIRCUIT.md](CIRCUIT.md)。画电路时默认深入思考、电路台上先提示问什么，在 `src/circuit/asking.ts`。
 - `src/tests/tutor.test.tsx`：侧栏里有入口、每节写好的课都有原文文件。
 
 开发时不用真 key 也能试：起一个兼容 OpenAI 接口的本机服务，在助教的设置里把「接口地址」指过去（这两个输入框只在开发时出现，`customEndpoint: import.meta.env.DEV`）。

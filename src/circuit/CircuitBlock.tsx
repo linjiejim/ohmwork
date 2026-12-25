@@ -5,13 +5,11 @@ import { Dialog, DialogContent, DialogHeader, Skeleton } from "jim-learn/kit/ui"
 import { stripLocale } from "@/i18n/locale"
 import { useCopy } from "@/i18n/react"
 import { justArrived } from "./arriving"
+import { BENCH_PATH } from "./asking"
 import { bench, circuitOf, useBench } from "./bench"
 import { CircuitCard, CircuitView } from "./CircuitView"
 import { isBroken } from "./parse"
 import { WORDS } from "./words"
-
-/** Where 电路台 lives. */
-export const BENCH_PATH = "/circuits"
 
 /**
  * A ```circuit block in the tutor's answer (src/course.ts → tutor.blocks): a small drawing with its steps. On 电路台

@@ -1,9 +1,11 @@
 import * as React from "react"
+import { Link } from "react-router"
 import { ChevronLeft, ChevronRight, CircleAlert, Maximize, Minus, Pause, Play, Plus, X } from "lucide-react"
 import { useCourse } from "jim-learn/kit"
 import { Button, IconButton } from "jim-learn/kit/ui"
 import { useInView, usePlayback, LabContext } from "jim-learn/kit/lab"
-import { useCopy, useLocale } from "@/i18n/react"
+import { lessonPath } from "@/curriculum/curriculum"
+import { useCopy, useLocale, useLocalePath } from "@/i18n/react"
 import { cn } from "@/lib/utils"
 import { CircuitSvg, type Lit, type Marks } from "./CircuitSvg"
 import type { Changes } from "./diff"
@@ -255,6 +257,7 @@ function StepBar({ steps, playing, onPlay, className }: { steps: ReturnType<type
 function Notes({ circuit, ai, className }: { circuit: Circuit; ai?: boolean; className?: string }) {
   const t = useCopy(WORDS)
   const locale = useLocale()
+  const localPath = useLocalePath()
   const { tutor } = useCourse()
   // a flow or a focus that didn't work out costs the reader nothing: the step is still there
   const wrong = circuit.problems.filter((p) => p.code !== "flow" && p.code !== "focus")
@@ -274,13 +277,20 @@ function Notes({ circuit, ai, className }: { circuit: Circuit; ai?: boolean; cla
             ))}
           </ul>
           {ai && tutor && (
-            <Button size="sm" className="mt-1.5" onClick={() => tutor.ask(t.askFix(list.slice(0, 12).map((l) => `- ${l}`).join("\n")))}>
+            <Button size="sm" className="mt-1.5" onClick={() => tutor.ask(t.askFix(list.slice(0, 12).map((l) => `- ${l}`).join("\n")), [], { think: true })}>
               {t.fix}
             </Button>
           )}
         </details>
       )}
-      {ai && <p>{t.ai}</p>}
+      {ai && (
+        <p>
+          {t.ai}{" "}
+          <Link to={localPath(lessonPath("design/review-ai-circuit"))} className="underline decoration-border underline-offset-4 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+            {t.check}
+          </Link>
+        </p>
+      )}
     </div>
   )
 }
@@ -312,6 +322,8 @@ function ChangeList({ changes, onPick }: { changes: Changes; onPick: (part: stri
 }
 
 const MANY = 6
+/** A question about one part isn't worth a half-minute wait. */
+const QUICK = { think: false }
 
 /** The card for what the pointer is on, or what was pressed. Pressed, it stays and offers questions. */
 function Info({ circuit, spot, pinned, onPick }: { circuit: Circuit; spot: Spot; pinned: boolean; onPick: (spot: Spot | null) => void }) {
@@ -357,15 +369,15 @@ function Info({ circuit, spot, pinned, onPick }: { circuit: Circuit; spot: Spot;
         <div className="mt-2 flex flex-wrap gap-1.5">
           {part ? (
             <>
-              <Button size="sm" onClick={() => tutor.ask(t.askWhat(circuit.title, spoken))}>
+              <Button size="sm" onClick={() => tutor.ask(t.askWhat(circuit.title, spoken), [], QUICK)}>
                 {t.what}
               </Button>
-              <Button size="sm" onClick={() => tutor.ask(t.askWithout(circuit.title, spoken))}>
+              <Button size="sm" onClick={() => tutor.ask(t.askWithout(circuit.title, spoken), [], QUICK)}>
                 {t.without}
               </Button>
             </>
           ) : (
-            <Button size="sm" onClick={() => tutor.ask(t.askNet(circuit.title, spoken))}>
+            <Button size="sm" onClick={() => tutor.ask(t.askNet(circuit.title, spoken), [], QUICK)}>
               {t.whatNet}
             </Button>
           )}
