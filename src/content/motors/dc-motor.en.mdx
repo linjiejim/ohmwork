@@ -68,7 +68,7 @@ A jammed wheel, a slide at the end of its travel, a fan caught in a cable: all o
 - **Choose the driver and the supply by the stall current**, not by the running current. Every start hits it once. The next lesson, [the H-bridge](/learn/motors/h-bridge), does the sums.
 - **If the microcontroller resets whenever the motor starts**, the starting current is probably dragging the supply down. Give the motor and the microcontroller separate supplies (with their grounds joined), or put a few hundred μF of electrolytic capacitor beside the driver.
 - **Brushes spark**, and that makes noise. Solder a 100 nF ceramic capacitor across the motor's terminals, right against the case; if that isn't enough, add 100 nF from each terminal to the case.
-- **Small motors are fast and weak**, so they often come with a **gearbox**. At 30:1 the speed is divided by 30 and the torque multiplied by about 30, less what the gears lose. The 6840 r/min at best efficiency becomes 228 r/min, about right for a wheel.
+- **Small motors are fast and weak**, so they often come with a **gearbox**. At 30:1 the speed is divided by 30 and the torque multiplied by about 30, less what the gears lose. The 6840 r/min at best efficiency becomes 228 r/min, about right for a wheel. To draw and print your own pair of gears, see the [spur gear teardown](https://turnery.linjiejim.com/en/learn/teardown/gear) in Turnery.
 - **Guard against stalls**: limit the current in the driver chip, or watch the current and the [encoder](/learn/sensors/motion) counts in software, and stop when the current is high and nothing turns.
 
 <Tip title="Estimating the stall current with a multimeter">

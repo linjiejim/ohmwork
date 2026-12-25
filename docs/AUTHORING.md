@@ -313,6 +313,8 @@ set -a; source ~/.config/letpot-film/minimax.env; set +a
 npx jim-learn-films build src/films/basics/ohms-law   # 管线在 jim-learn/kit 里，各门课共用
 ```
 
+还没配音就先做画面：`python3 scripts/silent-film.py src/films/<章>/<课>` 按这门课旁白的平均语速估出时间轴，写一份静音的 `audio.mp3` 和带 `"silent": true` 的 `timing.json`，不联网、不花钱。以后跑上面的 `build` 会把两个文件换成真的，画面跟着 beat 走，不用改。还有哪几段没配音：`grep -l '"silent": true' src/films/*/*/timing.json`。
+
 - 旁白用口语写。数字写成要念的汉字（「五伏」「一八二七年」），屏幕上要显示成 5 V、1827 年的句子另写 `caption`。
 - `beats` 用句子里的词给画面定时：`"lawR": "电阻"` 就是念到「电阻」的那一刻（同一个词出现两次，按顺序往后找）。画面里写 `b.lawR`，音效也挂在 `"at": "lawR"` 上，改了旁白两边一起跟着动。
 - 画面只能是 `t` 的函数，不用 state、不用定时器，这样拖进度条、暂停、重播都对。工具在 `jim-learn/kit/films`（片子里照旧 `import … from "../../kit"`）：`enter` / `span` / `glide` 管时间，`spring` 给落点一点回弹，`pulse` 闪一下，`camera` + `World` 是镜头，`T` 放文字，`Svg` + `Draw` 画线，`V` / `M` / `Frac` 拼公式（和课文的 KaTeX 用同一套字体）。坐标是舞台宽度的百分比（100 × 56.25）。

@@ -50,7 +50,7 @@ The duty cycle sets the average; the frequency decides whether the load “notic
 Higher isn't always better, though: each switching event costs a little energy, and frequency and resolution trade off against each other, as the next section works out.
 
 <Note title="Servos use PWM differently">
-A servo doesn't look at the average voltage but at the width of the pulse itself: one pulse every 20 ms, where 1 ms wide turns it to one end, 1.5 ms centers it, and 2 ms turns it to the other end.
+A servo doesn't look at the average voltage but at the width of the pulse itself: one pulse every 20 ms, where 1 ms wide turns it to one end, 1.5 ms centers it, and 2 ms turns it to the other end. How it turns the width into an angle is in [Servos and closed loops](/learn/motors/servo).
 </Note>
 
 ## Resolution
@@ -67,13 +67,13 @@ A 16 MHz timer clock with 8-bit resolution: $16\ \text{MHz} \div 256 = 62.5\ \te
 
 ## Driving large loads
 
-A microcontroller pin can usually supply only a few to twenty milliamps: enough for one LED, not for a motor or an LED strip. The lesson “MOSFETs” covered the approach: the PWM pin drives the gate of an N-channel MOSFET, and the MOSFET switches the load current.
+A microcontroller pin can usually supply only a few to twenty milliamps: enough for one LED, not for a motor or an LED strip. The lesson on [MOSFETs](/learn/semiconductors/mosfet) covered the approach: the PWM pin drives the gate of an N-channel MOSFET, and the MOSFET switches the load current.
 
 - Choose a logic-level MOSFET that turns fully on at 3.3 V or 5 V, such as the AO3400.
 - Put a resistor of about 100 Ω in series with the gate, and a 10 kΩ pull-down resistor from the gate to ground so it's off at power-up.
 
 <Warn title="Don't connect a motor straight to a pin">
-A motor draws several times its running current when it starts, and it produces a back-EMF when switched off; connected directly to a pin, it will burn out the microcontroller. Inductive loads such as motors and relays need a flyback diode across them.
+A motor draws several times its running current when it starts, and it produces a back-EMF when switched off; connected directly to a pin, it will burn out the microcontroller. Inductive loads such as motors and relays need a flyback diode across them. For how large that starting current is, see [DC motors](/learn/motors/dc-motor).
 </Warn>
 
 ## PWM plus RC: a simple DAC
