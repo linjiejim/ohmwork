@@ -1,5 +1,6 @@
-import { Axes, Dot, Line, STROKE, Word, type ChapterArt } from "jim-learn/kit/art"
+import { Arrow, Axes, Bar, Dot, Line, STROKE, Word, range, type ChapterArt } from "jim-learn/kit/art"
 import { trace } from "@/lab/colors"
+import { increment } from "@/widgets/motors/stepper"
 import { NO_LOAD_RPM, STALL_A, STALL_NM, rpm, steady } from "@/widgets/motors/dc"
 import { Ground, Junction, Meter, Mosfet, Rail, Wire } from "@/lab/schematic"
 import { Circuit, Flow, Say } from "./parts"
@@ -66,6 +67,33 @@ export default {
       <Flow points={[[79.6, 66.8], [79.6, 81.2], [137.2, 81.2]]} />
       <Flow points={[[180.4, 81.2], [238, 81.2], [238, 95.6]]} />
       <Flow points={[[238, 138.8], [238, 143.1], [158.8, 143.1]]} />
+    </>
+  ),
+
+  // both phases on: the field stands midway between two poles, and the magnet has just come round to it
+  stepper: (
+    <>
+      <g transform="translate(108 88)">
+        <circle r={46} fill="none" stroke="var(--foreground)" strokeOpacity={0.2} strokeWidth={STROKE.thin} />
+        {[0, 90, 180, 270].map((a) => (
+          <g key={a} transform={`rotate(${a})`}>
+            <Bar x={52} y={-15} w={18} h={30} r={3} color={a === 0 || a === 270 ? trace.fourth : trace.third} />
+          </g>
+        ))}
+        <g transform="rotate(-45)">
+          <Bar x={-38} y={-9} w={38} h={18} r={3} tone="soft" />
+          <Bar x={0} y={-9} w={38} h={18} r={3} color={trace.second} />
+        </g>
+      </g>
+      <Arrow x={108} y={88} to={[142, 54]} color={trace.voltage} width={STROKE.subject} />
+      {range(4).map((i) => (
+        <g key={i}>
+          <Bar x={204 + i * 26} y={134 - 96 * increment(2 ** i)} w={16} h={96 * increment(2 ** i)} r={2} color={trace.second} />
+          <Word x={212 + i * 26} y={150} size={13} middle tone="mid">
+            {i ? `1/${2 ** i}` : "1"}
+          </Word>
+        </g>
+      ))}
     </>
   ),
 } satisfies ChapterArt

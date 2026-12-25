@@ -171,11 +171,12 @@ export const STAGES: Stage[] = [
         title: "电机与驱动",
         summary: "让东西动起来：五种电机各怎么转，驱动电路怎么选、为什么会烧。",
         icon: Cog,
-        cover: "dc-motor",
+        cover: "stepper",
         terms: ["反电动势", "堵转", "H 桥", "细分", "舵机", "换相", "电调"],
         lessons: [
           { slug: "dc-motor", title: "直流电机", summary: "转起来只要 0.15 A，卡住却要 5 A：反电动势、转矩，以及堵转为什么会烧。", level: "基础", minutes: 12, keywords: ["DC motor", "反电动势", "back-EMF", "堵转", "起动电流", "stall", "转矩", "减速箱", "RS-385"] },
           { slug: "h-bridge", title: "H 桥与驱动芯片", summary: "四只开关让电机正转、反转、刹车、滑行；同侧两只一起开会怎样。", level: "进阶", minutes: 12, keywords: ["H-bridge", "全桥", "死区", "直通", "shoot-through", "dead time", "刹车", "限流", "L298N", "TB6612FNG", "DRV8833", "DRV8871"] },
+          { slug: "stepper", title: "步进电机", summary: "一个脉冲走 1.8°：一步怎么迈出去，细分换来什么，为什么转快了就丢步。", level: "基础", minutes: 12, keywords: ["stepper", "NEMA 17", "42 步进", "细分", "microstep", "丢步", "失步", "保持转矩", "A4988", "DRV8825", "28BYJ-48", "ULN2003"] },
         ],
       },
     ],

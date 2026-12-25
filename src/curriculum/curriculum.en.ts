@@ -76,6 +76,7 @@ export const LESSONS_EN: Record<string, Words & { keywords?: string[] }> = {
   "sensors/force-environment": { title: "Force, pressure and environment sensors", summary: "Weighing with strain gauges and bridges; measuring humidity, pressure and gas." },
   "motors/dc-motor": { title: "DC motors", summary: "0.15 A running free, 5 A when jammed: back-EMF, torque, and why a stalled motor burns." },
   "motors/h-bridge": { title: "H-bridges and driver chips", summary: "Four switches make a motor run forward, reverse, brake or coast, and what happens when two on one side are on together." },
+  "motors/stepper": { title: "Stepper motors", summary: "One pulse, 1.8°: how a step is taken, what microstepping buys, and why it loses steps when it goes fast." },
   "rf/em-waves": { title: "Electromagnetic waves and the radio spectrum", summary: "Frequency, wavelength, and who uses which band." },
   "rf/modulation": { title: "Modulation: putting information on a carrier", summary: "AM, FM, PM, digital modulation and constellation diagrams." },
   "rf/antennas": { title: "Antennas", summary: "How an antenna turns current into waves: length, pattern and gain." },

@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest"
 import { COAST_STOP, PRESETS, change, drive, edge } from "@/widgets/motors/bridge"
 import { NO_LOAD_RPM, R, STALL_A, STALL_NM, rpm, stallHeating, startUp, steady } from "@/widgets/motors/dc"
+import { DATASHEET, fieldAngle, increment, pullOut, settle } from "@/widgets/motors/stepper"
 
 describe("the DC motor (RS-385PH-2465 at 12 V)", () => {
   it("lands on the catalogue's best-efficiency row, which the model was not given", () => {
@@ -58,5 +59,34 @@ describe("the H-bridge", () => {
     expect(edge(0, 150e-9, 20e3).diode).toBe(0)
     expect(edge(150e-9, 150e-9, 20e3).shoot).toBe(0)
     expect(edge(600e-9, 150e-9, 20e3).diode).toBeGreaterThan(edge(200e-9, 150e-9, 20e3).diode)
+  })
+})
+
+describe("the stepper (SY42STH38-1684A)", () => {
+  it("stays within a third of the datasheet's pull-out curve at 24 V, 600 r/min being the worst (the lesson says so)", () => {
+    for (const [n, measured] of DATASHEET) expect(Math.abs(pullOut(24, n).torque - measured) / measured, `${n} r/min`).toBeLessThan(0.33)
+    expect(pullOut(12, 750).torque).toBeLessThan(5)
+    expect(pullOut(36, 1500).torque).toBeGreaterThan(pullOut(24, 1500).torque)
+  })
+
+  it("gives one microstep sin(90°/N) of the holding torque (MICROMO's table)", () => {
+    for (const [n, share] of [[1, 1], [2, 0.7071], [4, 0.3827], [8, 0.1951], [16, 0.098], [32, 0.0491]]) expect(increment(n)).toBeCloseTo(share, 3)
+  })
+
+  it("needs three sixteenth-steps to beat 20% friction from rest, and more to turn back", () => {
+    const moves = (from: number, dir: number, rotor: number) => {
+      for (let k = 1; k < 20; k++) {
+        const next = settle(rotor, fieldAngle(from + dir * k), 0.2)
+        if (next !== rotor) return { k, rotor: next }
+      }
+      throw new Error("never moved")
+    }
+    const out = moves(0, 1, 45)
+    expect(out.k).toBe(3)
+    expect(moves(3, -1, out.rotor).k).toBe(5)
+    // friction above the holding torque: it never moves
+    expect(settle(45, fieldAngle(16), 1.05)).toBe(45)
+    // no friction: it stands exactly on the field
+    expect(settle(45, fieldAngle(16), 0)).toBeCloseTo(135, 6)
   })
 })
