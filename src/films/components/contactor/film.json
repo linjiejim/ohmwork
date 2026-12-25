@@ -1,0 +1,26 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "lines": [
+    { "id": "intro", "text": "按一下启动，手松开了，传送带为什么还在转？", "beats": { "press": "按一下", "rel0": "松开", "why": "还在转" }, "gapAfter": 0.7 },
+    { "id": "loops", "text": "图上有两个回路：上面是控制，下面是电机，靠一只接触器联动。", "beats": { "up": "上面", "down": "下面", "km": "接触器" }, "gapAfter": 0.7 },
+    { "id": "coil", "text": "按下启动，线圈得电，主触点和辅助触点一起闭合，电机转起来。", "beats": { "go1": "按下启动", "main": "主触点", "aux": "辅助触点", "turn": "转起来" }, "gapAfter": 0.7 },
+    { "id": "jog", "text": "点动的时候，手一松，线圈唯一的路就断了，电机停下。", "beats": { "rel": "手一松", "cut": "断了" }, "gapAfter": 0.8 },
+    { "id": "seal", "text": "把辅助触点并在启动旁边，手再松开，电流从它那里绕过去，这就叫自保持。", "beats": { "par": "并在", "go2": "手再松开", "round": "绕过去", "name": "自保持" }, "gapAfter": 0.8 },
+    { "id": "stop", "text": "停止用常闭触点，串在分岔的前面：一按，两条路全断。", "beats": { "nc": "常闭", "front": "前面", "all": "全断" }, "gapAfter": 0.8 },
+    { "id": "outage", "text": "停电再来电也一样，得重新按启动，机器不会自己转起来。", "beats": { "off": "停电", "back": "来电", "again": "重新按" }, "gapAfter": 0.8 },
+    { "id": "letters", "text": "看图先认代号：按钮、行程开关、中间继电器、接触器、刀开关。", "beats": { "sb": "按钮", "sq": "行程开关", "ka": "中间继电器", "km2": "接触器", "qs": "刀开关" }, "gapAfter": 0.8 },
+    { "id": "outro", "text": "下面，先认实物，再试点动和自保持。", "beats": { "go": "认实物" } }
+  ],
+  "sfx": [
+    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "send": 0.6 },
+    { "at": "loops", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "send": 0.5 },
+    { "at": "name", "kind": "glass", "f": 880, "send": 0.55 },
+    { "at": "all", "kind": "glass", "f": 494, "send": 0.5 },
+    { "at": "letters", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "send": 0.5 },
+    { "at": "go", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "send": 0.65 }
+  ]
+}

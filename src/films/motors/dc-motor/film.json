@@ -1,0 +1,28 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "lines": [
+    { "id": "intro", "text": "一只十二伏的小电机，线圈只有两欧多，为什么空转时只要零点一五安？", "caption": "一只 12 V 的小电机，线圈只有两欧多，为什么空转时只要 0.15 A？", "beats": { "ohm": "两欧多", "amp": "零点一五安" }, "gapAfter": 0.7 },
+    { "id": "gen", "text": "线圈在磁场里受力，转子就转；可它一转，自己也在发电。", "beats": { "force": "受力", "spin": "转子", "volt": "发电" }, "gapAfter": 0.7 },
+    { "id": "emf", "text": "发出来的电压顶着电源，叫反电动势；转得越快，顶得越狠。", "beats": { "push": "顶着", "name": "反电动势", "fast": "越快" }, "gapAfter": 0.6 },
+    { "id": "calc", "text": "空转时它有十一点六五伏，落在线圈上的只剩零点三五伏。", "caption": "空转时它有 11.65 V，落在线圈上的只剩 0.35 V。", "beats": { "e": "十一点六五伏", "left": "零点三五伏" }, "gapAfter": 0.8 },
+    { "id": "load", "text": "负载一重，转速先掉，反电动势变小，电流自己就涨上去。", "beats": { "slow": "转速", "small": "反电动势", "up": "电流" }, "gapAfter": 0.8 },
+    { "id": "start", "text": "刚通电的一瞬间，转子还没动，没有反电动势，电流冲到五安。", "caption": "刚通电的一瞬间，转子还没动，没有反电动势，电流冲到 5 A。", "beats": { "zero": "没有反电动势", "peak": "冲到" }, "gapAfter": 0.7 },
+    { "id": "stall", "text": "要是轴被卡住，电流就停在五安，六十一瓦全变成热。", "caption": "要是轴被卡住，电流就停在 5 A，61 W 全变成热。", "beats": { "jam": "卡住", "hold": "停在", "heat": "六十一瓦" }, "gapAfter": 0.6 },
+    { "id": "burn", "text": "几秒钟，绕组就超过一百三十度，漆皮烧坏。", "caption": "几秒钟，绕组就超过 130 °C，漆皮烧坏。", "beats": { "limit": "一百三十度" }, "gapAfter": 0.8 },
+    { "id": "choose", "text": "所以选驱动，要看堵转电流，不看正常转的电流。", "beats": { "st": "堵转电流", "run": "正常转" }, "gapAfter": 0.8 },
+    { "id": "outro", "text": "下面，把负载慢慢加重，看电流和转速怎么走。", "beats": { "drag": "加重" } }
+  ],
+  "sfx": [
+    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "send": 0.6 },
+    { "at": "emf", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "send": 0.5 },
+    { "at": "left", "kind": "glass", "f": 880, "send": 0.55 },
+    { "at": "start", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "send": 0.5 },
+    { "at": "heat", "kind": "glass", "f": 494, "send": 0.5 },
+    { "at": "choose", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "send": 0.5 },
+    { "at": "drag", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "send": 0.65 }
+  ]
+}

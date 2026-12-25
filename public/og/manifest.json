@@ -61,7 +61,7 @@
    "summary": "电阻、电容、电感和各种开关：认识它们，知道怎么选。",
    "meta": [
     "5 节课",
-    "约 48 分钟"
+    "约 56 分钟"
    ]
   },
   "/learn/components/resistors": {
@@ -97,16 +97,16 @@
    "summary": "认识按键、继电器、保险丝和 TVS，知道它们各自防什么。",
    "meta": [
     "入门",
-    "约 8 分钟"
+    "约 11 分钟"
    ]
   },
   "/learn/components/contactor": {
    "kicker": "基本元件 · 第 5 课",
    "title": "按钮与交流接触器",
-   "summary": "松开启动按钮，电机为什么还在转？对比点动和自保持，沿图找出给线圈供电的路。",
+   "summary": "松开启动按钮，电机为什么还在转？认实物和符号，对比点动和自保持，沿图找出给线圈供电的路。",
    "meta": [
     "基础",
-    "约 8 分钟"
+    "约 13 分钟"
    ]
   },
   "/learn/ac-signals": {
@@ -299,7 +299,7 @@
    ]
   },
   "/learn/digital": {
-   "kicker": "第三阶段 · 数字、单片机与传感器",
+   "kicker": "第三阶段 · 数字、传感器与电机",
    "title": "数字电路",
    "summary": "逻辑门、触发器，以及模拟世界和数字世界的接口。",
    "meta": [
@@ -353,7 +353,7 @@
    ]
   },
   "/learn/mcu": {
-   "kicker": "第三阶段 · 数字、单片机与传感器",
+   "kicker": "第三阶段 · 数字、传感器与电机",
    "title": "单片机与通信接口",
    "summary": "单片机的引脚怎么用，芯片之间怎么说话。",
    "meta": [
@@ -407,7 +407,7 @@
    ]
   },
   "/learn/sensors": {
-   "kicker": "第三阶段 · 数字、单片机与传感器",
+   "kicker": "第三阶段 · 数字、传感器与电机",
    "title": "传感器",
    "summary": "把温度、光、运动和力变成电信号，再读进单片机。",
    "meta": [
@@ -455,6 +455,60 @@
    "kicker": "传感器 · 第 5 课",
    "title": "力、压力与环境传感器",
    "summary": "应变片和电桥怎么称重，湿度气压气体怎么测。",
+   "meta": [
+    "进阶",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/motors": {
+   "kicker": "第三阶段 · 数字、传感器与电机",
+   "title": "电机与驱动",
+   "summary": "让东西动起来：五种电机各怎么转，驱动电路怎么选、为什么会烧。",
+   "meta": [
+    "5 节课",
+    "约 59 分钟"
+   ]
+  },
+  "/learn/motors/dc-motor": {
+   "kicker": "电机与驱动 · 第 1 课",
+   "title": "直流电机",
+   "summary": "转起来只要 0.15 A，卡住却要 5 A：反电动势、转矩，以及堵转为什么会烧。",
+   "meta": [
+    "基础",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/motors/h-bridge": {
+   "kicker": "电机与驱动 · 第 2 课",
+   "title": "H 桥与驱动芯片",
+   "summary": "四只开关让电机正转、反转、刹车、滑行；同侧两只一起开会怎样。",
+   "meta": [
+    "进阶",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/motors/stepper": {
+   "kicker": "电机与驱动 · 第 3 课",
+   "title": "步进电机",
+   "summary": "一个脉冲走 1.8°：一步怎么迈出去，细分换来什么，为什么转快了就丢步。",
+   "meta": [
+    "基础",
+    "约 12 分钟"
+   ]
+  },
+  "/learn/motors/servo": {
+   "kicker": "电机与驱动 · 第 4 课",
+   "title": "舵机与闭环",
+   "summary": "脉宽怎么变成角度：舵机自己量、自己比、自己改；过冲和抖动从哪来。",
+   "meta": [
+    "基础",
+    "约 11 分钟"
+   ]
+  },
+  "/learn/motors/brushless": {
+   "kicker": "电机与驱动 · 第 5 课",
+   "title": "无刷电机与电调",
+   "summary": "没有电刷，谁来给线圈换电流？三相六步换相、怎么知道转子在哪、KV 值怎么用。",
    "meta": [
     "进阶",
     "约 12 分钟"
@@ -564,8 +618,8 @@
    "title": "电路与 PCB 设计",
    "summary": "从一个想法到一块能工作的板子，以及怎么调试它。",
    "meta": [
-    "4 节课",
-    "约 48 分钟"
+    "5 节课",
+    "约 63 分钟"
    ]
   },
   "/learn/design/design-flow": {
@@ -602,6 +656,15 @@
    "meta": [
     "基础",
     "约 12 分钟"
+   ]
+  },
+  "/learn/design/review-ai-circuit": {
+   "kicker": "电路与 PCB 设计 · 第 5 课",
+   "title": "审一份 AI 给的电路",
+   "summary": "型号都对、数字具体的一张图，十条结论里有几条经得起算？用前面学过的逐条核对。",
+   "meta": [
+    "进阶",
+    "约 15 分钟"
    ]
   },
   "/learn/boards": {
@@ -783,7 +846,7 @@
    "summary": "Resistors, capacitors, inductors, switches: what they do, how to choose.",
    "meta": [
     "5 lessons",
-    "About 48 min"
+    "About 56 min"
    ]
   },
   "/en/learn/components/resistors": {
@@ -819,16 +882,16 @@
    "summary": "Buttons, relays, fuses and TVS diodes, and what each one guards against.",
    "meta": [
     "Beginner",
-    "About 8 min"
+    "About 11 min"
    ]
   },
   "/en/learn/components/contactor": {
    "kicker": "Basic components · Lesson 5",
    "title": "Pushbuttons and AC contactors",
-   "summary": "Why does the motor keep running after you release Start? Trace the seal-in path.",
+   "summary": "Match five parts to their symbols, then find out why the motor keeps running after you release Start.",
    "meta": [
     "Core",
-    "About 8 min"
+    "About 13 min"
    ]
   },
   "/en/learn/ac-signals": {
@@ -1021,7 +1084,7 @@
    ]
   },
   "/en/learn/digital": {
-   "kicker": "Stage 3 · Digital, microcontrollers and sensors",
+   "kicker": "Stage 3 · Digital, sensors and motors",
    "title": "Digital circuits",
    "summary": "Logic gates, flip-flops, and the bridge from analog to digital.",
    "meta": [
@@ -1075,7 +1138,7 @@
    ]
   },
   "/en/learn/mcu": {
-   "kicker": "Stage 3 · Digital, microcontrollers and sensors",
+   "kicker": "Stage 3 · Digital, sensors and motors",
    "title": "Microcontrollers and buses",
    "summary": "How to use a microcontroller's pins, and how chips talk to each other.",
    "meta": [
@@ -1129,7 +1192,7 @@
    ]
   },
   "/en/learn/sensors": {
-   "kicker": "Stage 3 · Digital, microcontrollers and sensors",
+   "kicker": "Stage 3 · Digital, sensors and motors",
    "title": "Sensors",
    "summary": "Turning heat, light, motion and force into signals a chip can read.",
    "meta": [
@@ -1177,6 +1240,60 @@
    "kicker": "Sensors · Lesson 5",
    "title": "Force, pressure and environment sensors",
    "summary": "Weighing with strain gauges and bridges; measuring humidity, pressure and gas.",
+   "meta": [
+    "Advanced",
+    "About 12 min"
+   ]
+  },
+  "/en/learn/motors": {
+   "kicker": "Stage 3 · Digital, sensors and motors",
+   "title": "Motors and drivers",
+   "summary": "Making things move: how each motor turns, and how to choose a driver.",
+   "meta": [
+    "5 lessons",
+    "About 59 min"
+   ]
+  },
+  "/en/learn/motors/dc-motor": {
+   "kicker": "Motors and drivers · Lesson 1",
+   "title": "DC motors",
+   "summary": "0.15 A running free, 5 A when jammed: back-EMF, torque, and why a stalled motor burns.",
+   "meta": [
+    "Core",
+    "About 12 min"
+   ]
+  },
+  "/en/learn/motors/h-bridge": {
+   "kicker": "Motors and drivers · Lesson 2",
+   "title": "H-bridges and driver chips",
+   "summary": "Four switches make a motor run forward, reverse, brake or coast, and what happens when two on one side are on together.",
+   "meta": [
+    "Advanced",
+    "About 12 min"
+   ]
+  },
+  "/en/learn/motors/stepper": {
+   "kicker": "Motors and drivers · Lesson 3",
+   "title": "Stepper motors",
+   "summary": "One pulse, 1.8°: how a step is taken, what microstepping buys, and why it loses steps when it goes fast.",
+   "meta": [
+    "Core",
+    "About 12 min"
+   ]
+  },
+  "/en/learn/motors/servo": {
+   "kicker": "Motors and drivers · Lesson 4",
+   "title": "Servos and closed loops",
+   "summary": "How a pulse width becomes an angle: a servo measures, compares and corrects by itself; where overshoot and jitter come from.",
+   "meta": [
+    "Core",
+    "About 11 min"
+   ]
+  },
+  "/en/learn/motors/brushless": {
+   "kicker": "Motors and drivers · Lesson 5",
+   "title": "Brushless motors and ESCs",
+   "summary": "With no brushes, who switches the coils? Six-step commutation, finding the rotor, and what KV means.",
    "meta": [
     "Advanced",
     "About 12 min"
@@ -1286,8 +1403,8 @@
    "title": "Circuit and PCB design",
    "summary": "From an idea to a working board, and how to debug it.",
    "meta": [
-    "4 lessons",
-    "About 48 min"
+    "5 lessons",
+    "About 63 min"
    ]
   },
   "/en/learn/design/design-flow": {
@@ -1324,6 +1441,15 @@
    "meta": [
     "Core",
     "About 12 min"
+   ]
+  },
+  "/en/learn/design/review-ai-circuit": {
+   "kicker": "Circuit and PCB design · Lesson 5",
+   "title": "Reviewing a circuit from an AI",
+   "summary": "Real part numbers, exact figures: how many of its ten claims survive the sums? Check them one by one with what you have learned.",
+   "meta": [
+    "Advanced",
+    "About 15 min"
    ]
   },
   "/en/learn/boards": {

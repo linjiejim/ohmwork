@@ -2,17 +2,8 @@ import * as React from "react"
 import { useCopy } from "@/i18n/react"
 import { catVar } from "jim-learn/kit/lib"
 import { ControlField, Lab, LabControls, LabNote, LabReadouts, LabStage, Label, Plot, Readout, Schematic, Segmented, SliderField, Wire, clamp, fixed, formatSI, sig, trace } from "@/lab"
+import { MM_PER_MIL, M_PER_OZ, RHO_CU, widthMm, type Layer } from "./trace-width"
 
-/*
- * IPC-2221 trace sizing:
- *   I = k · ΔT^0.44 · A^0.725      A in mil², k = 0.048 (outer layer) or 0.024 (inner layer)
- *   A = (I / (k · ΔT^0.44))^(1 / 0.725),   width = A / thickness,   1 oz copper = 1.378 mil ≈ 35 μm
- * Resistance of the trace: R = ρ · L / (w · t), ρ(copper) = 1.72e-8 Ω·m.
- */
-const MIL_PER_OZ = 1.378
-const M_PER_OZ = 35e-6
-const MM_PER_MIL = 0.0254
-const RHO_CU = 1.72e-8
 /** Narrowest trace a low-cost fab will make, in mm (order of magnitude). The resistance uses at least this width. */
 const FAB_MIN = 0.15
 /** The IPC-2221 charts stop around 400 mil. */
@@ -23,13 +14,6 @@ const PX_PER_MM = 12
 const MAX_PX = 64
 
 type Oz = "0.5" | "1" | "2"
-type Layer = "outer" | "inner"
-
-function widthMm(i: number, dT: number, oz: number, layer: Layer) {
-  const k = layer === "inner" ? 0.024 : 0.048
-  const area = (i / (k * dT ** 0.44)) ** (1 / 0.725)
-  return (area / (oz * MIL_PER_OZ)) * MM_PER_MIL
-}
 
 const fmtMm = (w: number) => (w >= 10 ? sig(w, 3) : w >= 0.1 ? fixed(w, 2) : sig(w, 2))
 

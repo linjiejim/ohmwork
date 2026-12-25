@@ -1,4 +1,4 @@
-import { Arrow, Bar, Curve, INK, Line, Paper, STROKE, Word, catVar, range, type ChapterArt } from "jim-learn/kit/art"
+import { Arrow, Bar, Curve, INK, Line, Mark, Paper, STROKE, Word, catVar, range, type ChapterArt } from "jim-learn/kit/art"
 import { trace } from "@/lab/colors"
 import { Capacitor, Ground, Junction, Resistor, Wire } from "@/lab/schematic"
 import { Circuit } from "./parts"
@@ -98,6 +98,19 @@ export default {
       <Word x={130} y={150} size={14} middle>
         5 × 200 μs
       </Word>
+    </>
+  ),
+
+  // a page of claims that all look alike; most of them do not survive the sums
+  "review-ai-circuit": (
+    <>
+      <Paper x={44} y={14} w={232} h={152} r={6} />
+      {[true, false, false, true, false].map((ok, i) => (
+        <g key={i}>
+          <Bar x={62} y={31 + i * 26} w={[142, 118, 150, 104, 132][i]} h={8} tone="mid" />
+          <Mark x={250} y={35 + i * 26} ok={ok} r={8} color={ok ? trace.good : trace.power} />
+        </g>
+      ))}
     </>
   ),
 } satisfies ChapterArt

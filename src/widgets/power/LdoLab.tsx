@@ -23,13 +23,11 @@ import {
   tex,
   trace,
 } from "@/lab"
+import { DROPOUT, type Regulator } from "./ldo"
 
 type Target = "3.3" | "5"
-type Regulator = "ams1117" | "modern"
 type Package = "sot23" | "sot223" | "to220"
 
-/** Dropout voltage: how far the input must stay above the output. */
-const DROPOUT: Record<Regulator, number> = { ams1117: 1.1, modern: 0.2 }
 /** Junction-to-ambient thermal resistance in °C/W, typical order of magnitude on a small board without a heatsink. */
 const THETA_JA: Record<Package, number> = { sot23: 250, sot223: 90, to220: 60 }
 const AMBIENT = 25

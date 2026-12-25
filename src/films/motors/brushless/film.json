@@ -1,0 +1,28 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "lines": [
+    { "id": "intro", "text": "无人机的电机引出三根线，直接接上电池，却不会转。", "beats": { "three": "三根线", "no": "却不会转" }, "gapAfter": 0.7 },
+    { "id": "flip", "text": "它把磁铁放到转子上，线圈固定在外壳，省掉了电刷。", "beats": { "mag": "磁铁", "coil": "线圈", "nob": "省掉" }, "gapAfter": 0.7 },
+    { "id": "who", "text": "可没有电刷，谁来给电流换方向？靠外面的六只管子。", "beats": { "q": "谁来", "six": "六只管子" }, "gapAfter": 0.7 },
+    { "id": "step", "text": "每次只通两相，第三相悬空；六种接法轮着来，磁场就转起来。", "beats": { "two": "只通两相", "float": "悬空", "turn": "轮着来" }, "gapAfter": 0.6 },
+    { "id": "follow", "text": "磁铁追着磁场跑，快追上，就换下一步。", "beats": { "chase": "追着", "next": "换下一步" }, "gapAfter": 0.8 },
+    { "id": "when", "text": "早了晚了都不行：差六十度，转矩只剩一半。", "caption": "早了晚了都不行：差 60°，转矩只剩一半。", "beats": { "off": "差六十度", "half": "一半" }, "gapAfter": 0.8 },
+    { "id": "where", "text": "怎么知道转子在哪？装三只霍尔，或者听悬空那一相的反电动势。", "beats": { "hall": "霍尔", "bemf": "反电动势" }, "gapAfter": 0.8 },
+    { "id": "esc", "text": "这些全由电调包办，每秒换几千次。", "beats": { "box": "电调", "k": "几千次" }, "gapAfter": 0.7 },
+    { "id": "kv", "text": "选电机看 KV：越高，转得越快，劲也越小。", "beats": { "high": "越高", "fast": "越快", "weak": "越小" }, "gapAfter": 0.8 },
+    { "id": "outro", "text": "下面，转动转子，看哪两相在通电。", "beats": { "go": "转动" } }
+  ],
+  "sfx": [
+    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "send": 0.6 },
+    { "at": "who", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "send": 0.5 },
+    { "at": "six", "kind": "glass", "f": 880, "send": 0.55 },
+    { "at": "when", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "send": 0.5 },
+    { "at": "half", "kind": "glass", "f": 494, "send": 0.5 },
+    { "at": "esc", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "send": 0.5 },
+    { "at": "go", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "send": 0.65 }
+  ]
+}

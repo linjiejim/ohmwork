@@ -1,0 +1,28 @@
+{
+  "voice": "Chinese (Mandarin)_Sincere_Adult",
+  "speed": 1.0,
+  "lead": 0.9,
+  "gap": 0.5,
+  "tail": 1.6,
+  "lines": [
+    { "id": "intro", "text": "打印机的喷头停得这么准，却没有任何东西去量它的位置。", "beats": { "head": "喷头", "none": "没有" }, "gapAfter": 0.7 },
+    { "id": "pulse", "text": "靠的是步进电机：来一个脉冲，转一点八度，数脉冲就行。", "caption": "靠的是步进电机：来一个脉冲，转 1.8°，数脉冲就行。", "beats": { "name": "步进电机", "deg": "一点八度", "count": "数脉冲" }, "gapAfter": 0.7 },
+    { "id": "field", "text": "两组线圈轮流换电流，磁场一格一格地转，磁铁转子一格一格地跟。", "beats": { "coil": "两组", "hop": "磁场", "follow": "转子" }, "gapAfter": 0.8 },
+    { "id": "micro", "text": "电流不只有通和断，按正弦慢慢变，一步还能再切细，这叫细分。", "beats": { "sine": "正弦", "cut": "切细", "word": "细分" }, "gapAfter": 0.7 },
+    { "id": "weak", "text": "可小步没力气：切成十六份，每一步只多出不到一成的转矩。", "beats": { "sixteen": "十六份", "tenth": "一成" }, "gapAfter": 0.8 },
+    { "id": "fast", "text": "转得越快，电流越来不及升上去，转矩就往下掉。", "beats": { "quick": "越快", "drop": "往下掉" }, "gapAfter": 0.6 },
+    { "id": "volt", "text": "把电源电压提高，再把电流限住，高速就能救回来。", "beats": { "up": "提高", "lim": "限住", "save": "救回来" }, "gapAfter": 0.8 },
+    { "id": "lost", "text": "负载一超过它，转子就跟丢了；脉冲照发，它自己不知道。", "beats": { "over": "超过", "slip": "跟丢", "blind": "不知道" }, "gapAfter": 0.8 },
+    { "id": "avoid", "text": "所以要慢慢加速，留一半余量，开机先回原点。", "beats": { "ramp": "慢慢加速", "half": "一半余量", "home": "回原点" }, "gapAfter": 0.8 },
+    { "id": "outro", "text": "下面，一步一步走，再把转速拖高试试。", "beats": { "go": "一步一步" } }
+  ],
+  "sfx": [
+    { "at": "intro", "offset": -0.5, "kind": "glass", "f": 587, "send": 0.6 },
+    { "at": "field", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 260, "f1": 2200, "send": 0.5 },
+    { "at": "tenth", "kind": "glass", "f": 880, "send": 0.55 },
+    { "at": "fast", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "send": 0.5 },
+    { "at": "save", "kind": "glass", "f": 988, "send": 0.5 },
+    { "at": "avoid", "offset": -0.45, "kind": "air", "dur": 0.55, "f0": 300, "f1": 2400, "send": 0.5 },
+    { "at": "go", "kind": "glass", "f": 659, "dur": 1.1, "bright": 0.5, "send": 0.65 }
+  ]
+}

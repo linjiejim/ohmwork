@@ -3,7 +3,7 @@
   <img alt="Ohmwork: nudge it, and the circuit makes sense. On the right, the 3D Arduino Uno from the course, which you can turn with a drag" src="docs/images/cover-en-light.png">
 </picture>
 
-An interactive electronics course: every idea comes with a small lab you can drag and tune. 58 lessons, from Ohm's law to radio and PCB design, ending with three real open-source boards taken apart. No sign-up, and it works on a phone.
+An interactive electronics course: every idea comes with a small lab you can drag and tune. 64 lessons, from Ohm's law to motors, radio and PCB design, ending with three real open-source boards taken apart. No sign-up, and it works on a phone.
 
 **[Start learning →](https://ohmwork.linjiejim.com/en)** · [中文](README.md)
 
@@ -23,13 +23,13 @@ An interactive electronics course: every idea comes with a small lab you can dra
 
 ## Course outline
 
-Five stages, 13 chapters, 58 lessons. Each chapter name opens it:
+Five stages, 14 chapters, 64 lessons. Each chapter name opens it:
 
 | Stage | What it covers | Chapters |
 | --- | --- | --- |
 | **Circuit basics** | What electricity is, how to work out a circuit, the parts you meet everywhere | [Electricity basics](https://ohmwork.linjiejim.com/en/learn/basics) · [Basic components](https://ohmwork.linjiejim.com/en/learn/components) · [AC and signals](https://ohmwork.linjiejim.com/en/learn/ac-signals) |
 | **Semiconductors and analog** | Switching, amplifying, regulating | [Semiconductor devices](https://ohmwork.linjiejim.com/en/learn/semiconductors) · [Analog circuits](https://ohmwork.linjiejim.com/en/learn/analog) · [Power supplies](https://ohmwork.linjiejim.com/en/learn/power) |
-| **Digital, microcontrollers and sensors** | From 0 and 1 to a system that senses the world | [Digital circuits](https://ohmwork.linjiejim.com/en/learn/digital) · [Microcontrollers and buses](https://ohmwork.linjiejim.com/en/learn/mcu) · [Sensors](https://ohmwork.linjiejim.com/en/learn/sensors) |
+| **Digital, sensors and motors** | From 0 and 1 to a system that senses the world, and moves | [Digital circuits](https://ohmwork.linjiejim.com/en/learn/digital) · [Microcontrollers and buses](https://ohmwork.linjiejim.com/en/learn/mcu) · [Sensors](https://ohmwork.linjiejim.com/en/learn/sensors) · [Motors and drivers](https://ohmwork.linjiejim.com/en/learn/motors) |
 | **Wireless and real design** | A first look at RF, then a schematic and a board of your own | [RF and wireless](https://ohmwork.linjiejim.com/en/learn/rf) · [Reading schematics](https://ohmwork.linjiejim.com/en/learn/schematics) · [Circuit and PCB design](https://ohmwork.linjiejim.com/en/learn/design) |
 | **Teardowns** | Real open-source boards, read block by block | [Arduino Uno](https://ohmwork.linjiejim.com/en/learn/boards/arduino-uno) · [Raspberry Pi Pico](https://ohmwork.linjiejim.com/en/learn/boards/raspberry-pi-pico) · [ESP32-DevKitC](https://ohmwork.linjiejim.com/en/learn/boards/esp32-devkitc) |
 

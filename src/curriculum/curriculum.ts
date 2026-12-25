@@ -1,4 +1,4 @@
-import { Activity, AudioWaveform, BatteryCharging, Binary, CircuitBoard, Cpu, Microchip, RadioTower, ScanSearch, Shapes, Thermometer, Triangle, Zap } from "lucide-react"
+import { Activity, AudioWaveform, BatteryCharging, Binary, CircuitBoard, Cog, Cpu, Microchip, RadioTower, ScanSearch, Shapes, Thermometer, Triangle, Zap } from "lucide-react"
 import { defineCurriculum, type Stage } from "jim-learn/kit/config"
 import { CHAPTERS_EN, LESSONS_EN, STAGES_EN } from "./curriculum.en.ts"
 
@@ -46,8 +46,8 @@ export const STAGES: Stage[] = [
           { slug: "resistors", title: "电阻器", summary: "读色环、认封装、选阻值和功率。", level: "入门", minutes: 10, keywords: ["resistor", "色环", "E24", "0603", "贴片", "上拉"] },
           { slug: "capacitors", title: "电容器", summary: "理解充放电和时间常数，知道去耦电容为什么到处都是。", level: "基础", minutes: 12, keywords: ["capacitor", "RC", "时间常数", "去耦", "电解电容", "MLCC"] },
           { slug: "inductors", title: "电感器", summary: "电流不能突变：电感储能、续流和反向电动势。", level: "基础", minutes: 10, keywords: ["inductor", "RL", "续流二极管", "磁珠", "变压器"] },
-          { slug: "switches-relays", title: "开关、继电器与保护元件", summary: "认识按键、继电器、保险丝和 TVS，知道它们各自防什么。", level: "入门", minutes: 8, keywords: ["switch", "relay", "fuse", "TVS", "按键", "消抖", "自恢复保险丝", "刀开关", "中间继电器", "QS", "KA", "knife switch", "interposing relay"] },
-          { slug: "contactor", title: "按钮与交流接触器", summary: "松开启动按钮，电机为什么还在转？对比点动和自保持，沿图找出给线圈供电的路。", level: "基础", minutes: 8, keywords: ["自保持", "辅助触点", "主触点", "点动", "自锁", "行程开关", "限位开关", "接触器", "KM", "KA", "SB", "SQ", "contactor", "seal-in", "jog", "limit switch", "auxiliary contact"] },
+          { slug: "switches-relays", title: "开关、继电器与保护元件", summary: "认识按键、继电器、保险丝和 TVS，知道它们各自防什么。", level: "入门", minutes: 11, keywords: ["switch", "relay", "fuse", "TVS", "按键", "消抖", "自恢复保险丝", "刀开关", "中间继电器", "QS", "KA", "knife switch", "interposing relay"] },
+          { slug: "contactor", title: "按钮与交流接触器", summary: "松开启动按钮，电机为什么还在转？认实物和符号，对比点动和自保持，沿图找出给线圈供电的路。", level: "基础", minutes: 13, keywords: ["自保持", "中间继电器", "刀开关", "按钮", "辅助触点", "主触点", "点动", "自锁", "行程开关", "限位开关", "接触器", "KM", "KA", "SB", "SQ", "contactor", "seal-in", "jog", "limit switch", "auxiliary contact"] },
         ],
       },
       {
@@ -118,8 +118,8 @@ export const STAGES: Stage[] = [
   },
   {
     id: "systems",
-    title: "第三阶段 · 数字、单片机与传感器",
-    summary: "从 0 和 1 到一个能感知世界的系统。",
+    title: "第三阶段 · 数字、传感器与电机",
+    summary: "从 0 和 1 到一个能感知、也能动起来的系统。",
     chapters: [
       {
         id: "digital",
@@ -164,6 +164,21 @@ export const STAGES: Stage[] = [
           { slug: "light-distance", title: "光与距离传感器", summary: "光敏电阻、光电二极管、红外和超声波测距。", level: "基础", minutes: 12, keywords: ["LDR", "photodiode", "光敏", "红外", "超声波", "HC-SR04", "ToF", "飞行时间"] },
           { slug: "motion", title: "运动与位置传感器", summary: "加速度计、陀螺仪、霍尔元件和编码器。", level: "进阶", minutes: 12, keywords: ["IMU", "accelerometer", "gyroscope", "MPU6050", "霍尔", "hall", "encoder", "编码器", "磁力计"] },
           { slug: "force-environment", title: "力、压力与环境传感器", summary: "应变片和电桥怎么称重，湿度气压气体怎么测。", level: "进阶", minutes: 12, keywords: ["strain gauge", "应变片", "惠斯通电桥", "HX711", "称重", "湿度", "气压", "BME280", "气体"] },
+        ],
+      },
+      {
+        id: "motors",
+        title: "电机与驱动",
+        summary: "让东西动起来：五种电机各怎么转，驱动电路怎么选、为什么会烧。",
+        icon: Cog,
+        cover: "stepper",
+        terms: ["反电动势", "堵转", "H 桥", "细分", "舵机", "换相", "电调"],
+        lessons: [
+          { slug: "dc-motor", title: "直流电机", summary: "转起来只要 0.15 A，卡住却要 5 A：反电动势、转矩，以及堵转为什么会烧。", level: "基础", minutes: 12, keywords: ["DC motor", "反电动势", "back-EMF", "堵转", "起动电流", "stall", "转矩", "减速箱", "RS-385"] },
+          { slug: "h-bridge", title: "H 桥与驱动芯片", summary: "四只开关让电机正转、反转、刹车、滑行；同侧两只一起开会怎样。", level: "进阶", minutes: 12, keywords: ["H-bridge", "全桥", "死区", "直通", "shoot-through", "dead time", "刹车", "限流", "L298N", "TB6612FNG", "DRV8833", "DRV8871"] },
+          { slug: "stepper", title: "步进电机", summary: "一个脉冲走 1.8°：一步怎么迈出去，细分换来什么，为什么转快了就丢步。", level: "基础", minutes: 12, keywords: ["stepper", "NEMA 17", "42 步进", "细分", "microstep", "丢步", "失步", "保持转矩", "A4988", "DRV8825", "28BYJ-48", "ULN2003"] },
+          { slug: "servo", title: "舵机与闭环", summary: "脉宽怎么变成角度：舵机自己量、自己比、自己改；过冲和抖动从哪来。", level: "基础", minutes: 11, keywords: ["servo", "RC servo", "SG90", "MG996R", "闭环", "反馈", "closed loop", "过冲", "抖动", "死区", "电位器", "PWM"] },
+          { slug: "brushless", title: "无刷电机与电调", summary: "没有电刷，谁来给线圈换电流？三相六步换相、怎么知道转子在哪、KV 值怎么用。", level: "进阶", minutes: 12, keywords: ["brushless", "BLDC", "三相", "换相", "六步", "霍尔", "电调", "ESC", "KV", "极对数", "A2212", "FOC", "反电动势"] },
         ],
       },
     ],
@@ -213,6 +228,7 @@ export const STAGES: Stage[] = [
           { slug: "pcb-basics", title: "PCB 基础", summary: "层、走线、过孔和封装；线该画多宽。", level: "基础", minutes: 12, keywords: ["PCB", "走线", "过孔", "via", "铜厚", "线宽", "封装", "丝印", "阻焊", "四层板"] },
           { slug: "layout-emc", title: "布局、接地与 EMC", summary: "电流总要回来：回流路径、去耦环路和干扰。", level: "进阶", minutes: 14, keywords: ["layout", "grounding", "接地", "回流路径", "EMC", "EMI", "地平面", "串扰"] },
           { slug: "measurement", title: "仪器与调试", summary: "万用表、示波器、逻辑分析仪怎么用，板子不工作先查什么。", level: "基础", minutes: 12, keywords: ["multimeter", "oscilloscope", "万用表", "示波器", "逻辑分析仪", "触发", "探头", "调试"] },
+          { slug: "review-ai-circuit", title: "审一份 AI 给的电路", summary: "型号都对、数字具体的一张图，十条结论里有几条经得起算？用前面学过的逐条核对。", level: "进阶", minutes: 15, keywords: ["AI", "ChatGPT", "Claude", "评审", "design review", "检查清单", "原理图检查", "静态电流", "压差", "起动电流", "最坏情况"] },
         ],
       },
     ],
