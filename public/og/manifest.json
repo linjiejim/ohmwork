@@ -640,6 +640,11 @@
     "约 30 分钟"
    ]
   },
+  "/circuits": {
+   "kicker": "电路台",
+   "title": "和助教一起画电路",
+   "summary": "说一句想要什么电路，助教画出原理图；点元件、看连线，按步骤看电流怎么走。自带 15 个常用电路。"
+  },
   "/tools": {
    "kicker": "工具箱",
    "title": "电子电路常用计算器",
@@ -1356,6 +1361,11 @@
     "Advanced",
     "About 30 min"
    ]
+  },
+  "/en/circuits": {
+   "kicker": "Circuits",
+   "title": "Draw circuits with the tutor",
+   "summary": "Say what circuit you want and the tutor draws the schematic. Press a part, follow a wire, and watch the current step by step. Comes with 15 common circuits."
   },
   "/en/tools": {
    "kicker": "Toolbox",

@@ -1,6 +1,7 @@
 import type * as React from "react"
 import { defineCourse, type ChapterArt } from "jim-learn/kit"
 import { curriculum } from "@/curriculum/curriculum"
+import { circuitBlock } from "@/circuit/tutor-block"
 import { SERIES_COLORS, trace } from "@/lab/colors"
 import { GLOSSARY } from "@/site/glossary-data"
 import { seo } from "@/site/seo"
@@ -48,6 +49,8 @@ export const course = defineCourse({
     // each lesson's source as a text file of the site: vite.config.ts → lessonSources() writes them
     sources: `${import.meta.env.BASE_URL}lesson-source`,
     mermaid: () => import("mermaid"),
+    // ```circuit in an answer: a schematic, laid out from a description of what connects to what (docs/CIRCUIT.md)
+    blocks: { circuit: circuitBlock },
     trial: import.meta.env.DEV || import.meta.env.VITE_TUTOR_TRIAL === "1",
     // development: the model's address can be changed in settings, to point at a stand-in on localhost
     customEndpoint: import.meta.env.DEV,

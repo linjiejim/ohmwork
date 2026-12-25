@@ -22,10 +22,11 @@ npm test           # 课程冒烟测试（中英文）+ 立体视图 + 设计守
 
 ## 助教
 
-课程页右边的 AI 助教（侧栏「助教」，⌘J）是 [jim-learn/kit 的功能](https://github.com/linjiejim/jim-learn/blob/main/docs/tutor.md)：读者用自己的 DeepSeek key 提问，key 加密存在浏览器里，请求从浏览器直接发给 DeepSeek；选中文字可以问、可以记成笔记，之后一起问。行为、安全边界和测试都在 jim-learn，本仓库只有三处接线：
+课程页右边的 AI 助教（侧栏「助教」，⌘J）是 [jim-learn/kit 的功能](https://github.com/linjiejim/jim-learn/blob/main/docs/tutor.md)：读者用自己的 DeepSeek key 提问，key 加密存在浏览器里，请求从浏览器直接发给 DeepSeek；选中文字可以问、可以记成笔记，之后一起问。行为、安全边界和测试都在 jim-learn，本仓库只有四处接线：
 
 - `src/course.ts` 的 `tutor`：这门课讲什么、给模型的约定、课文原文从哪取、开不开试用。
 - `vite.config.ts` 的 `lessonSources()`：构建时把每节课的原文写成 `dist/lesson-source/<章>/<课>.txt`（英文 `<课>.en.txt`），问到这节课时才取；`contentPolicy()`：给构建出的页面加内容安全策略，页面脚本只能向本站、DeepSeek、账号中心和统计发请求。
+- `src/circuit/tutor-block.tsx`：回答里的 ` ```circuit ` 块，画成原理图；「电路台」页面是 `src/site/BenchPage.tsx`。语法、排版和给模型的说明见 [CIRCUIT.md](CIRCUIT.md)。
 - `src/tests/tutor.test.tsx`：侧栏里有入口、每节写好的课都有原文文件。
 
 开发时不用真 key 也能试：起一个兼容 OpenAI 接口的本机服务，在助教的设置里把「接口地址」指过去（这两个输入框只在开发时出现，`customEndpoint: import.meta.env.DEV`）。
@@ -118,12 +119,14 @@ src/
   films/         课前动画讲解，<章>/<课>/：旁白、配音、画面
   widgets/       各章的交互组件，<章>/<组件>.tsx；立体视图是旁边按需加载的 *3D.tsx
     boards/      拆板子：框图、分步读图，three/ 是立体板子（板面、元件库、场景、导览）
+  circuit/       电路描述画成原理图：解析、排版、绘图、电路台的共享状态、内置电路
   lab/           交互工具包：jim-learn/kit/lab，加上本课的 Schematic 电路图与元件符号、立体视图、电路数学、颜色
     three/       立体视图的舞台（three.js，只在按需加载的块里）
-  site/          本课的配置和页面：site.config.ts、seo.ts、text.ts，外壳和首页的薄包装，工具箱、符号速查
+  site/          本课的配置和页面：site.config.ts、seo.ts、text.ts，外壳和首页的薄包装，电路台、工具箱、符号速查
   tests/         课程冒烟测试、立体视图、设计守卫、账号与同步测试
 scripts/         README 截图、PR 素材、手机上实验同屏的检查，boards/ 是立体板子的数据提取
 docs/
+  CIRCUIT.md     电路图：语法、怎么排版、给模型的说明怎么测
   AUTHORING.md   怎么写一节课、交互组件、立体视图、动画讲解、拆板子、多语言
   DESIGN.md      设计系统的用法和例外
   DEVELOPMENT.md 这一页

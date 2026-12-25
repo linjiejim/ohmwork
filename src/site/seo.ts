@@ -7,7 +7,7 @@
  * vite.config.ts and the kit's scripts load this file in plain Node, so it and what it imports
  * use relative paths, not the "@/" alias.
  */
-import { BookA, Calculator, Shapes } from "lucide-react"
+import { BookA, Cable, Calculator, Shapes } from "lucide-react"
 import { createSeo, type Locale } from "jim-learn/kit/config"
 import { LESSONS, curriculum, lessonText } from "../curriculum/curriculum.ts"
 import { SITE } from "./site.config.ts"
@@ -26,6 +26,9 @@ const WORDS = {
     toolCount: (n: number) => `${n} 个工具`,
     toolDescription: (title: string, lesson?: string) => `${title}：Ohmwork 工具箱里的在线计算器，改参数马上出结果。${lesson ? `原理见「${lesson}」一课。` : ""}`,
     toolSummary: (lesson?: string) => `在线计算器，改参数马上出结果。${lesson ? `原理见「${lesson}」一课。` : ""}`,
+    circuits: "电路台",
+    circuitsCard: "和助教一起画电路",
+    circuitsDescription: "说一句想要什么电路，助教画出原理图；点元件、看连线，按步骤看电流怎么走。自带 15 个常用电路。",
     reference: "速查",
     symbols: "符号速查",
     symbolsCard: "原理图符号",
@@ -41,6 +44,9 @@ const WORDS = {
     toolCount: (n: number) => `${n} tools`,
     toolDescription: (title: string, lesson?: string) => `${title}: an online calculator in the Ohmwork toolbox. Change a value, see the result.${lesson ? ` The lesson “${lesson}” explains it.` : ""}`,
     toolSummary: (lesson?: string) => `An online calculator. Change a value, see the result.${lesson ? ` The lesson “${lesson}” explains it.` : ""}`,
+    circuits: "Circuits",
+    circuitsCard: "Draw circuits with the tutor",
+    circuitsDescription: "Say what circuit you want and the tutor draws the schematic. Press a part, follow a wire, and watch the current step by step. Comes with 15 common circuits.",
     reference: "Reference",
     symbols: "Symbols",
     symbolsCard: "Schematic symbols",
@@ -63,6 +69,7 @@ export const seo = createSeo({
     }
     const toolTitles = TOOLS.map((t) => toolText(t, locale).title)
     return [
+      { path: at("/circuits"), title: `${w.circuits} · ${site.name}`, description: w.circuitsDescription, card: { kicker: w.circuits, title: w.circuitsCard, summary: w.circuitsDescription } },
       {
         path: at("/tools"),
         title: `${w.toolbox} · ${site.name}`,
@@ -87,6 +94,7 @@ export const seo = createSeo({
 
 /** The faint picture on a share card for pages outside the curriculum (chapters and lessons use their chapter's icon). */
 export const OG_ICONS = {
+  "/circuits": Cable,
   "/tools": Calculator,
   "/symbols": Shapes,
   "/glossary": BookA,
