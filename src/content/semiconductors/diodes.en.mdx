@@ -107,17 +107,17 @@ Set the meter to diode mode, put the red probe on the anode and the black probe 
 
 | Use | How | Key point |
 | --- | --- | --- |
-| Rectifying | Let only one direction of AC through | Covered in detail in the “Rectifiers and filtering” lesson |
-| Reverse protection | In series at the power input | A battery put in backward is blocked; the cost is one $V_f$, so a Schottky is common |
-| Flyback | Reverse-connected across a relay coil or motor | Gives the inductor's current somewhere to go at turn-off |
-| Choosing between two supplies | A diode in series with each supply, cathodes joined | The higher supply powers the circuit; the other diode is reverse-biased and off |
-| Clamping | From the signal line through two diodes to the supply and to ground | Holds the signal close to the supply range to protect a chip pin |
+| Rectifying | Let only one direction of AC through | Covered in [Rectifiers and filtering](/learn/power/rectifiers) |
+| Reverse protection | In series at the power input | A battery put in backward is blocked; the cost is one $V_f$, so a Schottky is common. See [Common building blocks](/learn/schematics/common-blocks) |
+| Flyback | Reverse-connected across a relay coil or motor | Gives the inductor's current somewhere to go at turn-off; see [Inductors](/learn/components/inductors) |
+| Choosing between two supplies | A diode in series with each supply, cathodes joined | The higher supply powers the circuit; the other diode is reverse-biased and off. Example in [Taking apart a Raspberry Pi Pico](/learn/boards/raspberry-pi-pico) |
+| Clamping | From the signal line through two diodes to the supply and to ground | Holds the signal close to the supply range to protect a chip pin (covered next) |
 
 <Quiz
-  question="USB's 5 V and a 3.7 V lithium cell each go through a Schottky diode (about 0.3 V drop), with the cathodes joined to power a circuit. What voltage does the circuit get, and which source powers it?"
+  question="USB's 5 V and a 3.7 V lithium cell each go through a Schottky diode (about 0.3 V drop), with the cathodes joined at a shared node to power a circuit. What voltage does the circuit get, and which source powers it? (Hint: assume the USB diode conducts first to find the shared-node voltage, then compare the battery diode's anode and cathode.)"
   options={["About 4.7 V, from USB", "About 3.4 V, from the battery", "About 8.1 V, the two added together"]}
   answer={0}
-  explain="The USB side lifts the shared node to 5 − 0.3 = 4.7 V, higher than the battery's 3.7 V, so the battery's diode is reverse-biased and off. Unplug USB and the battery takes over automatically, giving about 3.4 V."
+  explain="Assume the USB diode conducts first: the shared node sits at about 5 − 0.3 = 4.7 V. Now check the battery diode: its anode is at 3.7 V and its cathode (the shared node) is at 4.7 V, so the cathode is 1.0 V higher and the diode is reverse-biased and off—the battery doesn't supply current, and USB can't back-feed into it. If you assume the battery conducts instead (shared node at 3.4 V), the USB diode's anode at 5 V sits 1.6 V above its cathode, so it will conduct and pull the shared node up to 4.7 V. That leaves USB powering the circuit. Once USB is unplugged, the battery diode becomes forward-biased and takes over automatically, giving about 3.7 − 0.3 = 3.4 V."
   hints={["", "The shared node is pulled up by the higher source; compare the two after each loses 0.3 V.", "The two sources meet in parallel at the shared node, not in series, so their voltages don't add."]}
 />
 
