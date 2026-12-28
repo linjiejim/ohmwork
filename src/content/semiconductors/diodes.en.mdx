@@ -107,11 +107,11 @@ Set the meter to diode mode, put the red probe on the anode and the black probe 
 
 | Use | How | Key point |
 | --- | --- | --- |
-| Rectifying | Let only one direction of AC through | Covered in detail in the “Rectifiers and filtering” lesson |
-| Reverse protection | In series at the power input | A battery put in backward is blocked; the cost is one $V_f$, so a Schottky is common |
-| Flyback | Reverse-connected across a relay coil or motor | Gives the inductor's current somewhere to go at turn-off |
-| Choosing between two supplies | A diode in series with each supply, cathodes joined | The higher supply powers the circuit; the other diode is reverse-biased and off |
-| Clamping | From the signal line through two diodes to the supply and to ground | Holds the signal close to the supply range to protect a chip pin |
+| Rectifying | Let only one direction of AC through | Covered in [Rectifiers and filtering](/learn/power/rectifiers) |
+| Reverse protection | In series at the power input | A battery put in backward is blocked; the cost is one $V_f$, so a Schottky is common. See [Common building blocks](/learn/schematics/common-blocks) |
+| Flyback | Reverse-connected across a relay coil or motor | Gives the inductor's current somewhere to go at turn-off; see [Inductors](/learn/components/inductors) |
+| Choosing between two supplies | A diode in series with each supply, cathodes joined | The higher supply powers the circuit; the other diode is reverse-biased and off. Example in [Taking apart a Raspberry Pi Pico](/learn/boards/raspberry-pi-pico) |
+| Clamping | From the signal line through two diodes to the supply and to ground | Holds the signal close to the supply range to protect a chip pin (covered next) |
 
 <Quiz
   question="USB's 5 V and a 3.7 V lithium cell each go through a Schottky diode (about 0.3 V drop), with the cathodes joined to power a circuit. What voltage does the circuit get, and which source powers it?"
