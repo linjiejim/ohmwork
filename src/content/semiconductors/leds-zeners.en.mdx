@@ -84,7 +84,11 @@ Using one comes down to three points:
 
 <ZenerLab />
 
-The current the resistor delivers has to cover the load, plus a few milliamps for the Zener itself:
+The curve on the right of the bench has two regions: while the dashed line (the divider output without the Zener) stays below 5.1 V, the Zener has not broken down, its current is near zero ($I_Z \approx 0$), and the solid curve overlaps the dashed line so the output follows the input or the divider. Once the dashed line exceeds 5.1 V, the Zener enters reverse breakdown and holds the output near $V_Z$ — raising $V_{in}$ further drops the additional voltage mostly across the series resistor and increases $I_Z$, while the output rises only slightly.
+
+Like the diode's forward curve in the previous lesson, reverse breakdown is exponential: at very small currents (below about 1 mA) the voltage still varies noticeably, so a few milliamps are needed for a steady output.
+
+By KVL, while regulating, the voltage across the series resistor stays nearly fixed at $V_{in} - V_Z$; with $V_{in}$ and $R$ unchanged, the total current $I_R = (V_{in} - V_Z) / R$ is also nearly constant. By KCL, the output node satisfies $I_R = I_Z + I_L$: when load current $I_L$ increases, the extra current can only come from a drop in $I_Z$, so $I_Z$ needs spare margin. Combining both gives:
 
 $$
 R = \frac{V_{in} - V_Z}{I_Z + I_L}
@@ -100,7 +104,7 @@ Set the resistor to 390 Ω on the bench and connect a 1 kΩ load to check it.
 
 You can see its limits in the lab too:
 
-- Once the load current gets large, there isn't enough current left for the Zener, and the output drops right away.
+- When load current is too large (load resistance too small), the Zener does not receive enough current, drops out of breakdown, and the circuit falls back to a divider of the series resistor and the load, causing the output voltage to fall.
 - The output isn't a perfectly flat line: it shifts a few tenths of a volt as the current changes.
 - Whether or not the load is drawing power, the resistor is always burning some.
 

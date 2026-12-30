@@ -18,7 +18,7 @@ const COPY = {
     hot: (p: string) => `稳压管要耗 ${p}，超过它 0.5 W 的额定功耗，会烧毁。串联电阻太小了，把它加大。`,
     regulating: (vout: string, drop: string, ir: string, loaded: boolean, il: string, iz: string) =>
       `稳压管击穿导通，把输出稳在 ${vout} V，多出来的 ${drop} V 落在串联电阻上。电阻送来 ${ir}${loaded ? `，负载拿走 ${il}，剩下 ${iz} 流过稳压管。` : "，全部流过稳压管。"}`,
-    starved: (open: string, iz: string, vout: string) => `负载要的电流太多：串联电阻和负载分压后只剩 ${open} V，稳压管得不到足够的电流（只有 ${iz}），稳不住，输出掉到 ${vout} V。把串联电阻减小，或者减轻负载。`,
+    starved: (open: string, iz: string, vout: string) => `负载要的电流太多：串联电阻和负载分压后只剩 ${open} V，稳压管得不到足够的电流（只有 ${iz}），稳不住，输出掉到 ${vout} V。把串联电阻减小，或者把负载电阻调大（减轻负载）。`,
     knee: (iz: string, vout: string) => `稳压管里只有 ${iz}，还在击穿曲线的拐弯处，输出（${vout} V）会跟着输入晃。一般要让它保持 1 mA 以上。`,
     below: (loaded: boolean) => `输入不到 5.1 V，稳压管没有击穿，几乎不导通，输出${loaded ? "由串联电阻和负载分压决定" : "跟着输入走"}。`,
     title: "稳压二极管实验台",
@@ -48,7 +48,7 @@ const COPY = {
     hot: (p: string) => `The Zener has to dissipate ${p}, more than its 0.5 W rating, so it burns out. The series resistor is too small; make it larger.`,
     regulating: (vout: string, drop: string, ir: string, loaded: boolean, il: string, iz: string) =>
       `The Zener is in breakdown and holds the output at ${vout} V; the extra ${drop} V lands on the series resistor. The resistor delivers ${ir}${loaded ? `, the load takes ${il}, and the remaining ${iz} flows through the Zener.` : ", all of it through the Zener."}`,
-    starved: (open: string, iz: string, vout: string) => `The load wants too much current: after the divider formed by the series resistor and the load, only ${open} V is left, the Zener can't get enough current (only ${iz}) to regulate, and the output drops to ${vout} V. Lower the series resistor or lighten the load.`,
+    starved: (open: string, iz: string, vout: string) => `The load wants too much current: after the divider formed by the series resistor and the load, only ${open} V is left, the Zener can't get enough current (only ${iz}) to regulate, and the output drops to ${vout} V. Lower the series resistor or increase the load resistance (lighten the load).`,
     knee: (iz: string, vout: string) => `Only ${iz} flows through the Zener, so it's still on the bend of its breakdown curve and the output (${vout} V) wobbles with the input. Normally you keep at least 1 mA through it.`,
     below: (loaded: boolean) => `The input is below 5.1 V, so the Zener hasn't broken down and barely conducts; the output ${loaded ? "is set by the divider of the series resistor and the load" : "follows the input"}.`,
     title: "Zener diode bench",
