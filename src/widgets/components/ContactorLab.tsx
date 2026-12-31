@@ -13,6 +13,7 @@ const COPY = {
     title: "电机启停回路",
     hint: "点一下按下按钮，再点一下松开。先试点动，再换自保持，看哪条路还亮着。",
     circuit: "上方是控制回路，停止按钮 SB1 的常闭触点在启动按钮 SB2 的常开触点和 KM 线圈之前。下方是独立的电机回路，由 KM 主触点控制。",
+    auxCircuit: "KM 辅助触点和启动按钮 SB2 并联。",
     mode: "控制方式", jog: "点动", seal: "自保持", power: "控制电源",
     pressStart: "按下启动", releaseStart: "松开启动", pressStop: "按下停止", releaseStop: "松开停止",
     control: "控制", load: "负载", stop: "SB1 停止", start: "SB2 启动", coil: "KM 线圈",
@@ -33,6 +34,7 @@ const COPY = {
     title: "Motor control circuit",
     hint: "Tap once to press, again to release. Try Jog, then Seal-in. Which path stays lit?",
     circuit: "Above, the normally closed Stop button SB1 precedes the normally open Start button SB2 and the KM coil in the control loop. Below, the KM main contact controls a separate motor circuit.",
+    auxCircuit: "The KM auxiliary contact is in parallel with Start (SB2).",
     mode: "Control mode", jog: "Jog", seal: "Seal-in", power: "Control power",
     pressStart: "Press Start", releaseStart: "Release Start", pressStop: "Press Stop", releaseStop: "Release Stop",
     control: "Control", load: "Load", stop: "SB1 Stop", start: "SB2 Start", coil: "KM coil",
@@ -55,6 +57,67 @@ const COPY = {
 // Line weight also distinguishes them without color. No current magnitude is modeled.
 function pathStyle(active: boolean) {
   return active ? { color: trace.current, strokeWidth: 2.5 } : undefined
+}
+
+function ContactorSchematic({ state }: { state: typeof initial }) {
+  const t = useCopy(COPY)
+  const { mode, power, start, stop, coil } = state
+  const seal = mode === "seal"
+  return (
+    <Schematic width={310} height={250} label={seal ? `${t.circuit} ${t.auxCircuit}` : t.circuit}>
+      {/*
+        Control loop, y = 52: source (20, 97), SB1 (70), split (110), SB2 (165), rejoin (220), coil (265); return at y = 142.
+        The auxiliary branch runs at y = 102. Buttons need the 25 above the line for their actuators.
+      */}
+      <g style={pathStyle(coil)}>
+        <Source kind="dc" x={20} y={97} rot={90} />
+        <Wire points={[[20, 67], [20, 52], [40, 52]]} />
+        <Contact type="nc" by="button" x={70} y={52} actuated={stop} />
+        <Wire points={[[100, 52], [110, 52]]} />
+        <Wire points={[[220, 52], [235, 52]]} />
+        <Coil x={265} y={52} />
+        <Wire points={[[295, 52], [300, 52], [300, 142], [20, 142], [20, 127]]} />
+      </g>
+      <g style={pathStyle(coil && start)}>
+        <Wire points={[[110, 52], [135, 52]]} />
+        <Contact by="button" x={165} y={52} actuated={start} />
+        <Wire points={[[195, 52], [220, 52]]} />
+      </g>
+      {seal && (
+        <g style={pathStyle(coil)}>
+          <Junction x={110} y={52} />
+          <Wire points={[[110, 52], [110, 102], [135, 102]]} />
+          <Contact x={165} y={102} actuated={coil} />
+          <Wire points={[[195, 102], [220, 102], [220, 52]]} />
+          <Junction x={220} y={52} />
+          <Label x={165} y={123}>{t.aux}</Label>
+        </g>
+      )}
+      <Label x={70} y={17}>{t.stop}</Label>
+      <Label x={165} y={17}>{t.start}</Label>
+      <Label x={265} y={17}>{t.coil}</Label>
+      <Label x={44} y={93} anchor="start" muted>{t.control}</Label>
+      <Label x={44} y={111} anchor="start">{power ? "24 V" : "0 V"}</Label>
+
+      {/* Only the mechanical action of KM links the two loops. */}
+      <g style={pathStyle(coil)}>
+        <Source kind="ac" x={20} y={210} rot={90} />
+        <Wire points={[[20, 180], [135, 180]]} />
+        <Contact by="main" x={165} y={180} actuated={coil} />
+        <Wire points={[[195, 180], [235, 180]]} />
+        <Meter x={265} y={180} letter="M" />
+        <Wire points={[[295, 180], [300, 180], [300, 240], [20, 240]]} />
+      </g>
+      <Label x={44} y={206} anchor="start" muted>{t.load}</Label>
+      <Label x={44} y={224} anchor="start">12 V</Label>
+      <Label x={165} y={203}>{t.main}</Label>
+      <Label x={265} y={213}>{t.motor}</Label>
+    </Schematic>
+  )
+}
+
+export function ContactorDiagram() {
+  return <ContactorSchematic state={{ ...initial, mode: "seal" }} />
 }
 
 export function ContactorLab() {
@@ -85,55 +148,7 @@ export function ContactorLab() {
   return (
     <Lab title={t.title} hint={t.hint} onReset={() => setState(initial)}>
       <LabStage className="py-2">
-        <Schematic width={310} height={250} label={t.circuit}>
-          {/*
-            Control loop, y = 52: source (20, 97), SB1 (70), split (110), SB2 (165), rejoin (220), coil (265); return at y = 142.
-            The auxiliary branch runs at y = 102. Buttons need the 25 above the line for their actuators.
-          */}
-          <g style={pathStyle(coil)}>
-            <Source kind="dc" x={20} y={97} rot={90} />
-            <Wire points={[[20, 67], [20, 52], [40, 52]]} />
-            <Contact type="nc" by="button" x={70} y={52} actuated={stop} />
-            <Wire points={[[100, 52], [110, 52]]} />
-            <Wire points={[[220, 52], [235, 52]]} />
-            <Coil x={265} y={52} />
-            <Wire points={[[295, 52], [300, 52], [300, 142], [20, 142], [20, 127]]} />
-          </g>
-          <g style={pathStyle(viaStart)}>
-            <Wire points={[[110, 52], [135, 52]]} />
-            <Contact by="button" x={165} y={52} actuated={start} />
-            <Wire points={[[195, 52], [220, 52]]} />
-          </g>
-          {seal && (
-            <g style={pathStyle(viaAux)}>
-              <Junction x={110} y={52} />
-              <Wire points={[[110, 52], [110, 102], [135, 102]]} />
-              <Contact x={165} y={102} actuated={coil} />
-              <Wire points={[[195, 102], [220, 102], [220, 52]]} />
-              <Junction x={220} y={52} />
-              <Label x={165} y={123}>{t.aux}</Label>
-            </g>
-          )}
-          <Label x={70} y={17}>{t.stop}</Label>
-          <Label x={165} y={17}>{t.start}</Label>
-          <Label x={265} y={17}>{t.coil}</Label>
-          <Label x={44} y={93} anchor="start" muted>{t.control}</Label>
-          <Label x={44} y={111} anchor="start">{power ? "24 V" : "0 V"}</Label>
-
-          {/* Only the mechanical action of KM links the two loops. */}
-          <g style={pathStyle(coil)}>
-            <Source kind="ac" x={20} y={210} rot={90} />
-            <Wire points={[[20, 180], [135, 180]]} />
-            <Contact by="main" x={165} y={180} actuated={coil} />
-            <Wire points={[[195, 180], [235, 180]]} />
-            <Meter x={265} y={180} letter="M" />
-            <Wire points={[[295, 180], [300, 180], [300, 240], [20, 240]]} />
-          </g>
-          <Label x={44} y={206} anchor="start" muted>{t.load}</Label>
-          <Label x={44} y={224} anchor="start">12 V</Label>
-          <Label x={165} y={203}>{t.main}</Label>
-          <Label x={265} y={213}>{t.motor}</Label>
-        </Schematic>
+        <ContactorSchematic state={state} />
       </LabStage>
       {/* Keep spacing constant when the kit docks the controls near the phone's height limit. */}
       <LabControls columns={1} className="gap-y-2">
