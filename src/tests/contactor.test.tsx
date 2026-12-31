@@ -1,9 +1,44 @@
 import type * as React from "react"
+import { MDXProvider } from "@mdx-js/react"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { MemoryRouter } from "react-router"
+import { mdxComponents } from "jim-learn/kit"
 import { TooltipProvider } from "jim-learn/kit/ui"
+import ContactorEn from "@/content/components/contactor.en.mdx"
+import ContactorZh from "@/content/components/contactor.mdx"
+import { LocaleContext } from "@/i18n/react"
 import { Contact } from "@/lab"
 import { ContactorLab } from "@/widgets/components/ContactorLab"
+
+describe("contactor lesson", () => {
+  afterEach(cleanup)
+
+  it.each([
+    { locale: "zh", Content: ContactorZh, heading: "同一个 KM，为什么画了好几次", labels: ["KM 线圈", "KM 主触点", "KM 辅助触点"] },
+    { locale: "en", Content: ContactorEn, heading: "Why does KM appear in several places?", labels: ["KM coil", "KM main", "KM auxiliary"] },
+  ] as const)("shows all three KM symbols before their reference table ($locale)", ({ locale, Content, heading, labels }) => {
+    render(
+      <LocaleContext.Provider value={locale}>
+        <TooltipProvider>
+          <MemoryRouter>
+            <MDXProvider components={mdxComponents}>
+              <Content />
+            </MDXProvider>
+          </MemoryRouter>
+        </TooltipProvider>
+      </LocaleContext.Provider>,
+    )
+    const section = screen.getByRole("heading", { name: heading })
+    const [table] = screen.getAllByRole("table")
+    const diagram = screen.getAllByRole("img").find((image) =>
+      (section.compareDocumentPosition(image) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+      (image.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING),
+    )
+    expect(diagram, "a schematic between the KM heading and table").toBeDefined()
+    for (const label of labels) expect(diagram?.textContent).toContain(label)
+  })
+})
 
 function click(name: string) {
   fireEvent.click(screen.getByRole("button", { name }))
